@@ -13,10 +13,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 
-  <!-- jsQR & jsPDF untuk QR Scanner Resepsionis & Ekspor Laporan PDF -->
+  <!-- jsQR, jsPDF & SheetJS (XLSX) untuk QR Scanner, Ekspor PDF, dan Template/Impor Excel Asli -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
   <!-- Custom Stylesheet (Tahap 1) -->
   <link rel="stylesheet" href="style.css">
@@ -47,20 +48,20 @@
   </div>
 
   <!-- ========================================================================
-       1. START SCREEN / COVER SUPER MARIO WORLD 16-BIT
+       1. START SCREEN / COVER SUPER MARIO WORLD 16-BIT (FULL-SCREEN HP)
        ======================================================================== -->
-  <section id="start-screen" class="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto cover-theme-sky">
+  <section id="start-screen" class="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden cover-theme-sky">
 
     <!-- Dekorasi Awan Pixel Bermata Oval -->
-    <div class="pointer-events-none absolute top-14 left-4 opacity-95">
-      <svg class="w-20 h-12" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="pointer-events-none absolute top-14 left-3 opacity-95">
+      <svg class="w-16 h-10 sm:w-20 sm:h-12" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M22 40h38a14 14 0 0 0 2-27.8A18 18 0 0 0 27 10a15 15 0 0 0-5 30z" fill="#ffffff" stroke="#181412" stroke-width="3"/>
         <rect x="35" y="18" width="3.5" height="8" rx="1.5" fill="#181412"/>
         <rect x="44" y="18" width="3.5" height="8" rx="1.5" fill="#181412"/>
       </svg>
     </div>
-    <div class="pointer-events-none absolute top-28 right-4 opacity-95">
-      <svg class="w-20 h-12" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="pointer-events-none absolute top-28 right-3 opacity-95">
+      <svg class="w-16 h-10 sm:w-20 sm:h-12" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M22 40h38a14 14 0 0 0 2-27.8A18 18 0 0 0 27 10a15 15 0 0 0-5 30z" fill="#ffffff" stroke="#181412" stroke-width="3"/>
         <rect x="35" y="18" width="3.5" height="8" rx="1.5" fill="#181412"/>
         <rect x="44" y="18" width="3.5" height="8" rx="1.5" fill="#181412"/>
@@ -68,39 +69,39 @@
     </div>
 
     <!-- Top Arcade HUD Bar (5 Pixel Hearts SVG + Dynamic World Date) -->
-    <div class="w-full max-w-lg mx-auto px-4 pt-3 pb-2 flex items-center justify-between relative z-10">
-      <div class="flex items-center gap-1.5" aria-label="5 Nyawa Cinta">
+    <div class="w-full max-w-lg mx-auto px-3.5 sm:px-4 pt-3 pb-2 flex items-center justify-between relative z-10">
+      <div class="flex items-center gap-1 sm:gap-1.5" aria-label="5 Nyawa Cinta">
         <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow-[0_2px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#f43f5e"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow-[0_2px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#f43f5e"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow-[0_2px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#f43f5e"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow-[0_2px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#f43f5e"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
         <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow-[0_2px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#f43f5e"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
       </div>
-      <div class="text-right font-pixel text-[10px] sm:text-xs">
+      <div class="text-right font-pixel text-[9px] sm:text-xs">
         <div id="cover-world-code" class="text-white drop-shadow-[0_2px_0_#181412]">WORLD 19-12</div>
         <div id="cover-world-year" class="text-amber-300 drop-shadow-[0_2px_0_#181412]">2026</div>
       </div>
     </div>
 
     <!-- Main Cover Container -->
-    <div class="w-full max-w-md mx-auto px-4 my-auto py-2 flex flex-col items-center text-center relative z-10">
+    <div class="w-full max-w-md mx-auto px-3.5 sm:px-4 my-auto py-2 flex flex-col items-center text-center relative z-10">
 
       <!-- Judul Arcade Bertingkat -->
-      <div class="mb-2 animate-bob">
-        <div class="font-pixel text-[10px] sm:text-xs text-white drop-shadow-[0_2px_0_#181412] tracking-widest mb-1">
+      <div class="mb-2 animate-bob w-full">
+        <div class="font-pixel text-[9px] sm:text-xs text-white drop-shadow-[0_2px_0_#181412] tracking-widest mb-1">
           THE WEDDING OF
         </div>
-        <h1 id="cover-couple-title" class="font-pixel text-xl sm:text-2xl arcade-title-gradient leading-snug">
+        <h1 id="cover-couple-title" class="font-pixel text-lg sm:text-2xl arcade-title-gradient leading-snug">
           FERRY &amp; RAHMAH
         </h1>
-        <div id="cover-date-badge" class="inline-block mt-2 bg-amber-300 text-stone-950 font-pixel text-[9px] px-3 py-1.5 rounded-full border-2 border-stone-950 shadow-[0_3px_0_#181412]">
+        <div id="cover-date-badge" class="inline-block mt-2 bg-amber-300 text-stone-950 font-pixel text-[8px] sm:text-[9px] px-3 py-1.5 rounded-full border-2 border-stone-950 shadow-[0_3px_0_#181412]">
           19 - 20 DESEMBER 2026 • BANDUNG
         </div>
       </div>
 
       <!-- Chibi Pixel Wedding Couple SVG Crisp -->
-      <div class="my-2 relative flex items-center justify-center">
-        <svg class="w-48 h-36 sm:w-52 sm:h-40 drop-shadow-[0_5px_0_rgba(24,20,18,0.3)]" viewBox="0 0 160 125" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <div class="my-1.5 relative flex items-center justify-center">
+        <svg class="w-44 h-32 sm:w-52 sm:h-40 drop-shadow-[0_5px_0_rgba(24,20,18,0.3)]" viewBox="0 0 160 125" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
           <path d="M74 6 h4 v4 h4 v-4 h4 v4 h4 v8 h-4 v4 h-4 v4 h-4 v-4 h-4 v-4 h-4 v-8 h4 z" fill="#181412"/>
           <path d="M75 8 h2 v4 h4 v-4 h2 v2 h4 v6 h-4 v4 h-4 v4 h-4 v-4 h-4 v-4 h-4 v-6 h4 z" fill="#f43f5e"/>
           <rect x="74" y="10" width="2" height="2" fill="#fda4af"/>
@@ -159,22 +160,22 @@
       </div>
 
       <!-- Guest Name Card -->
-      <div class="pixel-frame bg-[#fffdf5] text-stone-900 w-full p-3.5 mb-3.5">
+      <div class="pixel-frame bg-[#fffdf5] text-stone-900 w-full p-3 mb-3">
         <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500">Kepada Yth. Bapak/Ibu/Saudara/i:</div>
-        <div id="cover-guest-name" class="text-base sm:text-lg font-extrabold text-[#e52521] mt-0.5">Tamu Undangan</div>
+        <div id="cover-guest-name" class="text-base sm:text-lg font-extrabold text-[#e52521] mt-0.5 break-words">Tamu Undangan</div>
         <div id="cover-session-badge" class="hidden mt-1 inline-block bg-amber-300 text-stone-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-stone-900">
           Semua Sesi Acara
         </div>
       </div>
 
       <!-- Primary Start Buttons -->
-      <div class="w-full space-y-2.5 mb-3">
-        <button id="btn-press-start" type="button" class="glossy-pill w-full py-3.5 px-4 bg-[#43b047] hover:bg-[#15803d] text-white font-pixel text-xs sm:text-sm flex items-center justify-center gap-2.5">
+      <div class="w-full space-y-2 mb-2.5">
+        <button id="btn-press-start" type="button" class="glossy-pill w-full py-3.5 px-3 bg-[#43b047] hover:bg-[#15803d] text-white font-pixel text-[10px] sm:text-xs flex items-center justify-center gap-2">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>
           <span>PRESS START (MAIN GAME)</span>
         </button>
 
-        <button id="btn-fast-mode" type="button" class="glossy-pill w-full py-3 px-4 bg-[#fbd000] hover:bg-[#f59e0b] text-stone-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+        <button id="btn-fast-mode" type="button" class="glossy-pill w-full py-2.5 px-3 bg-[#fbd000] hover:bg-[#f59e0b] text-stone-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Mode Baca Cepat (Tanpa Game)</span>
         </button>
@@ -182,32 +183,32 @@
 
       <!-- Glossy Pixel Pill Menu (100% SVG Icons) -->
       <div class="w-full grid grid-cols-2 gap-2 text-left">
-        <button type="button" onclick="enterDirectUndangan('section-ucapan')" class="glossy-pill bg-[#f59e0b] px-3 py-2 flex items-center justify-between text-white">
-          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
+        <button type="button" onclick="enterDirectUndangan('section-ucapan')" class="glossy-pill bg-[#f59e0b] px-2.5 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[8px] sm:text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
             <span>Ucapan</span>
           </span>
           <span id="pill-badge-ucapan" class="bg-[#b45309] border-2 border-[#181412] px-1.5 py-0.5 rounded text-[10px] font-extrabold">3</span>
         </button>
 
-        <button type="button" onclick="enterDirectUndangan('section-jadwal')" class="glossy-pill bg-[#049cd8] px-3 py-2 flex items-center justify-between text-white">
-          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
+        <button type="button" onclick="enterDirectUndangan('section-jadwal')" class="glossy-pill bg-[#049cd8] px-2.5 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[8px] sm:text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span>Jadwal</span>
           </span>
           <span class="bg-[#0369a1] border-2 border-[#181412] px-1.5 py-0.5 rounded text-[10px] font-extrabold">2</span>
         </button>
 
-        <button type="button" onclick="enterDirectUndangan('section-leaderboard')" class="glossy-pill bg-[#e52521] px-3 py-2 flex items-center justify-between text-white">
-          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
+        <button type="button" onclick="enterDirectUndangan('section-leaderboard')" class="glossy-pill bg-[#e52521] px-2.5 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[8px] sm:text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
             <span>Top Skor</span>
           </span>
           <span id="pill-badge-skor" class="bg-[#991b1b] border-2 border-[#181412] px-1.5 py-0.5 rounded text-[10px] font-extrabold">TOP</span>
         </button>
 
-        <button type="button" onclick="openAdminGate()" class="glossy-pill bg-[#1e293b] px-3 py-2 flex items-center justify-between text-white">
-          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
+        <button type="button" onclick="openAdminGate()" class="glossy-pill bg-[#1e293b] px-2.5 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[8px] sm:text-[9px] drop-shadow-[0_1px_0_#181412] flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>Admin</span>
           </span>
@@ -217,7 +218,7 @@
     </div>
 
     <!-- Bottom Overworld Grass & Soil Strip -->
-    <div class="w-full mt-3">
+    <div class="w-full mt-2.5">
       <div class="grass-soil-divider"></div>
     </div>
   </section>
@@ -228,8 +229,8 @@
   <section id="game-arena" class="hidden">
 
     <!-- Top Arcade HUD -->
-    <header class="w-full bg-[#181412] text-white px-2.5 sm:px-3 py-2 border-b-2 border-stone-800 flex items-center justify-between gap-2 z-20 shrink-0">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+    <header class="w-full bg-[#181412] text-white px-2 sm:px-3 py-2 border-b-2 border-stone-800 flex items-center justify-between gap-1.5 z-20 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <div id="hud-hearts" class="flex items-center gap-0.5 shrink-0" aria-label="Nyawa Pemain"></div>
         <div class="font-pixel text-[8px] sm:text-[10px] truncate">
           <span class="text-stone-400 hidden sm:inline">SCORE:</span>
@@ -241,15 +242,15 @@
       </div>
 
       <!-- Quick Controls (Musik Mario BGM, Jeda, Baca Cepat) -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="btn-game-sound" type="button" class="pixel-btn bg-sky-500 text-white px-2 py-1.5 rounded-lg flex items-center justify-center" title="Musik &amp; Suara Game">
-          <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <svg id="icon-sound-on" class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="icon-sound-off" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </button>
         <button id="btn-game-pause" type="button" class="pixel-btn bg-stone-600 text-white px-2 py-1.5 rounded-lg flex items-center justify-center" title="Panduan / Jeda">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
-        <button type="button" onclick="switchToFastMode('underground-invitation')" class="pixel-btn btn-fast-attention bg-[#fbd000] hover:bg-amber-300 text-stone-950 px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold flex items-center gap-1.5">
+        <button type="button" onclick="switchToFastMode('underground-invitation')" class="pixel-btn btn-fast-attention bg-[#fbd000] hover:bg-amber-300 text-stone-950 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold flex items-center gap-1">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Baca Cepat</span>
         </button>
@@ -257,7 +258,7 @@
     </header>
 
     <!-- Mini World Progress Map Bar -->
-    <div class="w-full bg-[#1e293b] border-b-4 border-black px-3 py-1.5 z-20 shrink-0">
+    <div class="w-full bg-[#1e293b] border-b-4 border-black px-2.5 sm:px-3 py-1.5 z-20 shrink-0">
       <div class="max-w-2xl mx-auto">
         <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-extrabold text-slate-300 mb-1">
           <span id="mprog-1" class="text-amber-300 flex items-center gap-1">
@@ -292,12 +293,12 @@
       <canvas id="game-canvas"></canvas>
 
       <!-- Floating Hint Banner -->
-      <div id="game-hint-banner" class="absolute top-2.5 left-1/2 -translate-x-1/2 bg-stone-950/85 text-amber-200 border border-amber-400/60 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold pointer-events-none whitespace-nowrap shadow-md">
+      <div id="game-hint-banner" class="absolute top-2.5 left-1/2 -translate-x-1/2 max-w-[92%] truncate bg-stone-950/85 text-amber-200 border border-amber-400/60 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold pointer-events-none shadow-md">
         Jalan ke kanan &amp; sundul Blok [?] pertama di depanmu!
       </div>
 
       <!-- MISSION BRIEFING OVERLAY -->
-      <div id="mission-briefing-overlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+      <div id="mission-briefing-overlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3.5">
         <div class="rpg-card w-full max-w-sm">
           <div class="rpg-card-header">
             <span class="font-pixel text-[9px] text-amber-200">MISI SUPER WEDDING BROS</span>
@@ -365,7 +366,7 @@
 
     <!-- KONSOL KONTROL SENTUH MOBILE PATEN DI BAWAH LAYAR HP (FIXED BOTTOM) -->
     <div id="mobile-game-console">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <button id="btn-left" type="button" class="pixel-btn dpad-btn bg-slate-700 text-white" aria-label="Kiri">
           <svg class="w-5 h-5" viewBox="0 0 16 16" fill="currentColor"><path d="M11 2L4 8l7 6V2z"/></svg>
         </button>
@@ -381,7 +382,7 @@
         STAGE 1-1: SUPER WEDDING WORLD
       </div>
 
-      <button id="btn-jump" type="button" class="pixel-btn jump-console-btn bg-[#e52521] text-white font-pixel text-xs sm:text-sm" aria-label="Lompat">
+      <button id="btn-jump" type="button" class="pixel-btn jump-console-btn bg-[#e52521] text-white font-pixel text-[11px] sm:text-sm" aria-label="Lompat">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2L2 10h12L8 2z"/></svg>
         <span>LOMPAT</span>
       </button>
@@ -389,58 +390,58 @@
   </section>
 
   <!-- ========================================================================
-       3. MODE BACA CEPAT BERGAYA PIXEL-ART SUPER MARIO RPG WORLD
+       3. MODE BACA CEPAT BERGAYA PIXEL-ART SUPER MARIO RPG WORLD (FULL-WIDTH HP)
        ======================================================================== -->
-  <main id="underground-invitation" class="hidden w-full bg-[#0f172a] pb-28">
+  <main id="underground-invitation" class="hidden w-full overflow-x-hidden bg-[#0f172a] pb-28">
 
     <!-- Top Banner Kembali ke Game -->
-    <div class="sticky top-0 z-30 bg-[#181412]/95 backdrop-blur-md border-b-4 border-[#000000] px-4 py-2.5 flex items-center justify-between max-w-xl mx-auto">
-      <button type="button" onclick="returnToGameArena()" class="pixel-btn bg-[#43b047] text-white font-pixel text-[9px] px-3 py-2 rounded-lg flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+    <div class="sticky top-0 z-30 bg-[#181412]/95 backdrop-blur-md border-b-4 border-[#000000] px-3 sm:px-4 py-2.5 flex items-center justify-between w-full max-w-xl mx-auto">
+      <button type="button" onclick="returnToGameArena()" class="pixel-btn bg-[#43b047] text-white font-pixel text-[8px] sm:text-[9px] px-2.5 sm:px-3 py-2 rounded-lg flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
         <span>MAIN GAME</span>
       </button>
-      <div class="font-pixel text-[9px] text-[#fbd000]">
+      <div class="font-pixel text-[8px] sm:text-[9px] text-[#fbd000]">
         SCORE: <span id="inv-score-display">000</span>
       </div>
-      <button type="button" onclick="openTwibbonModal()" class="pixel-btn bg-[#fbd000] text-stone-950 font-extrabold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <button type="button" onclick="openTwibbonModal()" class="pixel-btn bg-[#fbd000] text-stone-950 font-extrabold text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         <span>Twibbon</span>
       </button>
     </div>
 
-    <!-- Container Tengah Maksimal 576px -->
-    <div class="max-w-xl mx-auto shadow-2xl border-x-4 border-[#181412]">
+    <!-- Container Tengah Full-Width di HP (border-x-0 di HP, border-x-4 di layar >= 640px) -->
+    <div class="w-full max-w-xl mx-auto shadow-2xl border-x-0 sm:border-x-4 border-[#181412] overflow-hidden">
 
       <!-- BAGIAN ATAS: SUPER MARIO OVERWORLD HERO & PROFIL MEMPELAI -->
-      <div id="inv-hero-banner" class="cover-theme-sky px-5 pt-8 pb-7 text-center text-stone-950 relative overflow-hidden">
+      <div id="inv-hero-banner" class="cover-theme-sky px-3.5 sm:px-5 pt-7 pb-7 text-center text-stone-950 relative overflow-hidden">
         <div class="inline-block bg-[#e52521] text-white font-pixel text-[8px] px-3 py-1 rounded-full border-2 border-[#181412] shadow-[0_3px_0_#181412] mb-2">
           WALIMATUL 'URSY • WORLD 1-1
         </div>
-        <h2 class="font-pixel text-xl sm:text-2xl arcade-title-gradient mb-4">THE WEDDING</h2>
+        <h2 class="font-pixel text-lg sm:text-2xl arcade-title-gradient mb-4">THE WEDDING</h2>
 
         <!-- Framed Pixel Portraits Mempelai -->
-        <div class="flex items-center justify-center gap-3 sm:gap-5 my-4">
-          <div class="flex flex-col items-center w-36 sm:w-40">
-            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border-4 border-[#181412] shadow-[0_6px_0_#181412] overflow-hidden bg-amber-100">
+        <div class="flex items-center justify-center gap-2.5 sm:gap-5 my-4">
+          <div class="flex flex-col items-center w-32 sm:w-40">
+            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-4 border-[#181412] shadow-[0_6px_0_#181412] overflow-hidden bg-amber-100">
               <img id="img-groom" src="https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800" data-drive-id="14UG0A83377SSCJpsuS69999OjMA0rCFN" alt="Ferry" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Ferry')">
             </div>
-            <div id="txt-groom-short" data-editable-key="GROOM_SHORT_NAME" class="font-pixel text-[10px] text-white drop-shadow-[0_2px_0_#181412] mt-2.5">FERRY</div>
+            <div id="txt-groom-short" data-editable-key="GROOM_SHORT_NAME" class="font-pixel text-[9px] sm:text-[10px] text-white drop-shadow-[0_2px_0_#181412] mt-2.5">FERRY</div>
           </div>
 
-          <div class="animate-bob">
-            <svg class="w-9 h-9 drop-shadow-[0_3px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#e52521"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
+          <div class="animate-bob shrink-0">
+            <svg class="w-7 h-7 sm:w-9 sm:h-9 drop-shadow-[0_3px_0_#181412]" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="#e52521"/><rect x="3" y="3" width="2" height="2" fill="#fda4af"/></svg>
           </div>
 
-          <div class="flex flex-col items-center w-36 sm:w-40">
-            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border-4 border-[#181412] shadow-[0_6px_0_#181412] overflow-hidden bg-amber-100">
+          <div class="flex flex-col items-center w-32 sm:w-40">
+            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-4 border-[#181412] shadow-[0_6px_0_#181412] overflow-hidden bg-amber-100">
               <img id="img-bride" src="https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800" data-drive-id="12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol" alt="Rahmah" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Rahmah')">
             </div>
-            <div id="txt-bride-short" data-editable-key="BRIDE_SHORT_NAME" class="font-pixel text-[10px] text-white drop-shadow-[0_2px_0_#181412] mt-2.5">RAHMAH</div>
+            <div id="txt-bride-short" data-editable-key="BRIDE_SHORT_NAME" class="font-pixel text-[9px] sm:text-[10px] text-white drop-shadow-[0_2px_0_#181412] mt-2.5">RAHMAH</div>
           </div>
         </div>
 
         <div class="font-pixel text-[9px] text-white drop-shadow-[0_2px_0_#181412] mt-2">LET'S CELEBRATE LOVE</div>
-        <div id="txt-hero-date" data-editable-key="HERO_DATE_TEXT" class="inline-block mt-1.5 bg-[#fbd000] text-stone-950 font-pixel text-[9px] px-3.5 py-1.5 rounded-full border-2 border-[#181412] shadow-[0_3px_0_#181412]">
+        <div id="txt-hero-date" data-editable-key="HERO_DATE_TEXT" class="inline-block mt-1.5 bg-[#fbd000] text-stone-950 font-pixel text-[8px] sm:text-[9px] px-3 py-1.5 rounded-full border-2 border-[#181412] shadow-[0_3px_0_#181412]">
           19 - 20 DESEMBER 2026 • BANDUNG
         </div>
 
@@ -480,13 +481,13 @@
       <div class="brick-bar"></div>
 
       <!-- DUNIA BAWAH / CASTLE NIGHT INDIGO SUPER MARIO (PIXEL-ART RPG CARDS) -->
-      <div class="mario-night-world px-4 sm:px-5 py-8 space-y-7 text-white">
+      <div class="mario-night-world px-3.5 sm:px-5 py-7 space-y-6 text-white">
 
         <!-- 1. Kutipan Suci & Mutiara Kata -->
         <div class="rpg-card">
           <div class="rpg-card-header header-gold">
             <span class="font-pixel text-[9px]">DOA &amp; AYAT SUCI</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
           <div class="p-4 sm:p-5 text-center space-y-3">
             <p id="txt-quote" data-editable-key="QUOTE_TEXT" class="text-xs sm:text-sm italic text-stone-700 leading-relaxed">
@@ -499,11 +500,11 @@
           </div>
         </div>
 
-        <!-- 2. Kartu Khusus: Ucapan dari Pembuat Undangan / Sambutan Mempelai (POIN 6) -->
+        <!-- 2. Kartu Ucapan Sambutan dari Kedua Mempelai -->
         <div class="rpg-card">
           <div class="rpg-card-header header-indigo">
-            <span id="txt-creator-title" data-editable-key="CREATOR_TITLE" class="font-pixel text-[9px] text-[#fbd000]">UCAPAN DARI PEMBUAT UNDANGAN</span>
-            <svg class="w-4 h-4 text-[#fbd000]" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            <span id="txt-creator-title" data-editable-key="CREATOR_TITLE" class="font-pixel text-[8px] sm:text-[9px] text-[#fbd000]">SAMBUTAN HANGAT MEMPELAI</span>
+            <svg class="w-4 h-4 text-[#fbd000] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
           </div>
           <div class="p-4 sm:p-5 text-center space-y-2.5 bg-gradient-to-b from-[#fffdf5] to-[#fef9e7]">
             <p id="txt-creator-message" data-editable-key="CREATOR_MESSAGE" class="text-xs sm:text-sm text-stone-700 leading-relaxed">
@@ -517,34 +518,34 @@
 
         <!-- 3. 4 Kotak Countdown Blok [?] Super Mario -->
         <div class="text-center">
-          <div class="font-pixel text-[10px] text-[#fbd000] drop-shadow-[0_2px_0_#181412] mb-3">
+          <div class="font-pixel text-[9px] sm:text-[10px] text-[#fbd000] drop-shadow-[0_2px_0_#181412] mb-3">
             COUNTDOWN MENUJU LEVEL AKHIR
           </div>
-          <div class="grid grid-cols-4 gap-2.5 max-w-sm mx-auto">
+          <div class="grid grid-cols-4 gap-2 max-w-sm mx-auto">
             <div class="q-block-box py-3 px-1 text-stone-950">
-              <div id="cd-day" class="font-pixel text-base sm:text-lg">00</div>
-              <div class="font-pixel text-[8px] mt-1">DAY</div>
+              <div id="cd-day" class="font-pixel text-sm sm:text-lg">00</div>
+              <div class="font-pixel text-[7px] sm:text-[8px] mt-1">DAY</div>
             </div>
             <div class="q-block-box py-3 px-1 text-stone-950">
-              <div id="cd-hour" class="font-pixel text-base sm:text-lg">00</div>
-              <div class="font-pixel text-[8px] mt-1">HOUR</div>
+              <div id="cd-hour" class="font-pixel text-sm sm:text-lg">00</div>
+              <div class="font-pixel text-[7px] sm:text-[8px] mt-1">HOUR</div>
             </div>
             <div class="q-block-box py-3 px-1 text-stone-950">
-              <div id="cd-min" class="font-pixel text-base sm:text-lg">00</div>
-              <div class="font-pixel text-[8px] mt-1">MIN</div>
+              <div id="cd-min" class="font-pixel text-sm sm:text-lg">00</div>
+              <div class="font-pixel text-[7px] sm:text-[8px] mt-1">MIN</div>
             </div>
             <div class="q-block-box py-3 px-1 text-stone-950">
-              <div id="cd-sec" class="font-pixel text-base sm:text-lg">00</div>
-              <div class="font-pixel text-[8px] mt-1">SEC</div>
+              <div id="cd-sec" class="font-pixel text-sm sm:text-lg">00</div>
+              <div class="font-pixel text-[7px] sm:text-[8px] mt-1">SEC</div>
             </div>
           </div>
         </div>
 
-        <!-- 4. Jadwal Acara, Lokasi & Vertical Event Timeline (100% DINAMIS - POIN 5) -->
+        <!-- 4. Jadwal Acara, Lokasi & Vertical Event Timeline (100% DINAMIS) -->
         <div id="section-jadwal" class="rpg-card">
           <div class="rpg-card-header header-green">
             <span class="font-pixel text-[9px]">DATE, VENUE &amp; TIMELINE</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           </div>
           <div class="p-4 sm:p-5 space-y-4">
             <p id="txt-venue-address" data-editable-key="VENUE_ADDRESS" class="text-xs font-bold text-stone-700 text-center bg-emerald-50 border-2 border-emerald-300 rounded-xl p-2.5">
@@ -638,7 +639,7 @@
         <div class="rpg-card">
           <div class="rpg-card-header header-blue">
             <span class="font-pixel text-[9px]">PANDUAN TAMU</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           </div>
           <div class="p-4 space-y-3 text-xs">
             <div class="flex items-start gap-3">
@@ -672,7 +673,7 @@
         <div class="rpg-card">
           <div class="rpg-card-header">
             <span class="font-pixel text-[9px]">LOVE STORY • 3 STAGES</span>
-            <svg class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <svg class="w-4 h-4 text-amber-200 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           </div>
           <div class="p-4 space-y-3">
             <div class="bg-amber-50 border-l-4 border-[#e52521] p-3 rounded-r-xl">
@@ -694,7 +695,7 @@
         <div class="rpg-card">
           <div class="rpg-card-header header-gold">
             <span class="font-pixel text-[9px]">BONUS GALLERY • 6 MEMORIES</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </div>
           <div class="p-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -724,7 +725,7 @@
         <div class="rpg-card">
           <div class="rpg-card-header header-green">
             <span class="font-pixel text-[9px]">ITEM BOX • AMPLOP DIGITAL</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
           </div>
           <div class="p-4 space-y-3">
             <p class="text-xs text-stone-600 text-center">
@@ -732,31 +733,31 @@
             </p>
 
             <div class="bg-sky-50 border-2 border-[#181412] rounded-xl p-3.5 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div id="txt-bank1-name" class="text-[11px] font-extrabold text-[#049cd8]">BANK BCA</div>
                 <div id="txt-bank1-num" data-editable-key="BANK_1_NUMBER" class="text-base font-extrabold text-stone-950 tracking-wider">7740192834</div>
-                <div id="txt-bank1-owner" class="text-xs text-stone-600">a.n. Ferry Pratama</div>
+                <div id="txt-bank1-owner" class="text-xs text-stone-600 truncate">a.n. Ferry Pratama</div>
               </div>
-              <button type="button" onclick="copyTextFromEl('txt-bank1-num', 'Rekening Bank 1')" class="pixel-btn bg-[#fbd000] text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1">
+              <button type="button" onclick="copyTextFromEl('txt-bank1-num', 'Rekening Bank 1')" class="pixel-btn bg-[#fbd000] text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1 shrink-0">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <span>Salin</span>
               </button>
             </div>
 
             <div class="bg-sky-50 border-2 border-[#181412] rounded-xl p-3.5 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div id="txt-bank2-name" class="text-[11px] font-extrabold text-[#049cd8]">BANK MANDIRI</div>
                 <div id="txt-bank2-num" data-editable-key="BANK_2_NUMBER" class="text-base font-extrabold text-stone-950 tracking-wider">1300084920112</div>
-                <div id="txt-bank2-owner" class="text-xs text-stone-600">a.n. Rahmah Aulia Putri</div>
+                <div id="txt-bank2-owner" class="text-xs text-stone-600 truncate">a.n. Rahmah Aulia Putri</div>
               </div>
-              <button type="button" onclick="copyTextFromEl('txt-bank2-num', 'Rekening Bank 2')" class="pixel-btn bg-[#fbd000] text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1">
+              <button type="button" onclick="copyTextFromEl('txt-bank2-num', 'Rekening Bank 2')" class="pixel-btn bg-[#fbd000] text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1 shrink-0">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <span>Salin</span>
               </button>
             </div>
 
             <div class="bg-amber-50 border-2 border-[#181412] rounded-xl p-3.5 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="text-[11px] font-extrabold text-[#b45309] flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
                   <span>KIRIM KADO FISIK</span>
@@ -775,7 +776,7 @@
         <div class="rpg-card text-center">
           <div class="rpg-card-header header-indigo">
             <span class="font-pixel text-[9px] text-[#fbd000]">VIP PIXEL GUEST PASS</span>
-            <svg class="w-4 h-4 text-[#fbd000]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <svg class="w-4 h-4 text-[#fbd000] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           </div>
           <div class="p-5">
             <p class="text-xs text-stone-600 mb-3">Tunjukkan QR Code ini di meja penerima tamu saat hari acara:</p>
@@ -791,10 +792,10 @@
         <div id="section-leaderboard" class="rpg-card">
           <div class="rpg-card-header header-gold">
             <span class="font-pixel text-[9px] flex items-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
               <span>HALL OF FAME • TOP SKOR</span>
             </span>
-            <button type="button" onclick="refreshLeaderboard()" class="text-[11px] font-extrabold underline flex items-center gap-1">
+            <button type="button" onclick="refreshLeaderboard()" class="text-[11px] font-extrabold underline flex items-center gap-1 shrink-0">
               <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span>Refresh</span>
             </button>
@@ -802,7 +803,7 @@
           <div id="leaderboard-list" class="p-4 space-y-2 text-xs"></div>
         </div>
 
-        <!-- 11. Castle Archway & PIXEL DIALOGUE GUESTBOOK (RSVP + UCAPAN RAPI & CUSTOM - POIN 10) -->
+        <!-- 11. Castle Archway & PIXEL DIALOGUE GUESTBOOK (DENGAN UCAPAN TERSEMAT DARI AURUM) -->
         <div id="section-ucapan" class="space-y-4 pt-2">
           <div class="flex flex-col items-center">
             <div class="w-44 h-28 bg-slate-800 border-4 border-[#181412] rounded-t-full flex flex-col items-center justify-end pb-1 relative shadow-[0_4px_0_#181412]">
@@ -823,7 +824,7 @@
           <div class="rpg-card">
             <div class="rpg-card-header">
               <span id="txt-rsvp-heading" data-editable-key="RSVP_HEADING" class="font-pixel text-[9px]">BUKU TAMU &amp; RSVP</span>
-              <span class="bg-[#181412] text-[#fbd000] px-2 py-0.5 rounded font-pixel text-[8px]">
+              <span class="bg-[#181412] text-[#fbd000] px-2 py-0.5 rounded font-pixel text-[8px] shrink-0">
                 <span id="ucapan-total-count">3</span> DOA
               </span>
             </div>
@@ -833,7 +834,7 @@
                 Kirimkan konfirmasi kehadiran dan doa restu terbaikmu untuk perjalanan rumah tangga kami.
               </p>
 
-              <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="bg-sky-50 border-2 border-[#181412] rounded-2xl p-4 space-y-3">
+              <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="bg-sky-50 border-2 border-[#181412] rounded-2xl p-3.5 sm:p-4 space-y-3">
                 <div>
                   <label class="block text-xs font-extrabold text-stone-900 mb-1">Nama Lengkap / Panggilan</label>
                   <input type="text" id="rsvp-input-name" required placeholder="Masukkan nama Anda..." class="w-full bg-white border-2 border-[#181412] rounded-xl px-3.5 py-2.5 text-xs text-stone-950 font-semibold outline-none focus:border-[#049cd8]">
@@ -864,7 +865,7 @@
                 </div>
 
                 <button type="submit" id="btn-submit-rsvp" class="glossy-pill w-full py-3.5 rounded-xl bg-[#e52521] hover:bg-[#b91c1c] text-white font-pixel text-[10px] flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                   <span>KIRIM DOA &amp; RSVP</span>
                 </button>
               </form>
@@ -880,6 +881,30 @@
                   </select>
                 </div>
 
+                <!-- UCAPAN TERSEMAT PERMANEN DARI AURUM SEBAGAI PEMBUAT UNDANGAN -->
+                <div class="wish-dialogue-card aurum-pinned-wish">
+                  <div class="flex items-start gap-3">
+                    <div class="wish-avatar-badge" style="background-color:#1e1b4b; color:#fbd000;">AU</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="font-extrabold text-xs text-stone-950 flex items-center gap-1">
+                          <span>Aurum Digital Studio</span>
+                          <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full border border-[#181412] bg-[#fbd000] text-stone-950 text-[9px] font-extrabold inline-flex items-center gap-1">
+                          <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+                          <span>TERSEMAT • KREATOR UNDANGAN</span>
+                        </span>
+                      </div>
+                      <p class="text-xs text-stone-800 mt-1.5 leading-relaxed bg-white/85 border border-amber-300 rounded-lg p-2.5">
+                        Selamat menempuh hidup baru untuk <strong id="aurum-wish-couple">Ferry &amp; Rahmah</strong>! Sebuah kehormatan bagi <strong>Aurum</strong> dapat merancang dunia petualangan digital ini sebagai bagian dari hari bahagia kalian. Semoga langkah rumah tangga kalian selalu dipenuhi kebahagiaan, keberkahan, dan cinta yang terus bertumbuh.
+                      </p>
+                      <div class="text-[10px] text-amber-800 font-bold mt-1.5">Crafted with Love by Aurum</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Daftar Ucapan Tamu Dinamis -->
                 <div id="ucapan-list-container" class="space-y-3 max-h-96 overflow-y-auto retro-scroll pr-1"></div>
 
                 <button id="btn-load-more-ucapan" type="button" onclick="loadMoreUcapan()" class="hidden w-full py-2.5 rounded-xl border-2 border-[#181412] bg-amber-100 hover:bg-amber-200 text-xs font-extrabold text-stone-950">
@@ -906,30 +931,46 @@
           </div>
         </div>
 
-        <!-- 13. SEKSI EKOSISTEM AURUM & REQUEST BIKIN UNDANGAN (POIN 7) -->
-        <footer class="aurum-ecosystem-card text-center space-y-3">
-          <div class="inline-flex items-center gap-2 bg-[#fbd000]/15 border border-[#fbd000]/50 px-3 py-1 rounded-full">
-            <svg class="w-4 h-4 text-[#fbd000]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span class="font-pixel text-[8px] text-[#fbd000]">CRAFTED BY AURUM PROJECT</span>
+        <!-- ====================================================================
+             13. KARTU KREATOR AURUM (TERTANAM PERMANEN - TIDAK BISA DIUBAH DI ADMIN)
+             UBAH 3 LINK AURUM LANGSUNG PADA TAG <a href="..."> DI BAWAH INI:
+             1) Link Lynk.id Aurum
+             2) Link Katalog Produk Aurum
+             3) Link WhatsApp Request Tema / Aplikasi
+             ==================================================================== -->
+        <footer class="aurum-brand-card text-center space-y-3.5">
+          <div class="inline-flex items-center gap-2 bg-[#fbd000]/15 border border-[#fbd000]/60 px-3 py-1 rounded-full">
+            <svg class="w-3.5 h-3.5 text-[#fbd000]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="font-pixel text-[8px] text-[#fbd000]">CREATED BY AURUM</span>
           </div>
 
-          <div class="font-serif-royal text-base font-bold text-white tracking-wide">
-            Aurum Digital Ecosystem
+          <div class="space-y-1.5">
+            <h3 class="font-serif-royal text-base sm:text-lg font-extrabold text-white tracking-wide">
+              Wujudkan Undangan Digital &amp; Aplikasi Impianmu Bersama Aurum
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed max-w-md mx-auto">
+              Suka dengan undangan interaktif ala Game Super Mario ini? <strong>Aurum</strong> siap merancang undangan digital eksklusif berbagai tema maupun aplikasi custom berbasis web &amp; mobile untuk acara dan bisnismu.
+            </p>
           </div>
 
-          <p id="txt-aurum-tagline" data-editable-key="AURUM_TAGLINE" class="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
-            Ingin punya undangan digital interaktif versi Game Super Mario, Royal Luxury, atau sistem acara custom untuk momen spesialmu?
-          </p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <a id="btn-aurum-ecosystem" href="https://aurumproject.id" target="_blank" class="glossy-pill bg-[#049cd8] hover:bg-sky-500 text-white py-3 px-4 text-xs font-extrabold flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span>Masuk Ekosistem Aurum</span>
+          <!-- 3 TAUTAN UTAMA AURUM -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <!-- LINK 1: LYNK.ID AURUM -->
+            <a id="aurum-link-lynkid" href="https://lynk.id/aurumproject" target="_blank" rel="noopener noreferrer" class="glossy-pill bg-[#049cd8] hover:bg-sky-500 text-white py-2.5 px-3 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>Lynk.id Aurum</span>
             </a>
 
-            <a id="btn-aurum-request" href="https://wa.me/6281234567890?text=Halo%20Aurum%20Project%2C%20saya%20tertarik%20request%20bikin%20undangan%20digital%20versi%20Game%20Super%20Mario!" target="_blank" class="glossy-pill bg-[#fbd000] hover:bg-amber-300 text-stone-950 py-3 px-4 text-xs font-extrabold flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              <span>Request Bikin Undangan</span>
+            <!-- LINK 2: KATALOG PRODUK AURUM -->
+            <a id="aurum-link-katalog" href="https://aurumproject.id/katalog" target="_blank" rel="noopener noreferrer" class="glossy-pill bg-[#fbd000] hover:bg-amber-300 text-stone-950 py-2.5 px-3 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Katalog Produk</span>
+            </a>
+
+            <!-- LINK 3: WHATSAPP REQUEST TEMA / APLIKASI -->
+            <a id="aurum-link-wa" href="https://wa.me/6281234567890?text=Halo%20Aurum%2C%20saya%20tertarik%20request%20pembuatan%20undangan%20digital%20%2F%20aplikasi%20custom!" target="_blank" rel="noopener noreferrer" class="glossy-pill bg-[#43b047] hover:bg-emerald-500 text-white py-2.5 px-3 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>Request Tema</span>
             </a>
           </div>
         </footer>
@@ -991,7 +1032,7 @@
   <!-- ========================================================================
        5. MODAL DIALOG GAME (POS CERITA BERURUTAN & STAGE CLEAR)
        ======================================================================== -->
-  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3.5 bg-black/80 backdrop-blur-sm">
     <div class="rpg-card w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
       <div class="rpg-card-header">
         <span id="gmodal-title" class="font-pixel text-[9px] text-amber-200">POS INFORMASI</span>
@@ -1086,7 +1127,7 @@
        ======================================================================== -->
   <div id="admin-modal" class="hidden flex-col">
     <!-- Executive Top Header -->
-    <div class="admin-header-bar px-4 py-3 flex items-center justify-between gap-3">
+    <div class="admin-header-bar px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center shrink-0 shadow-lg">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -1097,7 +1138,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button type="button" onclick="toggleInlineVisualEditor()" class="admin-btn admin-btn-ghost hidden sm:inline-flex">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span>Edit Visual</span>
@@ -1131,19 +1172,19 @@
 
     <!-- Dashboard Admin 6 Tab Lengkap -->
     <div id="admin-dashboard" class="hidden flex-1 flex-col overflow-hidden">
-      <div class="admin-tab-strip px-4 py-2.5">
+      <div class="admin-tab-strip px-3.5 sm:px-4 py-2.5">
         <button type="button" onclick="switchAdminTab('cms')" id="atab-cms" class="admin-tab-btn active">1. Konten &amp; Acara</button>
         <button type="button" onclick="switchAdminTab('media')" id="atab-media" class="admin-tab-btn">2. Photo Inspector &amp; Audio</button>
         <button type="button" onclick="switchAdminTab('twibbon')" id="atab-twibbon" class="admin-tab-btn">3. Manajemen Twibbon</button>
-        <button type="button" onclick="switchAdminTab('guests')" id="atab-guests" class="admin-tab-btn">4. Tamu &amp; WA Blast</button>
+        <button type="button" onclick="switchAdminTab('guests')" id="atab-guests" class="admin-tab-btn">4. Tamu &amp; Excel Impor</button>
         <button type="button" onclick="switchAdminTab('scanner')" id="atab-scanner" class="admin-tab-btn">5. QR Scanner &amp; Ucapan</button>
         <button type="button" onclick="switchAdminTab('data')" id="atab-data" class="admin-tab-btn">6. Laporan &amp; Reset</button>
       </div>
 
-      <div class="admin-scroll-body p-4 sm:p-5 max-w-5xl mx-auto space-y-5">
+      <div class="admin-scroll-body p-3.5 sm:p-5 max-w-5xl mx-auto space-y-5">
 
         <!-- ================================================================
-             TAB 1: KONTEN, TEMA DUNIA, TANGGAL/TIMELINE DINAMIS, UCAPAN & AURUM
+             TAB 1: KONTEN, TEMA DUNIA, TANGGAL/TIMELINE DINAMIS & SAMBUTAN
              ================================================================ -->
         <div id="apanel-cms" class="space-y-4">
 
@@ -1174,7 +1215,7 @@
             </div>
           </div>
 
-          <!-- Kartu 2: Tanggal, Jam, Countdown Picker & Timeline 100% Dinamis (POIN 5) -->
+          <!-- Kartu 2: Tanggal, Jam, Countdown Picker & Timeline 100% Dinamis -->
           <div class="admin-section-card">
             <div class="admin-section-title">
               <span>Tanggal, Jam, Countdown &amp; Lokasi (100% Custom)</span>
@@ -1272,17 +1313,17 @@
             </div>
           </div>
 
-          <!-- Kartu 4: Ucapan Pembuat Undangan, Ayat & Kustomisasi Buku Tamu (POIN 6 & 10) -->
+          <!-- Kartu 4: Sambutan Mempelai, Ayat & Kustomisasi Buku Tamu -->
           <div class="admin-section-card">
             <div class="admin-section-title">
-              <span>Ucapan Pembuat Undangan, Ayat Suci &amp; Teks Buku Tamu</span>
+              <span>Sambutan Mempelai, Ayat Suci &amp; Teks Buku Tamu</span>
             </div>
             <div class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="admin-label">Judul Kartu Ucapan Pembuat Undangan</label><input type="text" id="cfg-CREATOR_TITLE" class="admin-input"></div>
-                <div><label class="admin-label">Tanda Tangan / Pengirim</label><input type="text" id="cfg-CREATOR_SIGN" class="admin-input"></div>
+                <div><label class="admin-label">Judul Kartu Sambutan Mempelai</label><input type="text" id="cfg-CREATOR_TITLE" class="admin-input"></div>
+                <div><label class="admin-label">Tanda Tangan Mempelai</label><input type="text" id="cfg-CREATOR_SIGN" class="admin-input"></div>
               </div>
-              <div><label class="admin-label">Isi Pesan / Ucapan dari Pembuat Undangan</label><textarea id="cfg-CREATOR_MESSAGE" rows="3" class="admin-input"></textarea></div>
+              <div><label class="admin-label">Isi Pesan Sambutan Mempelai</label><textarea id="cfg-CREATOR_MESSAGE" rows="3" class="admin-input"></textarea></div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-700">
                 <div><label class="admin-label">Judul Bagian Buku Tamu &amp; RSVP</label><input type="text" id="cfg-RSVP_HEADING" class="admin-input"></div>
                 <div><label class="admin-label">Subjudul / Ajakan Mengisi Ucapan</label><input type="text" id="cfg-RSVP_SUBTITLE" class="admin-input"></div>
@@ -1316,10 +1357,10 @@
             </div>
           </div>
 
-          <!-- Kartu 6: Amplop Digital, Panduan & Ekosistem Aurum (POIN 7) -->
+          <!-- Kartu 6: Amplop Digital & Panduan -->
           <div class="admin-section-card">
             <div class="admin-section-title">
-              <span>Amplop Digital, Panduan &amp; Ekosistem Aurum Project</span>
+              <span>Amplop Digital &amp; Panduan Tamu</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1.5">
@@ -1338,10 +1379,6 @@
               <div><label class="admin-label">Panduan Dress Code</label><input type="text" id="cfg-DRESS_CODE" class="admin-input"></div>
               <div><label class="admin-label">Kebijakan Anak</label><input type="text" id="cfg-KIDS_POLICY" class="admin-input"></div>
               <div class="sm:col-span-2"><label class="admin-label">Turut Mengundang</label><input type="text" id="cfg-TURUT_MENGUNDANG" class="admin-input"></div>
-              <div class="sm:col-span-2 pt-3 border-t border-slate-700 text-xs font-bold text-amber-300">Pengaturan Footer Ekosistem Aurum &amp; Request Undangan</div>
-              <div class="sm:col-span-2"><label class="admin-label">Tagline Ekosistem Aurum</label><input type="text" id="cfg-AURUM_TAGLINE" class="admin-input"></div>
-              <div><label class="admin-label">Link Website Ekosistem Aurum</label><input type="text" id="cfg-AURUM_WEB_URL" placeholder="https://aurumproject.id" class="admin-input"></div>
-              <div><label class="admin-label">Nomor WA Request Bikin (Format 628...)</label><input type="text" id="cfg-AURUM_WA_NUMBER" placeholder="6281234567890" class="admin-input"></div>
             </div>
           </div>
 
@@ -1351,15 +1388,15 @@
         </div>
 
         <!-- ================================================================
-             TAB 2: PHOTO INSPECTOR (UPLOAD MANUAL + URL + ZOOM/X/Y) & AUDIO (POIN 3)
+             TAB 2: PHOTO INSPECTOR (UPLOAD MANUAL + URL + ZOOM/X/Y DI GAME & UNDANGAN)
              ================================================================ -->
         <div id="apanel-media" class="hidden space-y-4">
           <div class="admin-section-card space-y-3">
             <div class="admin-section-title">
-              <span>Photo Inspector: Foto Mempelai &amp; Galeri (Upload Manual + Zoom &amp; Posisi)</span>
+              <span>Photo Inspector: Atur Foto Mempelai &amp; Galeri (Berlaku di Game &amp; Undangan)</span>
             </div>
             <p class="text-xs text-slate-400">
-              Anda dapat mengganti setiap foto dengan <strong>Upload Langsung dari HP/Komputer</strong> (otomatis dikompresi agar ringan) maupun menempelkan link Google Drive, lalu mengatur <strong>Ukuran (Zoom)</strong> dan <strong>Posisi X/Y</strong> secara visual.
+              Ganti foto lewat <strong>Upload Langsung dari Perangkat</strong> atau tempel link Google Drive, lalu geser slider <strong>Ukuran (Zoom)</strong> dan <strong>Posisi X/Y</strong> agar titik fokus wajah pas baik di halaman undangan maupun di dalam pop-up permainan.
             </p>
             <!-- Container dinamis dirender oleh script.js untuk 8 slot foto (Pria, Wanita, Galeri 1-6) -->
             <div id="photo-inspector-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
@@ -1404,7 +1441,7 @@
         </div>
 
         <!-- ================================================================
-             TAB 3: MANAJEMEN MULTI-TWIBBON (TAMBAH UPLOAD/URL, DEFAULT & HAPUS - POIN 4)
+             TAB 3: MANAJEMEN MULTI-TWIBBON (TAMBAH UPLOAD/URL, DEFAULT & HAPUS)
              ================================================================ -->
         <div id="apanel-twibbon" class="hidden space-y-4">
           <div class="admin-section-card space-y-3">
@@ -1451,7 +1488,7 @@
         </div>
 
         <!-- ================================================================
-             TAB 4: BUKU TAMU (SATUAN + MASSAL + DUPLIKAT WA + WA BLAST + SALIN LINK)
+             TAB 4: BUKU TAMU & IMPOR EXCEL ASLI (.XLSX PER SEL - TANPA KOMA)
              ================================================================ -->
         <div id="apanel-guests" class="hidden space-y-4">
           <!-- Tambah Tamu Satuan -->
@@ -1473,17 +1510,38 @@
             </button>
           </div>
 
-          <!-- Impor Massal CSV / Excel -->
+          <!-- Impor Massal File Excel Asli (.xlsx / .xls) Tiap Data Beda Sel -->
           <div class="admin-section-card space-y-3">
             <div class="admin-section-title">
-              <span>Impor Massal (CSV / Copy-Paste Excel) &amp; Cek Duplikat</span>
+              <span>Impor Banyak Tamu via Excel (.xlsx) — Tiap Data Beda Sel</span>
             </div>
-            <p class="text-xs text-slate-400">Format per baris: <strong>Nama Tamu, No WA (628...), Sesi (all/1/2)</strong></p>
-            <textarea id="bulk-guest-textarea" rows="3" placeholder="Budi Santoso, 6281234567890, all&#10;Keluarga Bpk. Ahmad, 6281298765432, 2" class="admin-input"></textarea>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="importBulkGuests()" class="admin-btn admin-btn-gold">
-                Impor Daftar Massal
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Tidak perlu repot pakai pemisah koma! Unduh file template Excel di bawah, isi data tamu pada tiap kolom/sel (<strong>Kolom A: Nama_Tamu</strong>, <strong>Kolom B: No_WA</strong>, <strong>Kolom C: Sesi_Undangan</strong>), lalu unggah kembali file Excel-nya.
+            </p>
+            <div class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden text-[11px]">
+              <div class="grid grid-cols-3 bg-slate-800 font-extrabold text-sky-300 border-b border-slate-700">
+                <div class="px-3 py-2 border-r border-slate-700">Kolom A (Nama_Tamu)</div>
+                <div class="px-3 py-2 border-r border-slate-700">Kolom B (No_WA)</div>
+                <div class="px-3 py-2">Kolom C (Sesi_Undangan)</div>
+              </div>
+              <div class="grid grid-cols-3 text-slate-300">
+                <div class="px-3 py-2 border-r border-slate-700">Budi Santoso</div>
+                <div class="px-3 py-2 border-r border-slate-700">6281234567890</div>
+                <div class="px-3 py-2">all</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="downloadGuestExcelTemplate()" class="admin-btn admin-btn-gold">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Unduh Template Excel (.xlsx)</span>
               </button>
+
+              <label class="admin-btn admin-btn-success cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Upload File Excel (.xlsx / .xls)</span>
+                <input type="file" accept=".xlsx,.xls" onchange="handleGuestExcelImport(event)" class="hidden">
+              </label>
+
               <button type="button" onclick="detectDuplicateWa()" class="admin-btn admin-btn-ghost">
                 Deteksi Nomor WA Ganda
               </button>
@@ -1573,7 +1631,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button type="button" onclick="exportReportExcel()" class="admin-btn admin-btn-success py-3">
-                Unduh Laporan Excel (.xls)
+                Unduh Laporan Excel (.xlsx)
               </button>
               <button type="button" onclick="exportReportPdf()" class="admin-btn admin-btn-primary py-3">
                 Unduh Laporan PDF Landscape
