@@ -1,33 +1,57 @@
 /* ============================================================================
-PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (FULL EDITION)
+PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (PRO EDITION)
 FILE: style.css
 DESKRIPSI:
 
-Desain Pastel Romance 16-Bit (Acuan Referensi Terbaru) & Royal Burgundy
+100% Palet Dunia Super Mario (Sky Blue / Pastel Romance, Mario Red,
+Warp Pipe Green, Coin Gold, Terracotta Brick, & Castle Night Indigo).
 
-Locked Mobile Game Console (Patok Bawah Layar HP Anti-Hilang)
+Mode Baca Cepat bergaya Pixel-Art RPG Cards & Pixel Dialogue Guestbook.
 
-Floating Visual Editor Toolbar & Rapi Card-Grouped Admin Studio
+Locked Mobile Game Console (Paten di Bawah Layar HP + Safe Area Inset).
+
+Executive Wedding Studio Admin (Dashboard Modern, Lega, & Kontras Nyaman).
+
+Seksi Ucapan Pembuat Undangan & Ekosistem Aurum Project.
 ============================================================================ */
 
 :root {
+/* Super Mario World Palette */
+--mario-sky-top: #1d9bf0;
+--mario-sky-mid: #38bdf8;
+--mario-sky-bot: #bae6fd;
 --pastel-pink-top: #fde4ec;
 --pastel-pink-mid: #fce7f3;
---pastel-pink-bot: #fff1f5;
---sky-blue-top: #1d9bf0;
---sky-blue-mid: #38bdf8;
---sky-blue-bot: #bae6fd;
---lime-grass: #84cc16;
---lime-dark: #4d7c0f;
---soil-tan: #d98a4e;
---burgundy-deep: #160407;
---burgundy-dark: #2b060c;
---burgundy-main: #4a0c14;
---burgundy-card: #5e111c;
---arcade-yellow: #facc15;
---arcade-amber: #f59e0b;
---heart-pink: #f43f5e;
---pixel-border: #181412;
+--pastel-pink-bot: #fff5f8;
+
+--mario-red: #e52521;
+--mario-red-dark: #b91c1c;
+--mario-blue: #049cd8;
+--mario-green: #43b047;
+--mario-green-dark: #15803d;
+--mario-gold: #fbd000;
+--mario-amber: #f59e0b;
+--mario-brick: #d96b27;
+--mario-brick-dark: #9a4412;
+--mario-night-top: #172554;
+--mario-night-mid: #1e3a8a;
+--mario-night-deep: #0f172a;
+--rpg-cream: #fffdf5;
+--rpg-cream-alt: #fef9e7;
+--pixel-ink: #181412;
+
+/* Executive Admin Studio Palette */
+--adm-bg: #0b1120;
+--adm-surface: #111827;
+--adm-card: #1e293b;
+--adm-card-alt: #0f172a;
+--adm-border: #334155;
+--adm-text: #f8fafc;
+--adm-muted: #94a3b8;
+--adm-accent: #38bdf8;
+--adm-gold: #fbbf24;
+--adm-success: #10b981;
+--adm-danger: #f43f5e;
 }
 
 {
@@ -42,7 +66,7 @@ padding: 0;
 width: 100%;
 max-width: 100%;
 min-height: 100%;
-background-color: var(--burgundy-deep);
+background-color: var(--mario-night-deep);
 color: #ffffff;
 font-family: 'Plus Jakarta Sans', sans-serif;
 overflow-x: hidden;
@@ -66,10 +90,10 @@ font-family: 'Cinzel', serif;
 background: linear-gradient(
 180deg,
 #fef08a 0%,
-#facc15 42%,
-#ffffff 48%,
-#fb923c 55%,
-#ec4899 100%
+#fbd000 44%,
+#ffffff 50%,
+#fb923c 56%,
+#e52521 100%
 );
 -webkit-background-clip: text;
 -webkit-text-fill-color: transparent;
@@ -80,102 +104,159 @@ drop-shadow(-2px 0 0 #181412);
 }
 
 /* ============================================================================
-2. COVER THEME VARIANTS (PASTEL PINK ROMANCE VS CLASSIC SKY BLUE)
+2. COVER & WORLD THEME VARIANTS (CLASSIC MARIO SKY VS PASTEL PINK ROMANCE)
 ============================================================================ */
-.cover-theme-pastel {
-background: linear-gradient(180deg, #fce7f3 0%, #fbcfe8 52%, #fff1f5 100%);
-}
-
 .cover-theme-sky {
 background: linear-gradient(180deg, #1d9bf0 0%, #38bdf8 55%, #7dd3fc 100%);
 }
 
+.cover-theme-pastel {
+background: linear-gradient(180deg, #fce7f3 0%, #fbcfe8 52%, #fff1f5 100%);
+}
+
+.mario-night-world {
+background-color: #13204a;
+background-image:
+radial-gradient(rgba(255, 255, 255, 0.22) 1.5px, transparent 1.5px),
+radial-gradient(rgba(251, 208, 0, 0.2) 1.5px, transparent 1.5px),
+linear-gradient(180deg, #172554 0%, #1e3a8a 45%, #0f172a 100%);
+background-size: 56px 56px, 84px 84px, 100% 100%;
+background-position: 0 0, 28px 28px, 0 0;
+}
+
 /* ============================================================================
-3. PIXEL FRAMES, BUTTONS & GLOSSY PILLS
+3. PIXEL-ART RPG CARDS, FRAMES, BUTTONS & GLOSSY PILLS
 ============================================================================ */
 .pixel-frame {
-border: 4px solid var(--pixel-border);
-box-shadow: 0 6px 0 var(--pixel-border);
+border: 4px solid var(--pixel-ink);
+box-shadow: 0 6px 0 var(--pixel-ink);
 border-radius: 16px;
 }
 
+.rpg-card {
+background-color: var(--rpg-cream);
+color: var(--pixel-ink);
+border: 4px solid var(--pixel-ink);
+box-shadow:
+0 6px 0 var(--pixel-ink),
+inset 0 0 0 3px #fde68a;
+border-radius: 16px;
+overflow: hidden;
+}
+
+.rpg-card-header {
+background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+color: #ffffff;
+border-bottom: 4px solid var(--pixel-ink);
+padding: 10px 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+
+.rpg-card-header.header-blue {
+background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+}
+
+.rpg-card-header.header-green {
+background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+}
+
+.rpg-card-header.header-gold {
+background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+color: var(--pixel-ink);
+}
+
+.rpg-card-header.header-indigo {
+background: linear-gradient(180deg, #312e81 0%, #1e1b4b 100%);
+}
+
 .pixel-btn {
-border: 3px solid var(--pixel-border);
-box-shadow: 0 4px 0 var(--pixel-border);
+border: 3px solid var(--pixel-ink);
+box-shadow: 0 4px 0 var(--pixel-ink);
 transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
 cursor: pointer;
 user-select: none;
 touch-action: manipulation;
 }
 
+.pixel-btn:hover {
+filter: brightness(1.05);
+}
+
 .pixel-btn:active,
 .pixel-btn.pressed {
 transform: translateY(3px);
-box-shadow: 0 1px 0 var(--pixel-border);
+box-shadow: 0 1px 0 var(--pixel-ink);
 }
 
 .pixel-btn:disabled {
-opacity: 0.6;
+opacity: 0.55;
 cursor: not-allowed;
 }
 
 .glossy-pill {
 position: relative;
-border: 3px solid var(--pixel-border);
+border: 3px solid var(--pixel-ink);
 box-shadow:
-0 5px 0 var(--pixel-border),
+0 5px 0 var(--pixel-ink),
 inset 0 3px 0 rgba(255, 255, 255, 0.35),
 inset 0 -3px 0 rgba(0, 0, 0, 0.25);
 border-radius: 14px;
-transition: transform 0.08s ease, box-shadow 0.08s ease;
+transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
 cursor: pointer;
 user-select: none;
 touch-action: manipulation;
 }
 
+.glossy-pill:hover {
+filter: brightness(1.05);
+}
+
 .glossy-pill:active {
 transform: translateY(4px);
-box-shadow: 0 1px 0 var(--pixel-border);
+box-shadow: 0 1px 0 var(--pixel-ink);
 }
 
 /* ============================================================================
-4. DIVIDERS, QUESTION BLOCKS & ANIMATIONS
+4. SUPER MARIO DIVIDERS, QUESTION BLOCKS, PIXEL GUESTBOOK & AURUM FOOTER
 ============================================================================ */
 .brick-bar {
-height: 28px;
+height: 30px;
 width: 100%;
-background-color: #c27838;
+background-color: var(--mario-brick);
 background-image:
-linear-gradient(335deg, #9a5b25 23px, transparent 23px),
-linear-gradient(155deg, #7c471b 23px, transparent 23px),
-linear-gradient(335deg, #9a5b25 23px, transparent 23px),
-linear-gradient(155deg, #7c471b 23px, transparent 23px);
-background-size: 58px 28px;
+linear-gradient(335deg, var(--mario-brick-dark) 23px, transparent 23px),
+linear-gradient(155deg, #7c340b 23px, transparent 23px),
+linear-gradient(335deg, var(--mario-brick-dark) 23px, transparent 23px),
+linear-gradient(155deg, #7c340b 23px, transparent 23px);
+background-size: 58px 30px;
 background-position: 0px 2px, 4px 16px, 29px 15px, 34px 2px;
-border-top: 3px solid #181412;
-border-bottom: 3px solid #181412;
+border-top: 4px solid var(--pixel-ink);
+border-bottom: 4px solid var(--pixel-ink);
 }
 
 .grass-soil-divider {
 width: 100%;
-height: 28px;
+height: 30px;
 background: linear-gradient(
 180deg,
-#84cc16 0%,
-#84cc16 42%,
-#4d7c0f 42%,
-#4d7c0f 56%,
-#d98a4e 56%,
-#d98a4e 100%
+#4ade80 0%,
+#22c55e 40%,
+#15803d 40%,
+#15803d 54%,
+#d98a4e 54%,
+#c27236 100%
 );
-border-top: 3px solid #181412;
-border-bottom: 3px solid #181412;
+border-top: 3px solid var(--pixel-ink);
+border-bottom: 3px solid var(--pixel-ink);
 }
 
 .q-block-box {
-background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-border: 3px solid #181412;
-box-shadow: 0 4px 0 #181412, inset 0 2px 0 #fef9c3;
+background: linear-gradient(180deg, #fef08a 0%, #fbd000 50%, #eab308 100%);
+border: 3px solid var(--pixel-ink);
+box-shadow: 0 4px 0 var(--pixel-ink), inset 0 2px 0 #fef9c3;
 border-radius: 10px;
 position: relative;
 }
@@ -198,6 +279,42 @@ left: 4px;
 right: 4px;
 }
 
+/* Pixel Dialogue Guestbook Card */
+.wish-dialogue-card {
+background-color: #ffffff;
+color: var(--pixel-ink);
+border: 3px solid var(--pixel-ink);
+box-shadow: 0 4px 0 rgba(24, 20, 18, 0.9);
+border-radius: 14px;
+padding: 12px 14px;
+transition: transform 0.12s ease;
+}
+
+.wish-avatar-badge {
+width: 36px;
+height: 36px;
+border-radius: 10px;
+border: 2.5px solid var(--pixel-ink);
+box-shadow: 0 2px 0 var(--pixel-ink);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-family: 'Press Start 2P', monospace;
+font-size: 11px;
+color: #ffffff;
+flex-shrink: 0;
+}
+
+/* Aurum Ecosystem Footer Card */
+.aurum-ecosystem-card {
+background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #172554 100%);
+border: 3px solid #fbd000;
+box-shadow: 0 6px 0 var(--pixel-ink), 0 0 24px rgba(251, 208, 0, 0.16);
+border-radius: 18px;
+padding: 20px 16px;
+}
+
+/* Animations */
 @keyframes floatBob {
 0%, 100% {
 transform: translateY(0px);
@@ -226,10 +343,10 @@ animation: spinDisc 4s linear infinite;
 
 @keyframes pulseGlowBtn {
 0%, 100% {
-box-shadow: 0 4px 0 #181412, 0 0 0 0 rgba(250, 204, 21, 0.65);
+box-shadow: 0 4px 0 #181412, 0 0 0 0 rgba(251, 208, 0, 0.65);
 }
 50% {
-box-shadow: 0 4px 0 #181412, 0 0 0 6px rgba(250, 204, 21, 0);
+box-shadow: 0 4px 0 #181412, 0 0 0 6px rgba(251, 208, 0, 0);
 }
 }
 
@@ -258,7 +375,7 @@ max-height: 100dvh;
 display: flex;
 flex-direction: column;
 overflow: hidden;
-background-color: #fde4ec;
+background-color: #38bdf8;
 z-index: 40;
 }
 
@@ -337,17 +454,17 @@ height: 54px;
 6. LIVE INLINE VISUAL EDITOR & FLOATING TOOLBAR
 ============================================================================ */
 body.inline-edit-active [data-editable-key] {
-outline: 2px dashed #facc15;
+outline: 2.5px dashed #fbd000;
 outline-offset: 3px;
 border-radius: 6px;
-background-color: rgba(250, 204, 21, 0.16);
+background-color: rgba(251, 208, 0, 0.22);
 cursor: text;
 transition: background-color 0.15s ease;
 }
 
 body.inline-edit-active [data-editable-key]:focus {
-outline: 2px solid #4ade80;
-background-color: rgba(74, 222, 128, 0.22);
+outline: 2.5px solid #22c55e;
+background-color: rgba(34, 197, 94, 0.22);
 }
 
 #inline-edit-toolbar {
@@ -356,10 +473,10 @@ top: 0;
 left: 0;
 right: 0;
 z-index: 58;
-background: linear-gradient(90deg, #181412 0%, #4a0c14 50%, #181412 100%);
-border-bottom: 3px solid #facc15;
+background: linear-gradient(90deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+border-bottom: 3px solid #38bdf8;
 padding: 10px 14px;
-box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
 }
 
 #inline-edit-toolbar.hidden {
@@ -367,7 +484,7 @@ display: none !important;
 }
 
 /* ============================================================================
-7. FULL-SCREEN WEDDING STUDIO ADMIN (CLEAN CARD-GROUPED & THUMBNAIL UI)
+7. EXECUTIVE WEDDING STUDIO ADMIN (MODERN SAAS DASHBOARD - FULL SCREEN)
 ============================================================================ */
 #admin-modal {
 position: fixed;
@@ -376,7 +493,8 @@ width: 100vw;
 max-width: 100%;
 height: 100dvh;
 z-index: 55;
-background-color: #120306;
+background-color: var(--adm-bg);
+color: var(--adm-text);
 overflow: hidden;
 }
 
@@ -388,7 +506,9 @@ display: none !important;
 width: 100%;
 min-width: 0;
 flex-shrink: 0;
-background: linear-gradient(180deg, #5e111c 0%, #3b0710 100%);
+background-color: var(--adm-surface);
+border-bottom: 1px solid var(--adm-border);
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .admin-tab-strip {
@@ -396,9 +516,37 @@ width: 100%;
 min-width: 0;
 display: flex;
 flex-wrap: wrap;
-gap: 6px;
+gap: 8px;
 flex-shrink: 0;
-background-color: #1f050a;
+background-color: #0f172a;
+border-bottom: 1px solid var(--adm-border);
+}
+
+.admin-tab-btn {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 8px 13px;
+border-radius: 10px;
+font-size: 12px;
+font-weight: 700;
+border: 1px solid var(--adm-border);
+background-color: var(--adm-card);
+color: var(--adm-muted);
+cursor: pointer;
+transition: all 0.15s ease;
+}
+
+.admin-tab-btn:hover {
+color: #ffffff;
+border-color: #64748b;
+}
+
+.admin-tab-btn.active {
+background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+color: #ffffff;
+border-color: #38bdf8;
+box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
 }
 
 .admin-scroll-body {
@@ -408,28 +556,29 @@ width: 100%;
 max-width: 100%;
 overflow-y: auto;
 overflow-x: hidden;
-padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
 }
 
 .admin-section-card {
 width: 100%;
 min-width: 0;
 max-width: 100%;
-background: linear-gradient(180deg, #2b060c 0%, #1e0409 100%);
-border: 1.5px solid rgba(250, 204, 21, 0.32);
+background-color: var(--adm-card);
+border: 1px solid var(--adm-border);
 border-radius: 16px;
-padding: 16px;
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+padding: 18px;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .admin-section-title {
 font-size: 13px;
 font-weight: 800;
-color: #fde047;
-padding-bottom: 10px;
-margin-bottom: 12px;
-border-bottom: 1px solid rgba(250, 204, 21, 0.2);
+color: #f8fafc;
+padding-bottom: 12px;
+margin-bottom: 14px;
+border-bottom: 1px solid var(--adm-border);
 display: flex;
+flex-wrap: wrap;
 align-items: center;
 justify-content: space-between;
 gap: 8px;
@@ -439,40 +588,125 @@ gap: 8px;
 display: block;
 font-size: 11px;
 font-weight: 700;
-color: #fef08a;
-margin-bottom: 4px;
+color: #cbd5e1;
+margin-bottom: 5px;
 }
 
 .admin-input {
 width: 100%;
 min-width: 0;
 max-width: 100%;
-background-color: #14080b;
-border: 1.5px solid #57353d;
+background-color: var(--adm-card-alt);
+border: 1.5px solid #334155;
 border-radius: 10px;
 padding: 9px 12px;
-color: #ffffff;
+color: #f8fafc;
 font-size: 12px;
 outline: none;
 transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .admin-input:focus {
-border-color: #facc15;
-box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2);
+border-color: #38bdf8;
+box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
 }
 
-.admin-thumb-box {
-width: 56px;
-height: 56px;
+.admin-btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
 border-radius: 10px;
-border: 2px solid #facc15;
+font-size: 12px;
+font-weight: 700;
+padding: 9px 14px;
+cursor: pointer;
+border: 1px solid transparent;
+transition: all 0.15s ease;
+}
+
+.admin-btn:hover {
+filter: brightness(1.08);
+}
+
+.admin-btn:active {
+transform: translateY(1px);
+}
+
+.admin-btn-primary {
+background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+color: #ffffff;
+}
+
+.admin-btn-success {
+background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+color: #ffffff;
+}
+
+.admin-btn-gold {
+background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+color: #0f172a;
+}
+
+.admin-btn-danger {
+background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+color: #ffffff;
+}
+
+.admin-btn-ghost {
+background-color: #0f172a;
+border-color: #475569;
+color: #e2e8f0;
+}
+
+/* Photo Inspector Preview Frame */
+.photo-inspector-frame {
+width: 84px;
+height: 84px;
+border-radius: 12px;
+border: 2px solid #38bdf8;
 overflow: hidden;
-background-color: #0f0507;
+background-color: #020617;
+flex-shrink: 0;
+position: relative;
+}
+
+.photo-inspector-frame img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+transform-origin: center center;
+}
+
+/* Twibbon Template Card in Admin & Modal */
+.twibbon-tpl-card {
+background-color: #0f172a;
+border: 1.5px solid #334155;
+border-radius: 12px;
+padding: 10px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+}
+
+.twibbon-tpl-card.is-default {
+border-color: #10b981;
+background-color: rgba(16, 185, 129, 0.08);
+}
+
+.twibbon-mini-thumb {
+width: 38px;
+height: 64px;
+border-radius: 6px;
+border: 1.5px solid #475569;
+background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 10px 10px;
+overflow: hidden;
 flex-shrink: 0;
 }
 
-.admin-thumb-box img {
+.twibbon-mini-thumb img {
 width: 100%;
 height: 100%;
 object-fit: cover;
@@ -486,7 +720,7 @@ display: block;
 position: fixed;
 inset: 0;
 z-index: 60;
-background: rgba(10, 2, 4, 0.92);
+background: rgba(10, 15, 30, 0.94);
 backdrop-filter: blur(6px);
 padding: 16px;
 }
@@ -501,11 +735,11 @@ height: 6px;
 }
 
 .retro-scroll::-webkit-scrollbar-track {
-background: rgba(0, 0, 0, 0.25);
+background: rgba(15, 23, 42, 0.45);
 border-radius: 8px;
 }
 
 .retro-scroll::-webkit-scrollbar-thumb {
-background: #f59e0b;
+background: #38bdf8;
 border-radius: 8px;
 }
