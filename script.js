@@ -2,28 +2,23 @@
    PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (PRO EDITION)
    FILE: script.js
    DESKRIPSI:
+   - Terhubung langsung ke Google Apps Script Web App (/exec).
    - Musik Latar 8-Bit Chiptune khas Super Mario (Web Audio API Sequencer) +
      Efek Suara Retro + Opsional MP3/Google Drive.
    - Offscreen Pixel-Art Sprite Engine Multi-Frame (Ferry: diam/lari/lompat
      tangan ke atas khas Mario/selebrasi, Rahmah, Goomba, Piranha Plant,
      Blok Bersayap, Beanstalk, Bukit Kapsul, & Kastil Bata Bertingkat).
-   - Mendukung Upload Sprite PNG Karakter Kustom dari Admin Studio.
-   - Konsol Kontrol Sentuh HP Terkunci Paten di Bawah Layar + Mode Baca Cepat
-     bergaya Super Mario Pixel-Art RPG Cards & Pixel Dialogue Guestbook.
-   - Executive Wedding Studio Admin 6 Tab Lengkap:
-     1. Konten, Tanggal/Countdown/Timeline 100% Dinamis, Ucapan Pembuat & Aurum.
-     2. Photo Inspector (Upload Manual Kompresi + URL Drive + Zoom/X/Y).
-     3. Manajemen Multi-Twibbon (Upload PNG / URL, Set Default, Hapus).
-     4. Tamu Satuan/Massal CSV, Deteksi Duplikat WA, WA Blast & Salin Link.
-     5. QR Scanner Resepsionis + Undo + Moderasi Hapus Ucapan.
-     6. Ekspor Excel (.xls) & PDF Landscape, Hapus Data Demo & Reset (HAPUS).
+   - Sinkronisasi Ukuran (Zoom) & Posisi X/Y Photo Inspector ke Halaman
+     Undangan maupun Seluruh Pop-Up di Dalam Game.
+   - Generator Template Excel Asli (.xlsx) & Impor File Excel (.xlsx/.xls)
+     Per Kolom/Sel di Admin Studio Tab 4.
    ============================================================================ */
 
 /**
- * TEMPELKAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI SINI:
+ * URL WEB APP (/exec) GOOGLE APPS SCRIPT AKTIF:
  */
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfB3QLSLDCZbhokWYrrbqnLDl6KyB4FAxiGvBiFceyWDudxI65n1wAKTwq9dlPLas8/exec';
-const LOCAL_STORAGE_KEY = 'super_wedding_bros_pro_config_v3';
+const LOCAL_STORAGE_KEY = 'super_wedding_bros_pro_config_v4';
 
 /**
  * KONFIGURASI DEFAULT LENGKAP (100% DINAMIS & BISA DI-CUSTOM LEWAT ADMIN)
@@ -44,10 +39,10 @@ const DEFAULT_CONFIG = {
   BRIDE_PARENTS: 'Putri Bungsu Bpk. Ahmad Fauzi & Ibu Siti Aminah',
   BRIDE_IG: '@rahmaahaulia',
 
-  // Ayat & Ucapan Pembuat Undangan
+  // Ayat & Sambutan Mempelai
   QUOTE_TEXT: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya... (QS. Ar-Rum: 21)',
   ALI_QUOTE: 'Apa yang menjadi takdirmu, akan menemukan jalannya untuk menemukanmu. — Ali Bin Abu Thalib',
-  CREATOR_TITLE: 'UCAPAN DARI PEMBUAT UNDANGAN',
+  CREATOR_TITLE: 'SAMBUTAN HANGAT MEMPELAI',
   CREATOR_MESSAGE: 'Selamat datang di dunia petualangan kecil kami! Kami merancang undangan ini agar setiap langkah menuju hari bahagia kami bisa ikut kamu rasakan dengan penuh keceriaan. Kehadiran dan doa restumu adalah power-up terindah dalam perjalanan rumah tangga kami.',
   CREATOR_SIGN: '— DENGAN CINTA, FERRY & RAHMAH',
 
@@ -82,7 +77,7 @@ const DEFAULT_CONFIG = {
   STORY_3_TITLE: 'Babak III: Menuju Pelaminan (Desember 2026)',
   STORY_3_DESC: 'Dengan memohon ridho Allah SWT, kedua keluarga bersatu mengiringi langkah kami menuju ikrar suci pernikahan pada 19 - 20 Desember 2026.',
 
-  // Amplop, Panduan, Buku Tamu & Aurum Ecosystem
+  // Amplop, Panduan & Buku Tamu
   BANK_1_NAME: 'BCA',
   BANK_1_NUMBER: '7740192834',
   BANK_1_OWNER: 'Ferry Pratama',
@@ -95,10 +90,6 @@ const DEFAULT_CONFIG = {
   TURUT_MENGUNDANG: 'Keluarga Besar Bpk. Hendra Wijaya & Keluarga Besar Bpk. Ahmad Fauzi',
   RSVP_HEADING: 'BUKU TAMU & RSVP',
   RSVP_SUBTITLE: 'Kirimkan konfirmasi kehadiran dan doa restu terbaikmu untuk perjalanan rumah tangga kami.',
-
-  AURUM_TAGLINE: 'Ingin punya undangan digital interaktif versi Game Super Mario, Royal Luxury, atau sistem acara custom untuk momen spesialmu?',
-  AURUM_WEB_URL: 'https://aurumproject.id',
-  AURUM_WA_NUMBER: '6281234567890',
 
   // Photo Inspector (8 Slot: URL + Zoom + Pos X/Y)
   PHOTO_GROOM: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
@@ -153,9 +144,9 @@ const DEFAULT_CONFIG = {
 const PHOTO_SLOTS = [
   { key: 'PHOTO_GROOM', domId: 'img-groom', label: 'Foto Mempelai Pria' },
   { key: 'PHOTO_BRIDE', domId: 'img-bride', label: 'Foto Mempelai Wanita' },
-  { key: 'GALLERY_1', domId: 'img-gal-1', label: 'Galeri Foto 1' },
-  { key: 'GALLERY_2', domId: 'img-gal-2', label: 'Galeri Foto 2' },
-  { key: 'GALLERY_3', domId: 'img-gal-3', label: 'Galeri Foto 3' },
+  { key: 'GALLERY_1', domId: 'img-gal-1', label: 'Galeri Foto 1 (Kisah Babak 1)' },
+  { key: 'GALLERY_2', domId: 'img-gal-2', label: 'Galeri Foto 2 (Kisah Babak 2)' },
+  { key: 'GALLERY_3', domId: 'img-gal-3', label: 'Galeri Foto 3 (Kisah Babak 3)' },
   { key: 'GALLERY_4', domId: 'img-gal-4', label: 'Galeri Foto 4' },
   { key: 'GALLERY_5', domId: 'img-gal-5', label: 'Galeri Foto 5' },
   { key: 'GALLERY_6', domId: 'img-gal-6', label: 'Galeri Foto 6' }
@@ -466,7 +457,7 @@ function bakePixelSprite(rows, pixelSize = 2) {
   return off;
 }
 
-// Chibi Groom (Ferry) - 18x24 High-Detail Pixel Matrix (Idle, Walk1, Walk2, Jump)
+// Chibi Groom (Ferry) - 18x22 High-Detail Pixel Matrix (Idle, Blink, Walk1, Walk2, Jump)
 const SPRITE_GROOM_IDLE = bakePixelSprite([
   '.....KKKKKKKK.....',
   '...KKHHHHHHHHKK...',
@@ -619,7 +610,7 @@ const SPRITE_BRIDE_IDLE = bakePixelSprite([
   '..................'
 ], 2);
 
-// Goomba-style Patrol Enemy (16x16 Pixel Matrix, 2 Walk Frames + Squished)
+// Goomba-style Patrol Enemy (16x15 Pixel Matrix, 2 Walk Frames + Squished)
 const SPRITE_ENEMY_W1 = bakePixelSprite([
   '.....KKKKKK.....',
   '...KKMMMMMMKK...',
@@ -1367,10 +1358,10 @@ function renderGameFrame() {
   ctx.save();
   ctx.translate(-gameState.cameraX, 0);
 
-  // 6. Beanstalk Vines (Tanaman Merambat Mario World)
+  // 6. Beanstalk Vines
   beanstalks.forEach(bs => drawBeanstalk(bs.x, bs.topY, GROUND_Y));
 
-  // 7. Outlined Bushes & Pixel Flowers on Ground
+  // 7. Outlined Bushes on Ground
   for (let bx = 135; bx < 3280; bx += 280) {
     if (!isOverPit(bx, 64)) {
       drawOutlinedBush(bx, GROUND_Y);
@@ -1489,13 +1480,11 @@ function renderGameFrame() {
     const by = blk.y - blk.bounce;
     const locked = typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq;
 
-    // Winged flapping wings for Star Block
     if (blk.winged && !blk.hit) {
       const flap = Math.sin(Date.now() / 110) * 6;
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#181412';
       ctx.lineWidth = 2;
-      // Left Wing
       ctx.beginPath();
       ctx.moveTo(blk.x, by + 16);
       ctx.lineTo(blk.x - 16, by + 4 + flap);
@@ -1503,7 +1492,7 @@ function renderGameFrame() {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Right Wing
+
       ctx.beginPath();
       ctx.moveTo(blk.x + blk.w, by + 16);
       ctx.lineTo(blk.x + blk.w + 16, by + 4 + flap);
@@ -1525,7 +1514,6 @@ function renderGameFrame() {
       : '#fbd000';
     ctx.fillRect(blk.x, by, blk.w, blk.h);
 
-    // Inner bevel shine
     if (!blk.hit) {
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
       ctx.fillRect(blk.x + 3, by + 3, blk.w - 6, 4);
@@ -1535,7 +1523,6 @@ function renderGameFrame() {
     ctx.lineWidth = 3;
     ctx.strokeRect(blk.x, by, blk.w, blk.h);
 
-    // 4 Corner Rivets
     ctx.fillStyle = '#181412';
     ctx.fillRect(blk.x + 4, by + 4, 3, 3);
     ctx.fillRect(blk.x + blk.w - 7, by + 4, 3, 3);
@@ -1574,7 +1561,7 @@ function renderGameFrame() {
     drawPixelStar(st.x + 12, st.y + 12, 12);
   });
 
-  // 14. Patrol Enemies (High-Detail Pixel Sprite)
+  // 14. Patrol Enemies
   enemies.forEach(en => {
     if (!en.alive && en.squishTimer <= 0) return;
     const spr = !en.alive
@@ -1585,10 +1572,10 @@ function renderGameFrame() {
     ctx.drawImage(spr, en.x, en.y, en.w, en.h);
   });
 
-  // 15. Finish Flagpole, Detailed Multi-Tier Brick Castle & Bride Sprite (Rahmah)
+  // 15. Finish Flagpole, Detailed Multi-Tier Brick Castle & Bride Sprite
   drawDetailedCastleAndBride();
 
-  // 16. Groom Sprite (Ferry - Multi-Frame Chibi Pixel Art / Custom PNG)
+  // 16. Groom Sprite
   if (gameState.invulnTimer === 0 || Math.floor(gameState.invulnTimer / 4) % 2 === 0) {
     drawFerryPixelSprite();
   }
@@ -1709,7 +1696,6 @@ function drawMarioSpottedHill(x, gy, w, h) {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // Super Mario World hill spots
   ctx.fillStyle = '#15803d';
   ctx.beginPath();
   ctx.ellipse(x + w * 0.38, gy - h * 0.55, 6, 9, 0.2, 0, Math.PI * 2);
@@ -1726,7 +1712,7 @@ function drawBeanstalk(x, topY, groundY) {
     ctx.fillStyle = '#22c55e';
     ctx.fillRect(x - 3, y, 6, 14);
     ctx.strokeRect(x - 3, y, 6, 14);
-    const side = (Math.floor(y / 14) % 2 === 0) ? 1 : -1;
+    const side = Math.floor(y / 14) % 2 === 0 ? 1 : -1;
     ctx.fillStyle = '#4ade80';
     ctx.beginPath();
     ctx.ellipse(x + side * 9, y + 6, 7, 4, side * 0.3, 0, Math.PI * 2);
@@ -1828,7 +1814,6 @@ function drawFerryPixelSprite() {
   ctx.translate(player.x + player.w * 0.5, player.y + player.h);
   ctx.scale(player.facing * player.squashX, player.squashY);
 
-  // Rainbow Star Glow Aura
   if (gameState.starTimer > 0) {
     ctx.fillStyle = Math.floor(Date.now() / 70) % 2 === 0 ? 'rgba(251, 208, 0, 0.38)' : 'rgba(229, 37, 33, 0.32)';
     ctx.beginPath();
@@ -1854,7 +1839,6 @@ function drawFerryPixelSprite() {
 }
 
 function drawDetailedCastleAndBride() {
-  // 1. Flagpole
   ctx.fillStyle = '#181412';
   ctx.fillRect(3338, GROUND_Y - 160, 8, 160);
   ctx.fillStyle = '#f8fafc';
@@ -1867,7 +1851,6 @@ function drawDetailedCastleAndBride() {
   ctx.fill();
   ctx.stroke();
 
-  // Sliding Red Heart Flag
   const fy = gameState.flagSlideY;
   ctx.fillStyle = '#e52521';
   ctx.fillRect(3344, fy, 38, 24);
@@ -1875,16 +1858,13 @@ function drawDetailedCastleAndBride() {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(3359, fy + 8, 8, 8);
 
-  // 2. Multi-Tiered Super Mario Brick Castle
   const cx = 3500;
-  // Base Castle Wall
   ctx.fillStyle = '#d96b27';
   ctx.fillRect(cx, GROUND_Y - 110, 148, 110);
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 3;
   ctx.strokeRect(cx, GROUND_Y - 110, 148, 110);
 
-  // Castle Brick Mortar Lines
   ctx.lineWidth = 1.5;
   for (let by = GROUND_Y - 92; by < GROUND_Y; by += 18) {
     ctx.beginPath();
@@ -1893,7 +1873,6 @@ function drawDetailedCastleAndBride() {
     ctx.stroke();
   }
 
-  // Lower Battlements (Crenellations)
   ctx.lineWidth = 2.5;
   for (let b = 0; b < 5; b++) {
     const bx = cx + b * 31;
@@ -1902,12 +1881,10 @@ function drawDetailedCastleAndBride() {
     ctx.strokeRect(bx, GROUND_Y - 126, 22, 16);
   }
 
-  // Upper Tower
   ctx.fillStyle = '#b91c1c';
   ctx.fillRect(cx + 30, GROUND_Y - 178, 88, 68);
   ctx.strokeRect(cx + 30, GROUND_Y - 178, 88, 68);
 
-  // Upper Battlements
   for (let b = 0; b < 3; b++) {
     const bx = cx + 32 + b * 30;
     ctx.fillStyle = '#fbd000';
@@ -1915,12 +1892,10 @@ function drawDetailedCastleAndBride() {
     ctx.strokeRect(bx, GROUND_Y - 192, 22, 14);
   }
 
-  // Arched Windows
   ctx.fillStyle = '#181412';
   ctx.fillRect(cx + 46, GROUND_Y - 160, 14, 22);
   ctx.fillRect(cx + 88, GROUND_Y - 160, 14, 22);
 
-  // Main Castle Archway Door
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.arc(cx + 74, GROUND_Y - 40, 26, Math.PI, 0);
@@ -1930,7 +1905,6 @@ function drawDetailedCastleAndBride() {
   ctx.fill();
   ctx.stroke();
 
-  // Pelaminan Sign Banner
   ctx.fillStyle = '#181412';
   ctx.fillRect(cx + 22, GROUND_Y - 134, 104, 18);
   ctx.fillStyle = '#fbd000';
@@ -1938,7 +1912,6 @@ function drawDetailedCastleAndBride() {
   ctx.textAlign = 'center';
   ctx.fillText('PELAMINAN', cx + 74, GROUND_Y - 121);
 
-  // 3. Bride Sprite (Rahmah) Waiting in Front of Castle
   const bx = 3458;
   const by = GROUND_Y - 44;
   const brideBob = Math.sin(Date.now() / 300) * 1;
@@ -1956,8 +1929,15 @@ function mainGameLoop() {
 }
 
 /* ============================================================================
-   5. MODAL DIALOG POS GAME (100% SVG, ZERO EMOJI)
+   5. MODAL DIALOG POS GAME (TERHUBUNG PENUH KE PHOTO INSPECTOR ZOOM & X/Y)
    ============================================================================ */
+function getPhotoSlotInlineStyle(slotKey) {
+  const px = appConfig[slotKey + '_X'] || '50';
+  const py = appConfig[slotKey + '_Y'] || '50';
+  const zoom = (Number(appConfig[slotKey + '_ZOOM']) || 100) / 100;
+  return 'object-position:' + px + '% ' + py + '%; transform:scale(' + zoom + '); transform-origin:center center;';
+}
+
 function openGameModal(type) {
   gameState.paused = true;
   inputKeys.left = false;
@@ -1981,12 +1961,16 @@ function openGameModal(type) {
       '<div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-xl text-xs italic text-stone-700 text-center">"' + escapeHtml(appConfig.QUOTE_TEXT) + '"</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
         '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl text-center">' +
-          '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_GROOM) + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Mempelai Pria\')">' +
+          '<div class="w-20 h-20 rounded-full mx-auto overflow-hidden border-2 border-stone-900 mb-2 bg-stone-900">' +
+            '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_GROOM) + '" style="' + getPhotoSlotInlineStyle('PHOTO_GROOM') + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Mempelai Pria\')">' +
+          '</div>' +
           '<div class="font-extrabold text-stone-950 text-sm">' + escapeHtml(appConfig.GROOM_FULL_NAME) + '</div>' +
           '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.GROOM_PARENTS) + '</div>' +
         '</div>' +
         '<div class="bg-rose-50 border-2 border-[#181412] p-3 rounded-xl text-center">' +
-          '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_BRIDE) + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Mempelai Wanita\')">' +
+          '<div class="w-20 h-20 rounded-full mx-auto overflow-hidden border-2 border-stone-900 mb-2 bg-stone-900">' +
+            '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_BRIDE) + '" style="' + getPhotoSlotInlineStyle('PHOTO_BRIDE') + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Mempelai Wanita\')">' +
+          '</div>' +
           '<div class="font-extrabold text-stone-950 text-sm">' + escapeHtml(appConfig.BRIDE_FULL_NAME) + '</div>' +
           '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.BRIDE_PARENTS) + '</div>' +
         '</div>' +
@@ -1996,10 +1980,11 @@ function openGameModal(type) {
     titleEl.innerText = 'POS II: KISAH CINTA (' + idx + '/3)';
     const stTitle = appConfig['STORY_' + idx + '_TITLE'];
     const stDesc = appConfig['STORY_' + idx + '_DESC'];
-    const galImg = normalizeDriveImageUrl(appConfig['GALLERY_' + idx]);
+    const slotKey = 'GALLERY_' + idx;
+    const galImg = normalizeDriveImageUrl(appConfig[slotKey]);
     bodyEl.innerHTML =
-      '<div class="rounded-xl overflow-hidden border-2 border-[#181412] aspect-video bg-stone-200">' +
-        '<img src="' + galImg + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Kisah ' + idx + '\')">' +
+      '<div class="rounded-xl overflow-hidden border-2 border-[#181412] aspect-video bg-stone-900">' +
+        '<img src="' + galImg + '" style="' + getPhotoSlotInlineStyle(slotKey) + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Kisah ' + idx + '\')">' +
       '</div>' +
       '<div class="bg-amber-50 border-l-4 border-[#e52521] p-3.5 rounded-r-xl">' +
         '<div class="font-extrabold text-[#e52521] text-sm">' + escapeHtml(stTitle) + '</div>' +
@@ -2009,11 +1994,14 @@ function openGameModal(type) {
     titleEl.innerText = 'BONUS ROOM: GALERI MEMPELAI';
     bodyEl.innerHTML =
       '<div class="grid grid-cols-2 gap-2">' +
-        [1, 2, 3, 4].map(n =>
-          '<div class="aspect-square rounded-xl overflow-hidden border-2 border-[#181412]">' +
-            '<img src="' + normalizeDriveImageUrl(appConfig['GALLERY_' + n]) + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Foto ' + n + '\')">' +
-          '</div>'
-        ).join('') +
+        [1, 2, 3, 4].map(n => {
+          const gKey = 'GALLERY_' + n;
+          return (
+            '<div class="aspect-square rounded-xl overflow-hidden border-2 border-[#181412] bg-stone-900">' +
+              '<img src="' + normalizeDriveImageUrl(appConfig[gKey]) + '" style="' + getPhotoSlotInlineStyle(gKey) + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Foto ' + n + '\')">' +
+            '</div>'
+          );
+        }).join('') +
       '</div>';
   } else if (type === 'acara') {
     titleEl.innerText = 'POS IV: JADWAL & LOKASI ACARA';
@@ -2327,11 +2315,14 @@ function applyConfigToDom() {
     yearEl.innerText = String(cdDateObj.getFullYear());
   }
 
-  const coupleTitle = (appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME).toUpperCase();
+  const coupleShortDisplay = appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME;
+  const coupleTitle = coupleShortDisplay.toUpperCase();
   const coverTitle = document.getElementById('cover-couple-title');
   const footerTrigger = document.getElementById('secret-admin-trigger');
+  const aurumPinnedCouple = document.getElementById('aurum-wish-couple');
   if (coverTitle) coverTitle.innerText = coupleTitle;
   if (footerTrigger) footerTrigger.innerText = coupleTitle;
+  if (aurumPinnedCouple) aurumPinnedCouple.innerText = coupleShortDisplay;
 
   setText('txt-groom-short', 'GROOM_SHORT_NAME');
   setText('txt-bride-short', 'BRIDE_SHORT_NAME');
@@ -2383,7 +2374,6 @@ function applyConfigToDom() {
   setText('txt-bank2-num', 'BANK_2_NUMBER');
   setText('txt-gift-address', 'GIFT_ADDRESS');
   setText('txt-turut-mengundang', 'TURUT_MENGUNDANG');
-  setText('txt-aurum-tagline', 'AURUM_TAGLINE');
 
   const b1Name = document.getElementById('txt-bank1-name');
   const b1Owner = document.getElementById('txt-bank1-owner');
@@ -2407,17 +2397,7 @@ function applyConfigToDom() {
       encodeURIComponent(appConfig.VENUE_ADDRESS);
   }
 
-  // Aurum Ecosystem Links
-  const aurumWebBtn = document.getElementById('btn-aurum-ecosystem');
-  const aurumReqBtn = document.getElementById('btn-aurum-request');
-  if (aurumWebBtn && appConfig.AURUM_WEB_URL) aurumWebBtn.href = appConfig.AURUM_WEB_URL;
-  if (aurumReqBtn && appConfig.AURUM_WA_NUMBER) {
-    const cleanWa = String(appConfig.AURUM_WA_NUMBER).replace(/[^0-9]/g, '');
-    const waText = 'Halo Aurum Project, saya tertarik request bikin undangan digital versi Game Super Mario!';
-    aurumReqBtn.href = 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(waText);
-  }
-
-  // Terapkan seluruh 8 Foto + Zoom + Posisi X/Y dari Photo Inspector
+  // Terapkan seluruh 8 Foto + Zoom + Posisi X/Y dari Photo Inspector ke DOM Undangan
   PHOTO_SLOTS.forEach(slot => {
     const imgEl = document.getElementById(slot.domId);
     if (!imgEl) return;
@@ -2427,7 +2407,7 @@ function applyConfigToDom() {
     }
     const px = appConfig[slot.key + '_X'] || '50';
     const py = appConfig[slot.key + '_Y'] || '50';
-    const zoom = Number(appConfig[slot.key + '_ZOOM'] || '100') / 100;
+    const zoom = (Number(appConfig[slot.key + '_ZOOM']) || 100) / 100;
     imgEl.style.objectPosition = px + '% ' + py + '%';
     imgEl.style.transform = 'scale(' + zoom + ')';
   });
@@ -2525,7 +2505,7 @@ function downloadIcsCalendar() {
 }
 
 /* ============================================================================
-   8. PIXEL DIALOGUE GUESTBOOK (RSVP RAPI & CUSTOM) & HALL OF FAME LEADERBOARD
+   8. PIXEL DIALOGUE GUESTBOOK & HALL OF FAME LEADERBOARD
    ============================================================================ */
 const AVATAR_COLORS = ['#e52521', '#049cd8', '#43b047', '#d97706', '#4f46e5'];
 
@@ -3026,7 +3006,6 @@ function renderTwibbonLoop() {
   }
   tCtx.restore();
 
-  // Jika template PNG kustom ada, render murni tanpa ketumpuk bingkai bawaan!
   if (twibbonFrameImg) {
     tCtx.drawImage(twibbonFrameImg, 0, 0, W, H);
   } else if (twibbonTemplates.length === 0) {
@@ -3174,7 +3153,6 @@ function populateAdminConfigFields() {
     }
   });
 
-  // Sinkronkan Date-Time Picker Countdown dari COUNTDOWN_ISO
   const picker = document.getElementById('cfg-COUNTDOWN_PICKER');
   if (picker && appConfig.COUNTDOWN_ISO) {
     const m = String(appConfig.COUNTDOWN_ISO).match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
@@ -3296,7 +3274,7 @@ function handlePhotoInspectorUpload(e, key) {
     if (prevImg) prevImg.src = dataUrl;
     applyConfigToDom();
     saveLocalConfigCache();
-    showToast('Foto berhasil diganti! Klik Simpan untuk sinkron ke database.');
+    showToast('Foto berhasil diganti! Berlaku di Game & Undangan.');
   });
 }
 
@@ -3359,7 +3337,7 @@ function handleSingleFileToConfig(e, key, maxDim) {
   });
 }
 
-/* --- TAB 3: MANAJEMEN MULTI-TWIBBON (TAMBAH UPLOAD / URL, SET DEFAULT, HAPUS) --- */
+/* --- TAB 3: MANAJEMEN MULTI-TWIBBON --- */
 function handleNewTwibbonFileSelect(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
@@ -3386,7 +3364,6 @@ function addNewTwibbonTemplate() {
   }
 
   url = normalizeDriveImageUrl(url);
-  // Template baru otomatis masuk di urutan paling atas (Index 0 -> Default)
   twibbonTemplates.unshift({
     id: 'twib-' + Date.now(),
     name,
@@ -3553,7 +3530,7 @@ async function saveAndExitInlineEditor() {
   openAdminGate();
 }
 
-/* --- TAB 4: TAMU SATUAN, MASSAL, DUPLIKAT WA, WA BLAST & SALIN LINK --- */
+/* --- TAB 4: TAMU SATUAN, TEMPLATE EXCEL (.XLSX) & IMPOR PER SEL --- */
 async function fetchAdminGuests() {
   if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
     try {
@@ -3608,6 +3585,138 @@ async function addSingleGuest() {
   document.getElementById('single-guest-wa').value = '';
   renderAdminGuestsList();
   showToast('Tamu "' + nama + '" ditambahkan!');
+}
+
+function downloadGuestExcelTemplate() {
+  if (typeof XLSX === 'undefined') {
+    showToast('Pustaka Excel sedang dimuat, coba sesaat lagi...');
+    return;
+  }
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Daftar_Tamu (Tiap data beda kolom/sel tanpa koma)
+  const templateRows = [
+    ['Nama_Tamu', 'No_WA', 'Sesi_Undangan'],
+    ['Budi Santoso', '6281234567890', 'all'],
+    ['Siti Aminah & Partner', '6281298765432', '1'],
+    ['Keluarga Besar Bpk. Ahmad', '6281311223344', '2']
+  ];
+  const wsTamu = XLSX.utils.aoa_to_sheet(templateRows);
+  wsTamu['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, wsTamu, 'Daftar_Tamu');
+
+  // Sheet 2: Panduan_Pengisian
+  const guideRows = [
+    ['Kolom', 'Keterangan Pengisian', 'Contoh Nilai'],
+    ['Nama_Tamu (Kolom A)', 'Nama lengkap atau panggilan tamu undangan (Wajib diisi)', 'Budi Santoso'],
+    ['No_WA (Kolom B)', 'Nomor WhatsApp tamu diawali kode negara 62 (Boleh kosong)', '6281234567890'],
+    ['Sesi_Undangan (Kolom C)', 'Isi: all (Semua Sesi), 1 (Sesi 1 Akad), atau 2 (Sesi 2 Resepsi)', 'all']
+  ];
+  const wsGuide = XLSX.utils.aoa_to_sheet(guideRows);
+  wsGuide['!cols'] = [{ wch: 26 }, { wch: 56 }, { wch: 22 }];
+  XLSX.utils.book_append_sheet(wb, wsGuide, 'Panduan_Pengisian');
+
+  XLSX.writeFile(wb, 'Template_Import_Tamu_Aurum.xlsx');
+  SoundFX.coin();
+  showToast('Template Excel (.xlsx) berhasil diunduh!');
+}
+
+function handleGuestExcelImport(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (typeof XLSX === 'undefined') {
+    showToast('Pustaka Excel belum siap, coba muat ulang halaman');
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    try {
+      const dataArr = new Uint8Array(ev.target.result);
+      const workbook = XLSX.read(dataArr, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+      if (!rows || rows.length === 0) {
+        showToast('File Excel kosong atau format baris tidak terbaca');
+        event.target.value = '';
+        return;
+      }
+
+      const parsedGuests = [];
+      rows.forEach(row => {
+        const keys = Object.keys(row);
+        const namaVal = String(
+          row.Nama_Tamu || row['Nama Tamu'] || row.Nama || row.nama || (keys[0] ? row[keys[0]] : '')
+        ).trim();
+        const waRaw = String(
+          row.No_WA || row['No WA'] || row.WhatsApp || row.WA || row.wa || (keys[1] ? row[keys[1]] : '')
+        ).trim();
+        const sesiRaw = String(
+          row.Sesi_Undangan || row['Sesi Undangan'] || row.Sesi || row.sesi || (keys[2] ? row[keys[2]] : 'all')
+        ).trim().toLowerCase();
+
+        if (!namaVal || namaVal.toLowerCase() === 'nama_tamu') return;
+
+        let cleanWa = waRaw.replace(/[^0-9]/g, '');
+        if (cleanWa.startsWith('08')) {
+          cleanWa = '62' + cleanWa.slice(1);
+        }
+        const cleanSesi = sesiRaw === '1' || sesiRaw === '2' ? sesiRaw : 'all';
+
+        parsedGuests.push({
+          nama: namaVal,
+          wa: cleanWa,
+          sesi: cleanSesi
+        });
+      });
+
+      if (parsedGuests.length === 0) {
+        showToast('Tidak ditemukan data tamu valid di dalam file Excel');
+        event.target.value = '';
+        return;
+      }
+
+      showToast('Mengimpor ' + parsedGuests.length + ' tamu dari Excel...');
+
+      if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+        try {
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'importGuests', pin: adminPinVerified, guests: parsedGuests })
+          });
+          const resData = await res.json();
+          if (resData && resData.success) {
+            adminGuestsCache = resData.guests || adminGuestsCache;
+            renderAdminGuestsList();
+            updateAdminStatsSummary();
+            SoundFX.coin();
+            showToast(resData.message || parsedGuests.length + ' tamu berhasil diimpor!');
+            event.target.value = '';
+            return;
+          }
+        } catch (err) {}
+      }
+
+      parsedGuests.forEach(p => {
+        const id = 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0');
+        adminGuestsCache.push({ id, nama: p.nama, wa: p.wa, sesi: p.sesi, status: 'Belum Hadir', waktu: '-' });
+      });
+      renderAdminGuestsList();
+      updateAdminStatsSummary();
+      SoundFX.coin();
+      showToast(parsedGuests.length + ' tamu dari Excel berhasil ditambahkan!');
+    } catch (err) {
+      showToast('Gagal membaca file Excel: pastikan format .xlsx atau .xls valid');
+    }
+    event.target.value = '';
+  };
+
+  reader.readAsArrayBuffer(file);
 }
 
 function buildGuestInviteUrl(g) {
@@ -3666,52 +3775,6 @@ function copyGuestInviteLink(idx) {
 
 function filterAdminGuests() {
   renderAdminGuestsList();
-}
-
-async function importBulkGuests() {
-  const raw = document.getElementById('bulk-guest-textarea')?.value || '';
-  const lines = raw
-    .split('\n')
-    .map(l => l.trim())
-    .filter(Boolean);
-  if (lines.length === 0) {
-    showToast('Isi daftar tamu terlebih dahulu');
-    return;
-  }
-
-  const parsed = lines.map(line => {
-    const parts = line.split(/[,;\t]+/).map(p => p.trim());
-    return {
-      nama: parts[0] || 'Tamu',
-      wa: (parts[1] || '').replace(/[^0-9]/g, ''),
-      sesi: parts[2] || 'all'
-    };
-  });
-
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'importGuests', pin: adminPinVerified, guests: parsed })
-      });
-      const data = await res.json();
-      if (data && data.success) {
-        adminGuestsCache = data.guests || adminGuestsCache;
-        document.getElementById('bulk-guest-textarea').value = '';
-        renderAdminGuestsList();
-        showToast(data.message);
-        return;
-      }
-    } catch (e) {}
-  }
-
-  parsed.forEach(p => {
-    const id = 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0');
-    adminGuestsCache.push({ id, nama: p.nama, wa: p.wa, sesi: p.sesi, status: 'Belum Hadir', waktu: '-' });
-  });
-  document.getElementById('bulk-guest-textarea').value = '';
-  renderAdminGuestsList();
-  showToast(parsed.length + ' tamu berhasil diimpor!');
 }
 
 function detectDuplicateWa() {
@@ -3912,7 +3975,7 @@ async function deleteWishModeration(idx, wishId) {
   }
 }
 
-/* --- TAB 6: LAPORAN EXCEL/PDF, HAPUS DATA DEMO & RESET DATABASE (HAPUS) --- */
+/* --- TAB 6: LAPORAN EXCEL (.XLSX) & PDF, HAPUS DEMO & RESET DATABASE --- */
 function updateAdminStatsSummary() {
   const totalGuests = adminGuestsCache.length;
   const rsvpHadir = allLoadedWishes.filter(w => w.kehadiran === 'Hadir').length;
@@ -3930,6 +3993,29 @@ function updateAdminStatsSummary() {
 }
 
 function exportReportExcel() {
+  if (typeof XLSX !== 'undefined') {
+    const wb = XLSX.utils.book_new();
+    const guestRows = [['ID_Tamu', 'Nama_Tamu', 'No_WA', 'Sesi', 'Status_CheckIn', 'Waktu_CheckIn']];
+    adminGuestsCache.forEach(g => {
+      guestRows.push([g.id, g.nama, g.wa || '-', g.sesi, g.status, g.waktu]);
+    });
+    const wsGuests = XLSX.utils.aoa_to_sheet(guestRows);
+    wsGuests['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(wb, wsGuests, 'Daftar_Tamu');
+
+    const rsvpRows = [['Timestamp', 'ID_Ucapan', 'Nama_Tamu', 'Kehadiran', 'Pax', 'Ucapan_Doa']];
+    allLoadedWishes.forEach(w => {
+      rsvpRows.push([w.timestamp, w.id, w.nama, w.kehadiran, w.pax, w.ucapan]);
+    });
+    const wsRsvp = XLSX.utils.aoa_to_sheet(rsvpRows);
+    wsRsvp['!cols'] = [{ wch: 20 }, { wch: 14 }, { wch: 26 }, { wch: 14 }, { wch: 8 }, { wch: 48 }];
+    XLSX.utils.book_append_sheet(wb, wsRsvp, 'RSVP_Ucapan');
+
+    XLSX.writeFile(wb, 'Laporan-Pernikahan-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.xlsx');
+    showToast('Laporan Excel (.xlsx) berhasil diunduh!');
+    return;
+  }
+
   let tableHtml =
     '<table border="1"><thead><tr><th>ID Tamu</th><th>Nama Tamu</th><th>No WA</th><th>Sesi</th><th>Status Check-In</th><th>Waktu</th></tr></thead><tbody>';
   adminGuestsCache.forEach(g => {
@@ -3957,7 +4043,7 @@ function exportReportExcel() {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  showToast('Laporan Excel (.xls) berhasil diunduh!');
+  showToast('Laporan Excel berhasil diunduh!');
 }
 
 function exportReportPdf() {
@@ -3988,7 +4074,7 @@ async function clearDemoRows() {
     totalWishesCount = allLoadedWishes.length;
     renderWishesList();
     updateAdminStatsSummary();
-    showToast('Data contoh lokal dibersihkan! (Hubungkan GAS URL untuk sinkron Sheets)');
+    showToast('Data contoh lokal dibersihkan!');
     return;
   }
   try {
