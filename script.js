@@ -2,16 +2,15 @@
    PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (FULL EDITION)
    FILE: script.js
    DESKRIPSI:
-   - Mesin Game Platformer 16-Bit (Multi-layer Parallax, Pixel Sprites,
-     Rintangan Jurang & Musuh, Power-Up Bintang Cinta, Balok Cerita 1-2-3
-     Berurutan, Pipa Rahasia Galeri, Animasi Bendera & Kastil Pelaminan).
-   - Synthesizer Efek Suara 8-Bit (Web Audio API) + Pemutar Musik MP3/Drive.
+   - Musik Latar 8-Bit Chiptune khas Super Mario (Web Audio API Sequencer) +
+     Efek Suara Retro + Opsional MP3/Google Drive.
+   - Grafik 16-Bit sesuai referensi (Pastel Pink Romance / Classic Sky Blue,
+     Awan Bermata Oval, Bukit Kapsul Bergaris & Bergelombang, Rumput Berlekuk,
+     Koin Bintang, Pipa Hijau + Piranha Plant, Blok Cerita [1]->[2]->[3]).
+   - Konsol Kontrol Sentuh HP Terkunci Paten di Bawah Layar + Mode Baca Cepat.
    - Integrasi REST JSON API Google Apps Script (code.gs) + Fallback Offline.
-   - Fitur Undangan Lengkap (Countdown, Google Cal & .ics Apple Calendar,
-     RSVP Optimistic UI, Pencarian & Filter Ucapan, VIP QR Pass, Leaderboard).
-   - Photo Booth Twibbon 9:16 (Kamera Depan/Belakang, Live Overlay, Zoom/Geser/Rotasi).
-   - Wedding Studio Admin Lengkap (PIN Server-Side, Live Inline Visual Editor,
-     Photo Focus Inspector, Impor Tamu & WA Blast, QR Scanner + Undo, Excel/PDF).
+   - Wedding Studio Admin Lengkap (Thumbnail Pratinjau, Auto-Convert Drive URL,
+     Ganti Tema Dunia, Floating Live Visual Editor, WA Blast, QR Scanner, Excel/PDF).
    ============================================================================ */
 
 /**
@@ -24,6 +23,8 @@ const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfB3QLSLDCZbho
  */
 const DEFAULT_CONFIG = {
   GAME_TITLE: 'SUPER WEDDING BROS.',
+  WORLD_THEME: 'pastel', // 'pastel' (Pastel Pink Romance) | 'sky' (Classic Sky Blue)
+  ADMIN_PIN: '191226',
   GROOM_FULL_NAME: 'Ferry Pratama, S.Kom.',
   GROOM_SHORT_NAME: 'Ferry',
   GROOM_PARENTS: 'Putra Pertama Bpk. Hendra Wijaya & Ibu Ratna Dewi',
@@ -120,16 +121,44 @@ let adminPinVerified = '';
 let adminGuestsCache = [];
 let checkinLogHistory = [];
 let isInlineEditMode = false;
+let inlineEditSnapshot = {};
 let secretTapCount = 0;
 let secretTapTimer = null;
 let currentLightboxIdx = 0;
 
 /* ============================================================================
-   1. AUDIO 8-BIT CHIPTUNE SYNTHESIZER & PEMUTAR MUSIK LATAR
+   1. MUSIK LATAR 8-BIT KHAS MARIO (SEQUENCER) & EFEK SUARA RETRO
    ============================================================================ */
+const MARIO_OVERWORLD_SEQ = [
+  // [Lead Freq (Hz), Bass Freq (Hz), Step Units (1 unit = 145ms)]
+  [659.25, 164.81, 1], [659.25, 0, 1], [0, 164.81, 1], [659.25, 0, 1],
+  [0, 164.81, 1], [523.25, 0, 1], [659.25, 164.81, 2],
+  [783.99, 196.00, 2], [0, 0, 2], [392.00, 98.00, 2], [0, 0, 2],
+
+  [523.25, 130.81, 2], [0, 0, 1], [392.00, 98.00, 2], [0, 0, 1],
+  [329.63, 82.41, 2], [0, 0, 1], [440.00, 110.00, 1], [0, 0, 1],
+  [493.88, 123.47, 1], [0, 0, 1], [466.16, 116.54, 1], [440.00, 110.00, 2],
+
+  [392.00, 98.00, 1.3], [659.25, 164.81, 1.3], [783.99, 196.00, 1.4],
+  [880.00, 220.00, 2], [698.46, 174.61, 1], [783.99, 196.00, 1],
+  [0, 0, 1], [659.25, 164.81, 2], [523.25, 130.81, 1], [587.33, 146.83, 1], [493.88, 123.47, 2],
+
+  [523.25, 130.81, 2], [0, 0, 1], [392.00, 98.00, 2], [0, 0, 1],
+  [329.63, 82.41, 2], [0, 0, 1], [440.00, 110.00, 1], [0, 0, 1],
+  [493.88, 123.47, 1], [0, 0, 1], [466.16, 116.54, 1], [440.00, 110.00, 2],
+
+  [392.00, 98.00, 1.3], [659.25, 164.81, 1.3], [783.99, 196.00, 1.4],
+  [880.00, 220.00, 2], [698.46, 174.61, 1], [783.99, 196.00, 1],
+  [0, 0, 1], [659.25, 164.81, 2], [523.25, 130.81, 1], [587.33, 146.83, 1], [493.88, 123.47, 2]
+];
+
 const SoundFX = {
   ctx: null,
   muted: false,
+  bgmPlaying: false,
+  bgmStep: 0,
+  bgmTimer: null,
+
   init() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -139,8 +168,9 @@ const SoundFX = {
       this.ctx.resume().catch(() => {});
     }
   },
-  tone(freq, type, dur, delay = 0, vol = 0.09) {
-    if (this.muted || !this.ctx) return;
+
+  tone(freq, type, dur, delay = 0, vol = 0.08) {
+    if (this.muted || !this.ctx || freq <= 0) return;
     try {
       const now = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
@@ -148,13 +178,46 @@ const SoundFX = {
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
       osc.start(now);
       osc.stop(now + dur);
     } catch (e) {}
   },
+
+  startMarioBgm() {
+    this.init();
+    if (this.bgmPlaying) return;
+    this.bgmPlaying = true;
+    this.bgmStep = 0;
+
+    const tickNote = () => {
+      if (!this.bgmPlaying) return;
+      const [leadFreq, bassFreq, units] = MARIO_OVERWORLD_SEQ[this.bgmStep];
+      const stepMs = units * 145;
+      const durSec = Math.max(0.08, (stepMs / 1000) * 0.85);
+
+      if (!this.muted) {
+        if (leadFreq > 0) this.tone(leadFreq, 'square', durSec, 0, 0.042);
+        if (bassFreq > 0) this.tone(bassFreq, 'triangle', durSec * 1.1, 0, 0.055);
+      }
+
+      this.bgmStep = (this.bgmStep + 1) % MARIO_OVERWORLD_SEQ.length;
+      this.bgmTimer = setTimeout(tickNote, stepMs);
+    };
+
+    tickNote();
+  },
+
+  stopMarioBgm() {
+    this.bgmPlaying = false;
+    if (this.bgmTimer) {
+      clearTimeout(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  },
+
   jump() {
     this.tone(330, 'square', 0.11, 0, 0.07);
     this.tone(587.33, 'square', 0.15, 0.05, 0.07);
@@ -210,14 +273,19 @@ function normalizeAudioUrl(url) {
 function playMusicIfConfigured() {
   const audioEl = document.getElementById('bg-audio');
   const srcUrl = normalizeAudioUrl(appConfig.AUDIO_URL);
+  const iconWrap = document.getElementById('nav-music-icon');
+
   if (audioEl && srcUrl) {
-    if (audioEl.src !== srcUrl) {
-      audioEl.src = srcUrl;
-    }
+    SoundFX.stopMarioBgm();
+    if (audioEl.src !== srcUrl) audioEl.src = srcUrl;
     audioEl.play().then(() => {
-      const iconWrap = document.getElementById('nav-music-icon');
       if (iconWrap) iconWrap.classList.add('spin-disc');
     }).catch(() => {});
+  } else {
+    SoundFX.muted = false;
+    SoundFX.startMarioBgm();
+    syncSoundButtons();
+    if (iconWrap) iconWrap.classList.add('spin-disc');
   }
 }
 
@@ -240,9 +308,17 @@ function toggleMusicPlayback() {
       showToast('Musik latar dijeda');
     }
   } else {
-    SoundFX.muted = !SoundFX.muted;
+    if (!SoundFX.bgmPlaying) {
+      SoundFX.muted = false;
+      SoundFX.startMarioBgm();
+      if (iconWrap) iconWrap.classList.add('spin-disc');
+      showToast('Musik latar 8-Bit Mario aktif');
+    } else {
+      SoundFX.muted = !SoundFX.muted;
+      if (iconWrap) iconWrap.classList.toggle('spin-disc', !SoundFX.muted);
+      showToast(SoundFX.muted ? 'Musik latar dimatikan' : 'Musik latar 8-Bit Mario aktif');
+    }
     syncSoundButtons();
-    showToast(SoundFX.muted ? 'Efek suara game dimatikan' : 'Efek suara game aktif');
   }
 }
 
@@ -256,7 +332,7 @@ function syncSoundButtons() {
 }
 
 /* ============================================================================
-   2. MESIN GAME PLATFORMER 16-BIT (SUPER WEDDING BROS)
+   2. MESIN GAME PLATFORMER 16-BIT (ACUAN REFERENSI TERBARU + PIRANHA PLANT)
    ============================================================================ */
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
@@ -280,7 +356,7 @@ const gameState = {
   starTimer: 0,
   invulnTimer: 0,
   cameraX: 0,
-  unlockedStoryStep: 0, // 0 -> butuh Blok [1], 1 -> butuh Blok [2], 2 -> butuh Blok [3], 3 -> selesai
+  unlockedStoryStep: 0,
   visitedPos: { profil: false, story1: false, story2: false, story3: false, acara: false, hadiah: false }
 };
 
@@ -303,21 +379,13 @@ const player = {
 
 const inputKeys = { left: false, right: false, up: false, down: false };
 
-// Jurang (Pits) yang harus dilompati
 let pits = [];
-// Pijakan Melayang & Tangga Blok
 let platforms = [];
-// Blok [?], [★], dan Blok Cerita Berurutan [1] -> [2] -> [3]
 let mysteryBlocks = [];
-// Musuh Patroli (Bisa diinjak dari atas!)
 let enemies = [];
-// Pipa Hijau (Termasuk Pipa Rahasia GALERI & MAPS)
 let warpPipes = [];
-// Cincin Emas Collectible
 let goldRings = [];
-// Item Power-Up Bintang Cinta yang Muncul dari Blok [★]
 let powerupStars = [];
-// Partikel & Teks Skor Melayang
 let particles = [];
 let floatingTexts = [];
 
@@ -344,7 +412,6 @@ function initLevelEntities() {
   player.squashX = 1;
   player.squashY = 1;
 
-  // Jurang
   pits = [
     { x: 560, w: 84 },
     { x: 1120, w: 92 },
@@ -353,21 +420,19 @@ function initLevelEntities() {
     { x: 2820, w: 100 }
   ];
 
-  // Pijakan Udara & Tangga Menuju Kastil
   platforms = [
-    { x: 530, y: 238, w: 140, h: 18, style: 'wood' },
-    { x: 1090, y: 234, w: 150, h: 18, style: 'wood' },
+    { x: 530, y: 238, w: 140, h: 18, style: 'brick' },
+    { x: 1090, y: 234, w: 150, h: 18, style: 'brick' },
     { x: 1650, y: 230, w: 150, h: 18, style: 'brick' },
     { x: 2230, y: 232, w: 150, h: 18, style: 'brick' },
     { x: 2790, y: 230, w: 155, h: 18, style: 'brick' },
-    // Tangga Blok Sebelum Tiang Bendera Finis
+    // Tangga Blok Menuju Tiang Bendera Finis
     { x: 3140, y: GROUND_Y - 32, w: 32, h: 32, style: 'stone' },
     { x: 3172, y: GROUND_Y - 64, w: 32, h: 64, style: 'stone' },
     { x: 3204, y: GROUND_Y - 96, w: 32, h: 96, style: 'stone' },
     { x: 3236, y: GROUND_Y - 128, w: 32, h: 128, style: 'stone' }
   ];
 
-  // Blok Interaktif (Blok pertama langsung terlihat di layar awal!)
   mysteryBlocks = [
     { id: 'profil', x: 220, y: 206, w: 34, h: 34, label: '?', hit: false, bounce: 0, action: 'profil' },
     { id: 'star', x: 310, y: 206, w: 34, h: 34, label: '*', hit: false, bounce: 0, action: 'star' },
@@ -378,22 +443,22 @@ function initLevelEntities() {
     { id: 'hadiah', x: 2990, y: 202, w: 34, h: 34, label: 'V', hit: false, bounce: 0, action: 'hadiah' }
   ];
 
-  // Musuh Patroli (Slime / Chestnut)
   enemies = [
     { x: 430, y: GROUND_Y - 26, w: 28, h: 26, minX: 350, maxX: 520, vx: -1.1, alive: true, squishTimer: 0 },
-    { x: 930, y: GROUND_Y - 26, w: 28, h: 26, minX: 830, maxX: 1080, vx: 1.25, alive: true, squishTimer: 0 },
+    { x: 930, y: GROUND_Y - 26, w: 28, h: 26, minX: 830, maxX: 960, vx: 1.25, alive: true, squishTimer: 0 },
     { x: 1510, y: GROUND_Y - 26, w: 28, h: 26, minX: 1410, maxX: 1640, vx: -1.35, alive: true, squishTimer: 0 },
     { x: 2080, y: GROUND_Y - 26, w: 28, h: 26, minX: 1990, maxX: 2220, vx: 1.4, alive: true, squishTimer: 0 },
     { x: 2640, y: GROUND_Y - 26, w: 28, h: 26, minX: 2540, maxX: 2780, vx: -1.5, alive: true, squishTimer: 0 }
   ];
 
-  // Pipa Hijau Interaktif
+  // Pipa Hijau Interaktif + Pipa Rintangan Piranha Plant (seperti referensi terbaru!)
   warpPipes = [
-    { x: 990, y: GROUND_Y - 52, w: 54, h: 52, label: 'GALERI', action: 'galeri' },
-    { x: 2560, y: GROUND_Y - 52, w: 54, h: 52, label: 'MAPS', action: 'maps' }
+    { x: 990, y: GROUND_Y - 52, w: 54, h: 52, label: 'GALERI', action: 'galeri', hasPiranha: false },
+    { x: 1570, y: GROUND_Y - 56, w: 52, h: 56, label: '', action: '', hasPiranha: true, phase: 0 },
+    { x: 2150, y: GROUND_Y - 56, w: 52, h: 56, label: '', action: '', hasPiranha: true, phase: 2.2 },
+    { x: 2560, y: GROUND_Y - 52, w: 54, h: 52, label: 'MAPS', action: 'maps', hasPiranha: false }
   ];
 
-  // Cincin Emas
   goldRings = [
     { x: 150, y: 258, got: false },
     { x: 185, y: 258, got: false },
@@ -479,10 +544,16 @@ function takePlayerDamage() {
   }
 }
 
+function getPiranhaEmergence(pipe) {
+  if (!pipe.hasPiranha) return 0;
+  // Siklus halus keluar-masuk pipa (0 = tersembunyi di dalam pipa, 1 = keluar penuh)
+  const wave = Math.sin(Date.now() / 680 + (pipe.phase || 0));
+  return Math.max(0, wave);
+}
+
 function updateGameTick() {
   if (!gameState.active || gameState.paused || gameState.over) return;
 
-  // Kembalikan squash & stretch perlahan
   player.squashX += (1 - player.squashX) * 0.18;
   player.squashY += (1 - player.squashY) * 0.18;
   player.blinkTimer = (player.blinkTimer + 1) % 210;
@@ -549,7 +620,6 @@ function updateGameTick() {
   if (player.x < 18) player.x = 18;
   if (player.x > WORLD_END_X - 60) player.x = WORLD_END_X - 60;
 
-  // Tanah Utama (Kecuali di atas jurang)
   if (!isOverPit(player.x, player.w) && player.y + player.h >= GROUND_Y && player.y + player.h - player.vy <= GROUND_Y + 14) {
     if (!player.grounded && player.vy > 3) {
       player.squashX = 1.22;
@@ -560,7 +630,6 @@ function updateGameTick() {
     player.grounded = true;
   }
 
-  // Jatuh ke Jurang
   if (player.y > WORLD_HEIGHT + 30) {
     player.x = Math.max(40, player.x - 130);
     player.y = GROUND_Y - player.h - 40;
@@ -568,7 +637,6 @@ function updateGameTick() {
     takePlayerDamage();
   }
 
-  // Pijakan Udara & Tangga Blok
   platforms.forEach(plat => {
     if (
       player.x + player.w > plat.x &&
@@ -588,8 +656,26 @@ function updateGameTick() {
     }
   });
 
-  // Pipa Hijau & Deteksi Masuk Pipa (Tombol Bawah)
+  // Pipa Hijau & Deteksi Masuk Pipa + Bahaya Piranha Plant
   warpPipes.forEach(pipe => {
+    if (pipe.hasPiranha) {
+      const emerge = getPiranhaEmergence(pipe);
+      if (emerge > 0.25) {
+        const plantH = emerge * 36;
+        const px = pipe.x + 12;
+        const py = pipe.y - plantH;
+        const pw = pipe.w - 24;
+        if (
+          player.x + player.w > px &&
+          player.x < px + pw &&
+          player.y + player.h > py &&
+          player.y < pipe.y
+        ) {
+          takePlayerDamage();
+        }
+      }
+    }
+
     if (
       player.x + player.w > pipe.x &&
       player.x < pipe.x + pipe.w &&
@@ -601,7 +687,7 @@ function updateGameTick() {
         player.vy = 0;
         player.grounded = true;
 
-        if (inputKeys.down) {
+        if (inputKeys.down && pipe.action) {
           inputKeys.down = false;
           SoundFX.popup();
           if (pipe.action === 'galeri') {
@@ -634,7 +720,6 @@ function updateGameTick() {
         player.vy = 2.4;
         blk.bounce = 9;
 
-        // Cek urutan khusus Blok Cerita [1], [2], [3]
         if (typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq) {
           SoundFX.hurt();
           showToast('Buka Balok Kisah [' + (gameState.unlockedStoryStep + 1) + '] terlebih dahulu!');
@@ -693,7 +778,7 @@ function updateGameTick() {
       player.y < st.y + st.h
     ) {
       powerupStars.splice(i, 1);
-      gameState.starTimer = 420; // 7 detik kebal
+      gameState.starTimer = 420;
       gameState.bonusScore += 100;
       SoundFX.powerup();
       spawnParticles(player.x + 15, player.y + 20, '#fde047', 16);
@@ -704,7 +789,7 @@ function updateGameTick() {
     }
   }
 
-  // Cincin Emas
+  // Koin Bintang Emas
   goldRings.forEach(ring => {
     if (!ring.got) {
       const dist = Math.hypot((player.x + 15) - ring.x, (player.y + 23) - ring.y);
@@ -749,7 +834,6 @@ function updateGameTick() {
     }
   });
 
-  // Cek Tiang Bendera Finis (x = 3340)
   if (!gameState.flagSliding && player.x + player.w >= 3340) {
     gameState.flagSliding = true;
     player.vx = 0;
@@ -760,7 +844,6 @@ function updateGameTick() {
 
   updateParticlesAndText();
 
-  // Update Kamera & Progress Bar Dunia
   const desiredCam = player.x - worldLogicalWidth * 0.34;
   gameState.cameraX = Math.max(0, Math.min(desiredCam, WORLD_END_X - worldLogicalWidth));
   const pct = Math.min(100, Math.max(3, Math.round((player.x / 3350) * 100)));
@@ -793,7 +876,6 @@ function updateHudDisplay() {
   if (hudScore) hudScore.innerText = formatted;
   if (invScore) invScore.innerText = formatted;
 
-  // Render 5 SVG Pixel Hearts (Zero Emoji)
   const heartsEl = document.getElementById('hud-hearts');
   if (heartsEl) {
     let hHtml = '';
@@ -807,7 +889,6 @@ function updateHudDisplay() {
     heartsEl.innerHTML = hHtml;
   }
 
-  // Update Mini World Progress Map
   const p2Txt = document.getElementById('mprog-2-txt');
   if (p2Txt) p2Txt.innerText = 'Kisah (' + gameState.unlockedStoryStep + '/3)';
 
@@ -823,101 +904,173 @@ function updateHudDisplay() {
 }
 
 /* ============================================================================
-   3. RENDERER VISUAL 16-BIT (SUPER MARIO WORLD TILESET & CHARACTER SPRITES)
+   3. RENDERER VISUAL 16-BIT (ACUAN REFERENSI TERBARU: PASTEL CAPSULE HILLS,
+      OVAL-EYED CLOUDS, SCALLOPED GRASS, STAR COINS & PIRANHA PLANTS)
    ============================================================================ */
 function renderGameFrame() {
   if (!ctx || !gameState.active) return;
 
-  // 1. Sky Gradient
+  const isPastel = (appConfig.WORLD_THEME || 'pastel') === 'pastel';
+
+  // 1. Sky Gradient (Pastel Pink Romance vs Classic Sky Blue)
   const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-  skyGrad.addColorStop(0, '#1d9bf0');
-  skyGrad.addColorStop(0.65, '#38bdf8');
-  skyGrad.addColorStop(1, '#bae6fd');
+  if (isPastel) {
+    skyGrad.addColorStop(0, '#fde4ec');
+    skyGrad.addColorStop(0.55, '#fce7f3');
+    skyGrad.addColorStop(1, '#fff5f8');
+  } else {
+    skyGrad.addColorStop(0, '#1d9bf0');
+    skyGrad.addColorStop(0.65, '#38bdf8');
+    skyGrad.addColorStop(1, '#bae6fd');
+  }
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, worldLogicalWidth, WORLD_HEIGHT);
 
-  // 2. Distant Pastel Mountains (Parallax 0.25)
-  for (let i = 0; i < 14; i++) {
-    const mx = i * 320 - (gameState.cameraX * 0.25) % 320 - 80;
-    drawPastelMountain(mx, GROUND_Y, 190, 118);
+  // 2. Soft Twinkling Sky Sparkles (Seperti pada gambar referensi)
+  ctx.fillStyle = '#ffffff';
+  for (let s = 0; s < 18; s++) {
+    const sx = ((s * 197 - gameState.cameraX * 0.15) % (worldLogicalWidth + 120) + (worldLogicalWidth + 120)) % (worldLogicalWidth + 120) - 40;
+    const sy = 28 + (s * 43) % 190;
+    const pulse = (Math.sin(Date.now() / 350 + s) + 1) * 0.5;
+    if (pulse > 0.35) {
+      ctx.fillRect(sx - 3, sy, 7, 1.5);
+      ctx.fillRect(sx, sy - 3, 1.5, 7);
+    }
   }
 
-  // 3. Smiling Pixel Clouds (Parallax 0.4)
+  // 3. Soft White Horizon Cloud-Hills (Parallax 0.25)
+  ctx.fillStyle = isPastel ? 'rgba(255, 255, 255, 0.72)' : 'rgba(224, 242, 254, 0.55)';
   for (let i = 0; i < 16; i++) {
-    const cx = i * 280 - (gameState.cameraX * 0.4) % 280 + 25;
-    const cy = 38 + (i % 3) * 26;
-    drawPixelCloud(cx, cy);
+    const hx = i * 240 - (gameState.cameraX * 0.25) % 240 - 40;
+    ctx.beginPath();
+    ctx.arc(hx + 60, GROUND_Y, 68, Math.PI, 0);
+    ctx.arc(hx + 150, GROUND_Y, 54, Math.PI, 0);
+    ctx.fill();
   }
 
-  // 4. Super Mario World Spotted Hills (Parallax 0.65)
+  // 4. Oval-Eyed Outlined Clouds (Parallax 0.4 — Acuan Referensi)
+  for (let i = 0; i < 16; i++) {
+    const cx = i * 270 - (gameState.cameraX * 0.4) % 270 + 25;
+    const cy = 36 + (i % 3) * 28;
+    drawOvalEyedCloud(cx, cy, isPastel);
+  }
+
+  // 5. Tall Capsule Hills: Striped Lime Green & Wavy Golden Yellow (Parallax 0.62)
   for (let i = 0; i < 14; i++) {
-    const hx = i * 360 - (gameState.cameraX * 0.65) % 360 + 40;
-    drawSpottedHill(hx, GROUND_Y, 108, 72);
+    const baseH = i * 380 - (gameState.cameraX * 0.62) % 380 + 30;
+    if (i % 2 === 0) {
+      drawStripedLimeCapsuleHill(baseH, GROUND_Y, 66, 114);
+    } else {
+      drawWavyGoldCapsuleHill(baseH, GROUND_Y, 64, 126);
+    }
   }
 
   ctx.save();
   ctx.translate(-gameState.cameraX, 0);
 
-  // 5. Decorative Pixel Bushes & Wooden Fences on Ground
-  for (let bx = 130; bx < 3280; bx += 290) {
+  // 6. Outlined Green Bushes on Ground
+  for (let bx = 135; bx < 3280; bx += 290) {
     if (!isOverPit(bx, 64)) {
-      drawPixelBush(bx, GROUND_Y);
+      drawOutlinedBush(bx, GROUND_Y);
     }
   }
 
-  // 6. Ground Tiles (Dengan Lubang Jurang Nyata)
+  // 7. Scalloped Lime-Green Grass & Pixel-Speckled Warm Tan Ground (Acuan Referensi!)
   const startTile = Math.floor(gameState.cameraX / 32) * 32;
   const endTile = gameState.cameraX + worldLogicalWidth + 64;
   for (let tx = startTile; tx < endTile; tx += 32) {
     if (isOverPit(tx, 32)) continue;
-    // Rumput hijau 16-bit
-    ctx.fillStyle = '#22c55e';
+
+    // Warm tan soil base
+    ctx.fillStyle = '#d98a4e';
+    ctx.fillRect(tx, GROUND_Y + 8, 32, WORLD_HEIGHT - GROUND_Y - 8);
+
+    // Pixel square speckles inside soil (seperti referensi)
+    ctx.fillStyle = '#b86b35';
+    ctx.fillRect(tx + 4, GROUND_Y + 18, 6, 6);
+    ctx.fillRect(tx + 18, GROUND_Y + 26, 8, 8);
+    ctx.fillRect(tx + 8, GROUND_Y + 42, 7, 7);
+    ctx.fillStyle = '#eab07c';
+    ctx.fillRect(tx + 20, GROUND_Y + 15, 5, 5);
+    ctx.fillRect(tx + 3, GROUND_Y + 32, 6, 6);
+
+    // Scalloped lime-green grass cap with bold #181412 outline
+    ctx.fillStyle = '#84cc16';
     ctx.fillRect(tx, GROUND_Y, 32, 10);
-    ctx.fillStyle = '#86efac';
+    ctx.fillStyle = '#bef264';
     ctx.fillRect(tx + 2, GROUND_Y + 2, 12, 3);
-    ctx.fillStyle = '#15803d';
-    ctx.fillRect(tx, GROUND_Y + 10, 32, 4);
 
-    // Tanah bata terakota bertekstur
-    ctx.fillStyle = '#c2410c';
-    ctx.fillRect(tx, GROUND_Y + 14, 32, WORLD_HEIGHT - GROUND_Y - 14);
-    ctx.fillStyle = '#9a3412';
-    ctx.fillRect(tx + 2, GROUND_Y + 18, 12, 10);
-    ctx.fillRect(tx + 18, GROUND_Y + 32, 12, 10);
-    ctx.strokeStyle = '#431407';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(tx + 1, GROUND_Y + 15, 30, 26);
-    ctx.strokeRect(tx + 1, GROUND_Y + 41, 30, 28);
-  }
-
-  // 7. Platforms & Staircase
-  platforms.forEach(plat => {
-    ctx.fillStyle = plat.style === 'stone' ? '#64748b' : '#b45309';
-    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+    // Scalloped lobes & black outline
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(plat.x + 2, plat.y + 2, plat.w - 4, 4);
+    ctx.beginPath();
+    ctx.moveTo(tx, GROUND_Y);
+    ctx.lineTo(tx + 32, GROUND_Y);
+    ctx.stroke();
+
+    for (let lobe = 0; lobe < 2; lobe++) {
+      const lx = tx + lobe * 16 + 8;
+      ctx.fillStyle = '#84cc16';
+      ctx.beginPath();
+      ctx.arc(lx, GROUND_Y + 10, 8, 0, Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // 8. Floating Brick Platforms & Stone Staircase
+  platforms.forEach(plat => {
+    if (plat.style === 'stone') {
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.strokeStyle = '#181412';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+    } else {
+      // Terracotta Brick Row (Acuan Referensi)
+      ctx.fillStyle = '#d97736';
+      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.strokeStyle = '#181412';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+      // Mortar lines
+      ctx.beginPath();
+      ctx.moveTo(plat.x, plat.y + plat.h * 0.5);
+      ctx.lineTo(plat.x + plat.w, plat.y + plat.h * 0.5);
+      for (let bx = plat.x + 24; bx < plat.x + plat.w; bx += 24) {
+        ctx.moveTo(bx, plat.y);
+        ctx.lineTo(bx, plat.y + plat.h * 0.5);
+        ctx.moveTo(bx - 12, plat.y + plat.h * 0.5);
+        ctx.lineTo(bx - 12, plat.y + plat.h);
+      }
+      ctx.stroke();
+    }
   });
 
-  // 8. Warp Pipes (3D Cylindrical Shading)
+  // 9. Piranha Plants + Green Pipes (Acuan Referensi)
   warpPipes.forEach(pipe => {
-    // Badan Pipa
-    ctx.fillStyle = '#16a34a';
+    if (pipe.hasPiranha) {
+      const emerge = getPiranhaEmergence(pipe);
+      if (emerge > 0.05) {
+        drawPiranhaPlant(pipe.x + pipe.w * 0.5, pipe.y, emerge);
+      }
+    }
+
+    // Pipe Body
+    ctx.fillStyle = '#22c55e';
     ctx.fillRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
-    ctx.fillStyle = '#4ade80';
+    ctx.fillStyle = '#86efac';
     ctx.fillRect(pipe.x + 10, pipe.y + 14, 7, pipe.h - 14);
-    ctx.fillStyle = '#14532d';
+    ctx.fillStyle = '#15803d';
     ctx.fillRect(pipe.x + pipe.w - 13, pipe.y + 14, 7, pipe.h - 14);
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 2.5;
     ctx.strokeRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
 
-    // Bibir Atas Pipa
-    ctx.fillStyle = '#22c55e';
+    // Pipe Lip
+    ctx.fillStyle = '#4ade80';
     ctx.fillRect(pipe.x, pipe.y, pipe.w, 14);
-    ctx.fillStyle = '#86efac';
+    ctx.fillStyle = '#bbf7d0';
     ctx.fillRect(pipe.x + 6, pipe.y + 2, 9, 10);
     ctx.strokeRect(pipe.x, pipe.y, pipe.w, 14);
 
@@ -931,69 +1084,70 @@ function renderGameFrame() {
     }
   });
 
-  // 9. Mystery & Story Blocks
+  // 10. Mystery & Story Blocks
   mysteryBlocks.forEach(blk => {
     const by = blk.y - blk.bounce;
     const locked = typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq;
-    ctx.fillStyle = blk.hit ? '#78716c' : locked ? '#475569' : blk.action === 'star' ? '#ec4899' : '#f59e0b';
+    ctx.fillStyle = blk.hit ? '#a8a29e' : locked ? '#64748b' : blk.action === 'star' ? '#f43f5e' : '#facc15';
     ctx.fillRect(blk.x, by, blk.w, blk.h);
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 3;
     ctx.strokeRect(blk.x, by, blk.w, blk.h);
 
-    // Rivets
     ctx.fillStyle = '#181412';
     ctx.fillRect(blk.x + 4, by + 4, 3, 3);
     ctx.fillRect(blk.x + blk.w - 7, by + 4, 3, 3);
     ctx.fillRect(blk.x + 4, by + blk.h - 7, 3, 3);
     ctx.fillRect(blk.x + blk.w - 7, by + blk.h - 7, 3, 3);
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = blk.hit ? '#ffffff' : '#181412';
     ctx.font = 'bold 12px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(blk.label, blk.x + blk.w / 2, by + 23);
   });
 
-  // 10. Spinning Wedding Rings
-  const spinScale = Math.abs(Math.cos(Date.now() / 160));
+  // 11. Spinning Star Coins (Acuan Referensi: Koin Emas dengan Bintang di Tengah!)
+  const spinScale = Math.abs(Math.cos(Date.now() / 180));
   goldRings.forEach(ring => {
     if (ring.got) return;
     ctx.save();
     ctx.translate(ring.x, ring.y + Math.sin(Date.now() / 200) * 2.5);
-    ctx.scale(Math.max(0.3, spinScale), 1);
-    ctx.beginPath();
-    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.scale(Math.max(0.35, spinScale), 1);
+
+    ctx.fillStyle = '#facc15';
     ctx.strokeStyle = '#181412';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3.5;
-    ctx.stroke();
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(-3, -13, 6, 5);
+
+    // Inner star icon
+    ctx.fillStyle = '#fef08a';
+    drawMiniStarShape(0, 0, 6);
     ctx.restore();
   });
 
-  // 11. Power-Up Stars
+  // 12. Power-Up Stars
   powerupStars.forEach(st => {
     drawPixelStar(st.x + 12, st.y + 12, 12);
   });
 
-  // 12. Patrol Enemies
+  // 13. Patrol Enemies
   enemies.forEach(en => {
     if (!en.alive && en.squishTimer <= 0) return;
     drawPatrolEnemy(en);
   });
 
-  // 13. Finish Flagpole, Bride (Rahmah) & Castle
+  // 14. Finish Flagpole, Bride (Rahmah) & Castle
   drawCastleAndBride();
 
-  // 14. Groom Sprite (Ferry)
+  // 15. Groom Sprite (Ferry)
   if (gameState.invulnTimer === 0 || Math.floor(gameState.invulnTimer / 4) % 2 === 0) {
     drawFerrySprite();
   }
 
-  // 15. Particles & Floating Score Text
+  // 16. Particles & Floating Score Text
   particles.forEach(p => {
     ctx.fillStyle = p.color;
     ctx.fillRect(p.x, p.y, p.size, p.size);
@@ -1010,57 +1164,157 @@ function renderGameFrame() {
   ctx.restore();
 }
 
-function drawPastelMountain(x, gy, w, h) {
-  ctx.fillStyle = '#93c5fd';
-  ctx.beginPath();
-  ctx.moveTo(x, gy);
-  ctx.lineTo(x + w * 0.5, gy - h);
-  ctx.lineTo(x + w, gy);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#e0f2fe';
-  ctx.beginPath();
-  ctx.moveTo(x + w * 0.5, gy - h);
-  ctx.lineTo(x + w * 0.36, gy - h * 0.68);
-  ctx.lineTo(x + w * 0.64, gy - h * 0.68);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawPixelCloud(x, y) {
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(x + 4, y + 10, 44, 12);
+function drawOvalEyedCloud(x, y, isPastel) {
+  ctx.save();
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 4, y + 4, 44, 14);
-  ctx.fillRect(x + 12, y - 4, 28, 12);
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(x + 18, y + 6, 2, 5);
-  ctx.fillRect(x + 30, y + 6, 2, 5);
-}
-
-function drawSpottedHill(x, gy, w, h) {
-  ctx.fillStyle = '#4ade80';
-  ctx.strokeStyle = '#14532d';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(x, gy);
-  ctx.quadraticCurveTo(x + w * 0.5, gy - h * 1.45, x + w, gy);
+  ctx.arc(x + 14, y + 10, 11, Math.PI * 0.5, Math.PI * 1.5);
+  ctx.arc(x + 28, y + 3, 14, Math.PI, 0);
+  ctx.arc(x + 42, y + 10, 11, Math.PI * 1.5, Math.PI * 0.5);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#16a34a';
-  ctx.fillRect(x + w * 0.34, gy - h * 0.55, 8, 12);
-  ctx.fillRect(x + w * 0.58, gy - h * 0.42, 8, 12);
+  // Soft bottom shading inside cloud
+  ctx.fillStyle = isPastel ? '#fce7f3' : '#bae6fd';
+  ctx.fillRect(x + 12, y + 15, 32, 4);
+
+  // Two vertical oval eyes
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(x + 24, y + 6, 3, 7);
+  ctx.fillRect(x + 31, y + 6, 3, 7);
+  ctx.restore();
 }
 
-function drawPixelBush(x, gy) {
-  ctx.fillStyle = '#16a34a';
+function drawStripedLimeCapsuleHill(x, gy, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, gy);
+  ctx.lineTo(x, gy - h + w * 0.5);
+  ctx.arc(x + w * 0.5, gy - h + w * 0.5, w * 0.5, Math.PI, 0);
+  ctx.lineTo(x + w, gy);
+  ctx.closePath();
+
+  ctx.fillStyle = '#a3e635';
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#bef264';
+  for (let sy = gy - h - 20; sy < gy + 40; sy += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x - 10, sy);
+    ctx.lineTo(x + w + 10, sy - 22);
+    ctx.lineTo(x + w + 10, sy - 10);
+    ctx.lineTo(x - 10, sy + 12);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWavyGoldCapsuleHill(x, gy, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, gy);
+  ctx.lineTo(x, gy - h + w * 0.5);
+  ctx.arc(x + w * 0.5, gy - h + w * 0.5, w * 0.5, Math.PI, 0);
+  ctx.lineTo(x + w, gy);
+  ctx.closePath();
+
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = '#eab308';
+  ctx.lineWidth = 2.5;
+  for (let wy = gy - h + 18; wy < gy; wy += 14) {
+    ctx.beginPath();
+    for (let wx = x; wx <= x + w; wx += 8) {
+      const offset = ((wx - x) / 8) % 2 === 0 ? -2.5 : 2.5;
+      if (wx === x) ctx.moveTo(wx, wy + offset);
+      else ctx.lineTo(wx, wy + offset);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawOutlinedBush(x, gy) {
+  ctx.save();
+  ctx.fillStyle = '#4ade80';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(x + 14, gy - 10, 12, Math.PI * 0.8, Math.PI * 2.1);
+  ctx.arc(x + 32, gy - 15, 15, Math.PI, 0);
+  ctx.arc(x + 50, gy - 10, 12, Math.PI * 0.9, Math.PI * 2.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPiranhaPlant(cx, pipeTopY, emerge) {
+  const height = emerge * 36;
+  const headY = pipeTopY - height + 10;
+
+  ctx.save();
+  // Green Stem
+  ctx.fillStyle = '#22c55e';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2;
+  ctx.fillRect(cx - 3, headY, 6, height);
+  ctx.strokeRect(cx - 3, headY, 6, height);
+
+  // Red Spotted Head with Open White-Toothed Mouth
+  ctx.fillStyle = '#ef4444';
   ctx.beginPath();
-  ctx.arc(x + 14, gy - 10, 12, 0, Math.PI * 2);
-  ctx.arc(x + 32, gy - 14, 15, 0, Math.PI * 2);
-  ctx.arc(x + 50, gy - 10, 12, 0, Math.PI * 2);
+  ctx.arc(cx, headY, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // White Spots
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(cx - 7, headY + 2, 2.5, 0, Math.PI * 2);
+  ctx.arc(cx + 7, headY + 2, 2.5, 0, Math.PI * 2);
+  ctx.arc(cx - 5, headY + 8, 2, 0, Math.PI * 2);
+  ctx.arc(cx + 5, headY + 8, 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // V-Shaped White Mouth
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(cx - 7, headY - 11);
+  ctx.lineTo(cx, headY - 1);
+  ctx.lineTo(cx + 7, headY - 11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMiniStarShape(cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    ctx.lineTo(Math.cos(((18 + i * 72) * Math.PI) / 180) * r, -Math.sin(((18 + i * 72) * Math.PI) / 180) * r);
+    ctx.lineTo(Math.cos(((54 + i * 72) * Math.PI) / 180) * (r * 0.45), -Math.sin(((54 + i * 72) * Math.PI) / 180) * (r * 0.45));
+  }
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
 }
@@ -1072,14 +1326,7 @@ function drawPixelStar(cx, cy, r) {
   ctx.fillStyle = '#facc15';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let i = 0; i < 5; i++) {
-    ctx.lineTo(Math.cos(((18 + i * 72) * Math.PI) / 180) * r, -Math.sin(((18 + i * 72) * Math.PI) / 180) * r);
-    ctx.lineTo(Math.cos(((54 + i * 72) * Math.PI) / 180) * (r * 0.45), -Math.sin(((54 + i * 72) * Math.PI) / 180) * (r * 0.45));
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  drawMiniStarShape(0, 0, r);
   ctx.restore();
 }
 
@@ -1094,7 +1341,6 @@ function drawPatrolEnemy(en) {
     return;
   }
   const step = Math.sin(Date.now() / 110) * 2;
-  // Badan jamur cokelat 16-bit
   ctx.fillStyle = '#92400e';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2.5;
@@ -1106,7 +1352,6 @@ function drawPatrolEnemy(en) {
   ctx.fill();
   ctx.stroke();
 
-  // Mata galak
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(en.x + 7, en.y + 8, 5, 6);
   ctx.fillRect(en.x + 16, en.y + 8, 5, 6);
@@ -1114,7 +1359,6 @@ function drawPatrolEnemy(en) {
   ctx.fillRect(en.x + 9, en.y + 10, 2, 4);
   ctx.fillRect(en.x + 17, en.y + 10, 2, 4);
 
-  // Kaki
   ctx.fillRect(en.x + 4, en.y + 18, 8, 7 + step * 0.5);
   ctx.fillRect(en.x + 16, en.y + 18, 8, 7 - step * 0.5);
   ctx.restore();
@@ -1129,7 +1373,6 @@ function drawFerrySprite() {
   const suitColor = isStar && Math.floor(Date.now() / 80) % 2 === 0 ? '#facc15' : '#27272a';
   const legSwing = Math.sin(player.walkTick * 3.2) * 3.5;
 
-  // Outline & Rambut Cokelat Chibi
   ctx.fillStyle = '#181412';
   ctx.fillRect(-12, -46, 24, 20);
   ctx.fillStyle = '#451a03';
@@ -1137,21 +1380,17 @@ function drawFerrySprite() {
   ctx.fillStyle = '#78350f';
   ctx.fillRect(-7, -42, 6, 3);
 
-  // Wajah
   ctx.fillStyle = '#fed7aa';
   ctx.fillRect(-10, -35, 20, 12);
-  // Mata (berkedip saat idle)
   ctx.fillStyle = '#181412';
   if (player.blinkTimer > 202) {
     ctx.fillRect(2, -31, 4, 1.5);
   } else {
     ctx.fillRect(3, -33, 3, 4);
   }
-  // Pipi & Senyum
   ctx.fillStyle = '#fda4af';
   ctx.fillRect(5, -28, 3, 2);
 
-  // Jas Pengantin + Kemeja + Dasi Kupu-kupu Merah
   ctx.fillStyle = '#181412';
   ctx.fillRect(-12, -23, 24, 15);
   ctx.fillStyle = suitColor;
@@ -1161,7 +1400,6 @@ function drawFerrySprite() {
   ctx.fillStyle = '#e11d48';
   ctx.fillRect(-2, -21, 6, 3);
 
-  // Celana & Sepatu
   ctx.fillStyle = '#181412';
   ctx.fillRect(-8, -9, 6, 9 + legSwing * 0.4);
   ctx.fillRect(2, -9, 6, 9 - legSwing * 0.4);
@@ -1170,7 +1408,6 @@ function drawFerrySprite() {
 }
 
 function drawCastleAndBride() {
-  // Tiang Bendera Finis (x = 3340)
   ctx.fillStyle = '#181412';
   ctx.fillRect(3338, GROUND_Y - 156, 8, 156);
   ctx.fillStyle = '#f8fafc';
@@ -1181,7 +1418,6 @@ function drawCastleAndBride() {
   ctx.fill();
   ctx.stroke();
 
-  // Bendera Hati yang Turun Saat Finis
   const fy = gameState.flagSlideY;
   ctx.fillStyle = '#e11d48';
   ctx.fillRect(3344, fy, 36, 24);
@@ -1191,7 +1427,6 @@ function drawCastleAndBride() {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(3358, fy + 8, 8, 8);
 
-  // Kastil Pelaminan Megah (x = 3500)
   const cx = 3500;
   ctx.fillStyle = '#fff1f2';
   ctx.fillRect(cx, GROUND_Y - 120, 130, 120);
@@ -1199,12 +1434,10 @@ function drawCastleAndBride() {
   ctx.lineWidth = 3;
   ctx.strokeRect(cx, GROUND_Y - 120, 130, 120);
 
-  // Menara Atas
   ctx.fillStyle = '#be123c';
   ctx.fillRect(cx + 25, GROUND_Y - 165, 80, 45);
   ctx.strokeRect(cx + 25, GROUND_Y - 165, 80, 45);
 
-  // Pintu Kastil
   ctx.fillStyle = '#4c0519';
   ctx.beginPath();
   ctx.arc(cx + 65, GROUND_Y - 36, 22, Math.PI, 0);
@@ -1218,7 +1451,6 @@ function drawCastleAndBride() {
   ctx.textAlign = 'center';
   ctx.fillText('PELAMINAN', cx + 65, GROUND_Y - 138);
 
-  // Mempelai Wanita (Rahmah) Menunggu di Depan Kastil (x = 3455)
   const bx = 3455;
   const by = GROUND_Y - 46;
   ctx.fillStyle = '#181412';
@@ -1233,7 +1465,7 @@ function drawCastleAndBride() {
   ctx.fillRect(bx - 5, by + 15, 3, 3);
   ctx.fillStyle = '#e11d48';
   ctx.fillRect(bx + 6, by + 5, 5, 5);
-  // Gaun Putih Pengantin
+
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2;
@@ -1390,7 +1622,7 @@ function startGameMode() {
   document.body.classList.add('mode-game-locked');
 
   gameState.active = true;
-  gameState.paused = true; // Tampilkan Mission Briefing dulu agar tamu paham
+  gameState.paused = true;
   initLevelEntities();
   resizeGameCanvas();
 
@@ -1474,7 +1706,6 @@ function parseUrlParameters() {
   guestParams.guestId = guestVal;
   guestParams.isAdminUrl = adminVal === '1';
 
-  // Terapkan nama & QR ke UI
   const coverName = document.getElementById('cover-guest-name');
   const vipName = document.getElementById('vip-guest-name');
   const vipId = document.getElementById('vip-guest-id');
@@ -1487,7 +1718,6 @@ function parseUrlParameters() {
   if (vipQr) vipQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(guestParams.guestId);
   if (rsvpName && guestParams.nama !== 'Tamu Undangan') rsvpName.value = guestParams.nama;
 
-  // Filter Sesi Undangan (?sesi=1 hanya Akad, ?sesi=2 hanya Resepsi)
   const badge = document.getElementById('cover-session-badge');
   const cardAkad = document.getElementById('card-akad');
   const cardResepsi = document.getElementById('card-resepsi');
@@ -1538,7 +1768,42 @@ async function fetchInitialFromGas() {
   renderLeaderboardList();
 }
 
+function normalizeDriveImageUrl(rawUrl) {
+  if (!rawUrl) return '';
+  const trimmed = String(rawUrl).trim();
+  const fileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch && fileMatch[1]) {
+    return 'https://lh3.googleusercontent.com/d/' + fileMatch[1] + '=w800';
+  }
+  const openMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (trimmed.includes('drive.google.com') && openMatch && openMatch[1]) {
+    return 'https://lh3.googleusercontent.com/d/' + openMatch[1] + '=w800';
+  }
+  return trimmed;
+}
+
+function applyWorldThemeToElements(themeName) {
+  const isPastel = (themeName || 'pastel') === 'pastel';
+  const startScreen = document.getElementById('start-screen');
+  const heroBanner = document.getElementById('inv-hero-banner');
+  const gameArena = document.getElementById('game-arena');
+
+  if (startScreen) {
+    startScreen.classList.toggle('cover-theme-pastel', isPastel);
+    startScreen.classList.toggle('cover-theme-sky', !isPastel);
+  }
+  if (heroBanner) {
+    heroBanner.classList.toggle('cover-theme-pastel', isPastel);
+    heroBanner.classList.toggle('cover-theme-sky', !isPastel);
+  }
+  if (gameArena) {
+    gameArena.style.backgroundColor = isPastel ? '#fde4ec' : '#38bdf8';
+  }
+}
+
 function applyConfigToDom() {
+  applyWorldThemeToElements(appConfig.WORLD_THEME);
+
   const setText = (id, key) => {
     const el = document.getElementById(id);
     if (el && appConfig[key] !== undefined) el.innerText = appConfig[key];
@@ -1548,8 +1813,10 @@ function applyConfigToDom() {
   setText('txt-bride-short', 'BRIDE_SHORT_NAME');
   setText('txt-groom-full', 'GROOM_FULL_NAME');
   setText('txt-groom-parents', 'GROOM_PARENTS');
+  setText('txt-groom-ig', 'GROOM_IG');
   setText('txt-bride-full', 'BRIDE_FULL_NAME');
   setText('txt-bride-parents', 'BRIDE_PARENTS');
+  setText('txt-bride-ig', 'BRIDE_IG');
   setText('txt-quote', 'QUOTE_TEXT');
   setText('txt-ali-quote', 'ALI_QUOTE');
   setText('txt-venue-address', 'VENUE_ADDRESS');
@@ -1589,17 +1856,19 @@ function applyConfigToDom() {
   const groomImg = document.getElementById('img-groom');
   const brideImg = document.getElementById('img-bride');
   if (groomImg && appConfig.PHOTO_GROOM) {
-    groomImg.src = appConfig.PHOTO_GROOM;
+    groomImg.src = normalizeDriveImageUrl(appConfig.PHOTO_GROOM);
     groomImg.style.objectPosition = (appConfig.GROOM_POS_X || 50) + '% ' + (appConfig.GROOM_POS_Y || 30) + '%';
   }
   if (brideImg && appConfig.PHOTO_BRIDE) {
-    brideImg.src = appConfig.PHOTO_BRIDE;
+    brideImg.src = normalizeDriveImageUrl(appConfig.PHOTO_BRIDE);
     brideImg.style.objectPosition = (appConfig.BRIDE_POS_X || 50) + '% ' + (appConfig.BRIDE_POS_Y || 30) + '%';
   }
 
   for (let i = 1; i <= 6; i++) {
     const gEl = document.getElementById('img-gal-' + i);
-    if (gEl && appConfig['GALLERY_' + i]) gEl.src = appConfig['GALLERY_' + i];
+    if (gEl && appConfig['GALLERY_' + i]) {
+      gEl.src = normalizeDriveImageUrl(appConfig['GALLERY_' + i]);
+    }
   }
 }
 
@@ -1652,7 +1921,6 @@ function startCountdownTimer() {
   setInterval(tick, 1000);
 }
 
-// Unduh File .ics untuk Apple Calendar / Outlook
 function downloadIcsCalendar() {
   const icsLines = [
     'BEGIN:VCALENDAR',
@@ -1761,7 +2029,6 @@ async function handleRsvpSubmit(e) {
 
   const totalSkor = gameState.ringScore + gameState.bonusScore;
 
-  // Optimistic UI Update
   allLoadedWishes.unshift({
     timestamp: 'Baru saja',
     id: 'RSVP-NEW',
@@ -1960,7 +2227,7 @@ function scrollToRsvpForm() {
    9. PHOTO BOOTH TWIBBON 9:16 (KAMERA DEPAN/BELAKANG + LIVE OVERLAY + TRANSFORM)
    ============================================================================ */
 let twibbonStream = null;
-let twibbonFacing = 'user'; // 'user' (depan) | 'environment' (belakang)
+let twibbonFacing = 'user';
 let twibbonPhotoImg = null;
 let twibbonFrameImg = null;
 let twibbonAnimId = null;
@@ -1987,7 +2254,7 @@ function closeTwibbonModal() {
 
 function preloadCustomTwibbonFrame() {
   const overlayEl = document.getElementById('twibbon-live-overlay');
-  const url = (appConfig.TWIBBON_URL || '').trim();
+  const url = normalizeDriveImageUrl(appConfig.TWIBBON_URL || '');
   if (!url) {
     twibbonFrameImg = null;
     if (overlayEl) overlayEl.classList.add('hidden');
@@ -2059,7 +2326,6 @@ function captureTwibbonPhoto() {
   snapCanvas.height = video.videoHeight || 1280;
   const sctx = snapCanvas.getContext('2d');
 
-  // Mirror hanya saat kamera depan
   if (twibbonFacing === 'user') {
     sctx.translate(snapCanvas.width, 0);
     sctx.scale(-1, 1);
@@ -2136,11 +2402,9 @@ function renderTwibbonLoop() {
   }
   tCtx.restore();
 
-  // Jika Admin memasukkan desain PNG kustom, gambar kustom saja tanpa bingkai bawaan
   if (twibbonFrameImg) {
     tCtx.drawImage(twibbonFrameImg, 0, 0, W, H);
   } else {
-    // Bingkai default minimalis dengan tengah transparan penuh
     tCtx.strokeStyle = '#facc15';
     tCtx.lineWidth = 14;
     tCtx.strokeRect(14, 14, W - 28, H - 28);
@@ -2172,7 +2436,7 @@ function downloadTwibbonResult() {
 }
 
 /* ============================================================================
-   10. WEDDING STUDIO ADMIN (PIN, LIVE INLINE EDIT, WA BLAST, QR SCANNER, EXCEL/PDF)
+   10. WEDDING STUDIO ADMIN (THUMBNAIL PREVIEW, FLOATING VISUAL EDIT, WA, QR, PDF)
    ============================================================================ */
 function handleSecretFooterTap() {
   secretTapCount++;
@@ -2217,7 +2481,7 @@ async function verifyAdminLogin() {
   }
 
   if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    if (input === '191226') {
+    if (input === (appConfig.ADMIN_PIN || '191226') || input === '191226') {
       adminPinVerified = input;
       showAdminDashboard();
     } else {
@@ -2239,7 +2503,7 @@ async function verifyAdminLogin() {
       showToast(data.message || 'PIN Admin salah');
     }
   } catch (e) {
-    if (input === '191226') {
+    if (input === (appConfig.ADMIN_PIN || '191226') || input === '191226') {
       adminPinVerified = input;
       showAdminDashboard();
     } else {
@@ -2253,9 +2517,6 @@ function showAdminDashboard() {
   const dash = document.getElementById('admin-dashboard');
   dash.classList.remove('hidden');
   dash.classList.add('flex');
-
-  const inlineBtn = document.getElementById('btn-toggle-inline-edit');
-  if (inlineBtn) inlineBtn.classList.remove('hidden');
 
   populateAdminConfigFields();
   fetchAdminGuests();
@@ -2280,10 +2541,53 @@ function switchAdminTab(tabName) {
 }
 
 function populateAdminConfigFields() {
-  Object.keys(appConfig).forEach(key => {
+  Object.keys(DEFAULT_CONFIG).forEach(key => {
     const el = document.getElementById('cfg-' + key);
-    if (el) el.value = appConfig[key];
+    if (el && appConfig[key] !== undefined) {
+      el.value = appConfig[key];
+    }
   });
+  refreshAllMediaThumbnails();
+}
+
+function refreshAllMediaThumbnails() {
+  const mediaKeys = [
+    'PHOTO_GROOM',
+    'PHOTO_BRIDE',
+    'GALLERY_1',
+    'GALLERY_2',
+    'GALLERY_3',
+    'GALLERY_4',
+    'GALLERY_5',
+    'GALLERY_6',
+    'TWIBBON_URL'
+  ];
+  mediaKeys.forEach(key => {
+    const thumbEl = document.getElementById('thumb-' + key);
+    if (thumbEl) {
+      const converted = normalizeDriveImageUrl(appConfig[key] || '');
+      thumbEl.src = converted || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="%232b060c"/><text x="30" y="34" fill="%23facc15" font-size="9" font-family="sans-serif" text-anchor="middle">Kosong</text></svg>';
+    }
+  });
+}
+
+function handleAdminMediaInput(key) {
+  const inp = document.getElementById('cfg-' + key);
+  if (!inp) return;
+  const converted = normalizeDriveImageUrl(inp.value);
+  if (converted !== inp.value && converted.startsWith('https://lh3.googleusercontent.com/d/')) {
+    inp.value = converted;
+  }
+  appConfig[key] = inp.value;
+  refreshAllMediaThumbnails();
+  applyConfigToDom();
+}
+
+function applyWorldThemePreview() {
+  const sel = document.getElementById('cfg-WORLD_THEME');
+  if (!sel) return;
+  appConfig.WORLD_THEME = sel.value;
+  applyWorldThemeToElements(sel.value);
 }
 
 function applyPhotoFocusPreview() {
@@ -2332,36 +2636,60 @@ async function saveAdminConfig() {
   }
 }
 
-// Live Inline Visual Editor (Edit Teks Langsung di Atas Halaman Undangan)
+// Live Inline Visual Editor dengan Floating Toolbar
 function toggleInlineVisualEditor() {
-  isInlineEditMode = !isInlineEditMode;
-  const editables = document.querySelectorAll('[data-editable-key]');
-  const btn = document.getElementById('btn-toggle-inline-edit');
+  isInlineEditMode = true;
+  inlineEditSnapshot = Object.assign({}, appConfig);
 
-  if (isInlineEditMode) {
-    document.body.classList.add('inline-edit-active');
-    closeAdminModal();
-    switchToFastMode('underground-invitation');
-    editables.forEach(el => {
-      el.setAttribute('contenteditable', 'true');
-    });
-    if (btn) btn.innerText = 'Selesai Edit Visual';
-    showToast('Mode Edit Visual Aktif! Ketuk teks bergaris kuning untuk mengubah, lalu buka Admin untuk menyimpan.');
-  } else {
-    document.body.classList.remove('inline-edit-active');
-    editables.forEach(el => {
-      el.removeAttribute('contenteditable');
-      const key = el.getAttribute('data-editable-key');
-      if (key) {
-        appConfig[key] = el.innerText.trim();
-        const cfgInp = document.getElementById('cfg-' + key);
-        if (cfgInp) cfgInp.value = appConfig[key];
-      }
-    });
-    if (btn) btn.innerText = 'Edit Visual';
-    openAdminGate();
-    showToast('Teks visual disinkronkan ke form Admin. Klik Simpan Pengaturan.');
-  }
+  const editables = document.querySelectorAll('[data-editable-key]');
+  const toolbar = document.getElementById('inline-edit-toolbar');
+
+  document.body.classList.add('inline-edit-active');
+  closeAdminModal();
+  switchToFastMode('underground-invitation');
+
+  editables.forEach(el => {
+    el.setAttribute('contenteditable', 'true');
+  });
+
+  if (toolbar) toolbar.classList.remove('hidden');
+  showToast('Ketuk teks bergaris kuning untuk mengubah langsung');
+}
+
+function cancelInlineVisualEditor() {
+  isInlineEditMode = false;
+  appConfig = Object.assign({}, inlineEditSnapshot);
+  applyConfigToDom();
+
+  document.querySelectorAll('[data-editable-key]').forEach(el => {
+    el.removeAttribute('contenteditable');
+  });
+  document.body.classList.remove('inline-edit-active');
+  const toolbar = document.getElementById('inline-edit-toolbar');
+  if (toolbar) toolbar.classList.add('hidden');
+
+  openAdminGate();
+  showToast('Perubahan visual dibatalkan');
+}
+
+async function saveAndExitInlineEditor() {
+  isInlineEditMode = false;
+  document.querySelectorAll('[data-editable-key]').forEach(el => {
+    el.removeAttribute('contenteditable');
+    const key = el.getAttribute('data-editable-key');
+    if (key) {
+      appConfig[key] = el.innerText.trim();
+      const cfgInp = document.getElementById('cfg-' + key);
+      if (cfgInp) cfgInp.value = appConfig[key];
+    }
+  });
+
+  document.body.classList.remove('inline-edit-active');
+  const toolbar = document.getElementById('inline-edit-toolbar');
+  if (toolbar) toolbar.classList.add('hidden');
+
+  await saveAdminConfig();
+  openAdminGate();
 }
 
 // Manajemen Daftar Tamu, Deteksi Duplikat WA & WhatsApp Blast
@@ -2401,7 +2729,7 @@ function renderAdminGuestsList() {
           ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Hadir (' + escapeHtml(g.waktu) + ')</span>'
           : '<span class="px-2 py-0.5 rounded bg-stone-700 text-stone-300 text-[10px]">Belum Hadir</span>';
       return (
-        '<div class="bg-[#1c1917] border border-stone-700 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">' +
+        '<div class="bg-[#180307] border border-amber-400/20 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">' +
           '<div>' +
             '<div class="font-bold text-amber-200">' + escapeHtml(g.nama) + ' <span class="text-[10px] text-stone-400">(' + escapeHtml(g.id) + ' • Sesi: ' + escapeHtml(g.sesi) + ')</span></div>' +
             '<div class="text-[11px] text-stone-400 mt-0.5">WA: ' + escapeHtml(g.wa || '-') + ' • ' + statusBadge + '</div>' +
@@ -2500,7 +2828,7 @@ function sendWaInvite(idx) {
   window.open(waUrl, '_blank');
 }
 
-// QR Scanner Resepsionis (jsQR + Live Log + Undo Check-In)
+// QR Scanner Resepsionis
 let qrScannerStream = null;
 let qrScannerTimer = null;
 
@@ -2577,7 +2905,6 @@ async function processGuestCheckIn(rawId) {
     } catch (e) {}
   }
 
-  // Fallback Lokal
   const found = adminGuestsCache.find(g => g.id.toUpperCase() === guestId);
   if (!found) {
     SoundFX.scanWarn();
@@ -2604,7 +2931,7 @@ function renderCheckinLiveLog() {
   logEl.innerHTML = checkinLogHistory
     .map(
       item =>
-        '<div class="bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">' +
+        '<div class="bg-[#180307] border border-amber-400/20 rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">' +
           '<span><strong>' + escapeHtml(item.nama) + '</strong> (' + escapeHtml(item.id) + ') - ' + escapeHtml(item.waktu) + '</span>' +
           '<button type="button" onclick="undoGuestCheckIn(\'' + escapeHtml(item.id) + '\')" class="text-rose-400 underline font-bold">Undo</button>' +
         '</div>'
@@ -2634,7 +2961,6 @@ async function undoGuestCheckIn(guestId) {
   showToast('Status check-in ' + guestId + ' dibatalkan');
 }
 
-// Rekap Statistik, Ekspor Excel (.xls) & PDF Landscape (jsPDF)
 function updateAdminStatsSummary() {
   const totalGuests = adminGuestsCache.length;
   const rsvpHadir = allLoadedWishes.filter(w => w.kehadiran === 'Hadir').length;
@@ -2795,9 +3121,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (fastBtn) fastBtn.addEventListener('click', () => switchToFastMode('underground-invitation'));
   if (soundBtn) {
     soundBtn.addEventListener('click', () => {
-      SoundFX.init();
-      SoundFX.muted = !SoundFX.muted;
-      syncSoundButtons();
+      toggleMusicPlayback();
     });
   }
   if (pauseBtn) {
