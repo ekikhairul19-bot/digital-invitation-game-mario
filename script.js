@@ -1,0 +1,2824 @@
+/* ============================================================================
+   PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (FULL EDITION)
+   FILE: script.js
+   DESKRIPSI:
+   - Mesin Game Platformer 16-Bit (Multi-layer Parallax, Pixel Sprites,
+     Rintangan Jurang & Musuh, Power-Up Bintang Cinta, Balok Cerita 1-2-3
+     Berurutan, Pipa Rahasia Galeri, Animasi Bendera & Kastil Pelaminan).
+   - Synthesizer Efek Suara 8-Bit (Web Audio API) + Pemutar Musik MP3/Drive.
+   - Integrasi REST JSON API Google Apps Script (code.gs) + Fallback Offline.
+   - Fitur Undangan Lengkap (Countdown, Google Cal & .ics Apple Calendar,
+     RSVP Optimistic UI, Pencarian & Filter Ucapan, VIP QR Pass, Leaderboard).
+   - Photo Booth Twibbon 9:16 (Kamera Depan/Belakang, Live Overlay, Zoom/Geser/Rotasi).
+   - Wedding Studio Admin Lengkap (PIN Server-Side, Live Inline Visual Editor,
+     Photo Focus Inspector, Impor Tamu & WA Blast, QR Scanner + Undo, Excel/PDF).
+   ============================================================================ */
+
+/**
+ * TEMPELKAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI SINI:
+ */
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfB3QLSLDCZbhokWYrrbqnLDl6KyB4FAxiGvBiFceyWDudxI65n1wAKTwq9dlPLas8/exec';
+
+/**
+ * KONFIGURASI DEFAULT MEMPELAI (FERRY & RAHMAH) + 6 FOTO GOOGLE DRIVE
+ */
+const DEFAULT_CONFIG = {
+  GAME_TITLE: 'SUPER WEDDING BROS.',
+  GROOM_FULL_NAME: 'Ferry Pratama, S.Kom.',
+  GROOM_SHORT_NAME: 'Ferry',
+  GROOM_PARENTS: 'Putra Pertama Bpk. Hendra Wijaya & Ibu Ratna Dewi',
+  GROOM_IG: '@ferrypratama',
+  BRIDE_FULL_NAME: 'Rahmah Aulia Putri, S.Pd.',
+  BRIDE_SHORT_NAME: 'Rahmah',
+  BRIDE_PARENTS: 'Putri Bungsu Bpk. Ahmad Fauzi & Ibu Siti Aminah',
+  BRIDE_IG: '@rahmaahaulia',
+  QUOTE_TEXT: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya... (QS. Ar-Rum: 21)',
+  ALI_QUOTE: 'Apa yang menjadi takdirmu, akan menemukan jalannya untuk menemukanmu. — Ali Bin Abu Thalib',
+  AKAD_DATE: 'Sabtu, 19 Desember 2026',
+  AKAD_TIME: '08.00 WIB - Selesai',
+  RESEPSI_DATE: 'Minggu, 20 Desember 2026',
+  RESEPSI_TIME: '10.00 WIB - Selesai',
+  COUNTDOWN_ISO: '2026-12-19T08:00:00+07:00',
+  VENUE_ADDRESS: 'Grand Ballroom Taman Kencana, Jl. Merdeka No. 88, Bandung',
+  MAPS_URL: 'https://maps.google.com/?q=Grand+Ballroom+Taman+Kencana+Bandung',
+  STORY_1_TITLE: 'Babak I: Pertemuan Tak Terduga (2022)',
+  STORY_1_DESC: 'Berawal dari proyek kolaborasi yang mempertemukan dua insan berbeda karakter, obrolan ringan berubah menjadi diskusi hangat tentang mimpi dan masa depan.',
+  STORY_2_TITLE: 'Babak II: Janji & Lamaran (Oktober 2025)',
+  STORY_2_DESC: 'Setelah melewati jarak, kesibukan, dan saling menguatkan dalam suka maupun duka, pada Oktober 2025 Ferry meminang Rahmah di hadapan kedua keluarga.',
+  STORY_3_TITLE: 'Babak III: Menuju Pelaminan (Desember 2026)',
+  STORY_3_DESC: 'Dengan memohon ridho Allah SWT, kedua keluarga bersatu mengiringi langkah kami menuju ikrar suci pernikahan pada 19 - 20 Desember 2026.',
+  BANK_1_NAME: 'BCA',
+  BANK_1_NUMBER: '7740192834',
+  BANK_1_OWNER: 'Ferry Pratama',
+  BANK_2_NAME: 'MANDIRI',
+  BANK_2_NUMBER: '1300084920112',
+  BANK_2_OWNER: 'Rahmah Aulia Putri',
+  GIFT_ADDRESS: 'Jl. Merdeka No. 88, Kec. Sumur Bandung, Kota Bandung',
+  TURUT_MENGUNDANG: 'Keluarga Besar Bpk. Hendra Wijaya & Keluarga Besar Bpk. Ahmad Fauzi',
+  PHOTO_GROOM: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
+  PHOTO_BRIDE: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
+  GROOM_POS_X: '50',
+  GROOM_POS_Y: '30',
+  BRIDE_POS_X: '50',
+  BRIDE_POS_Y: '30',
+  GALLERY_1: 'https://lh3.googleusercontent.com/d/1T4gKx7nAWixdKkkrkZQCC4tR48UpU2Fq=w800',
+  GALLERY_2: 'https://lh3.googleusercontent.com/d/1uQ6JB_dnqdCC4gWFtNzRx08QPYal7Agn=w800',
+  GALLERY_3: 'https://lh3.googleusercontent.com/d/1kPgS0OubixHFyzNE10Vohqapa3aSSUeK=w800',
+  GALLERY_4: 'https://lh3.googleusercontent.com/d/1PsTxh2CWQBhOg05xpmxOyBG2AM5TEP3n=w800',
+  GALLERY_5: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
+  GALLERY_6: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
+  AUDIO_URL: '',
+  TWIBBON_URL: ''
+};
+
+let appConfig = Object.assign({}, DEFAULT_CONFIG);
+let guestParams = {
+  nama: 'Tamu Undangan',
+  sesi: 'all',
+  guestId: 'GUEST-0001',
+  isAdminUrl: false
+};
+
+// State Ucapan, Leaderboard & Admin
+let allLoadedWishes = [
+  {
+    timestamp: '03/12/2026 09:00:00',
+    id: 'RSVP-0001',
+    nama: 'Bpk. Ahmad Fauzi & Keluarga',
+    kehadiran: 'Hadir',
+    pax: '2',
+    ucapan: 'Barakallahu lakuma wa baraka alaika wa jamaa bainakuma fii khoir. Semoga sakinah mawaddah warahmah untuk Ferry & Rahmah.'
+  },
+  {
+    timestamp: '03/12/2026 09:15:00',
+    id: 'RSVP-0002',
+    nama: 'Dimas Pratama',
+    kehadiran: 'Hadir',
+    pax: '1',
+    ucapan: 'Seru banget undangannya versi Super Mario! Selamat menempuh hidup baru Ferry & Rahmah.'
+  },
+  {
+    timestamp: '03/12/2026 09:30:00',
+    id: 'RSVP-0003',
+    nama: 'Nadia & Partner',
+    kehadiran: 'Hadir',
+    pax: '2',
+    ucapan: 'Selamat berbahagia untuk kedua mempelai! Doa terbaik kami menyertai langkah kalian.'
+  }
+];
+let totalWishesCount = 3;
+let ucapanOffset = 3;
+let hasMoreUcapanFlag = false;
+
+let leaderboardItems = [
+  { nama: 'Dimas Pratama', skorCincin: 150, bonusPos: 240, totalSkor: 390 },
+  { nama: 'Nadia Putri', skorCincin: 120, bonusPos: 220, totalSkor: 340 },
+  { nama: 'Raka Wijaya', skorCincin: 100, bonusPos: 180, totalSkor: 280 }
+];
+
+let adminPinVerified = '';
+let adminGuestsCache = [];
+let checkinLogHistory = [];
+let isInlineEditMode = false;
+let secretTapCount = 0;
+let secretTapTimer = null;
+let currentLightboxIdx = 0;
+
+/* ============================================================================
+   1. AUDIO 8-BIT CHIPTUNE SYNTHESIZER & PEMUTAR MUSIK LATAR
+   ============================================================================ */
+const SoundFX = {
+  ctx: null,
+  muted: false,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  },
+  tone(freq, type, dur, delay = 0, vol = 0.09) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch (e) {}
+  },
+  jump() {
+    this.tone(330, 'square', 0.11, 0, 0.07);
+    this.tone(587.33, 'square', 0.15, 0.05, 0.07);
+  },
+  coin() {
+    this.tone(987.77, 'square', 0.08, 0, 0.08);
+    this.tone(1318.51, 'square', 0.24, 0.07, 0.08);
+  },
+  powerup() {
+    const seq = [392, 523.25, 659.25, 783.99, 1046.5];
+    seq.forEach((f, i) => this.tone(f, 'triangle', 0.11, i * 0.06, 0.1));
+  },
+  stomp() {
+    this.tone(240, 'square', 0.08, 0, 0.1);
+    this.tone(420, 'square', 0.12, 0.05, 0.08);
+  },
+  hurt() {
+    this.tone(293.66, 'sawtooth', 0.14, 0, 0.11);
+    this.tone(196.0, 'sawtooth', 0.24, 0.1, 0.11);
+  },
+  popup() {
+    this.tone(523.25, 'triangle', 0.1, 0, 0.1);
+    this.tone(659.25, 'triangle', 0.1, 0.07, 0.1);
+    this.tone(783.99, 'triangle', 0.18, 0.14, 0.1);
+  },
+  stageClear() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51];
+    notes.forEach((n, i) => this.tone(n, 'square', 0.16, i * 0.11, 0.09));
+  },
+  scanOk() {
+    this.tone(880, 'sine', 0.12, 0, 0.14);
+    this.tone(1174.66, 'sine', 0.22, 0.1, 0.14);
+  },
+  scanWarn() {
+    this.tone(220, 'sawtooth', 0.18, 0, 0.14);
+    this.tone(185, 'sawtooth', 0.24, 0.18, 0.14);
+  }
+};
+
+function normalizeAudioUrl(url) {
+  if (!url) return '';
+  const trimmed = String(url).trim();
+  const driveMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (driveMatch && driveMatch[1]) {
+    return 'https://docs.google.com/uc?export=download&id=' + driveMatch[1];
+  }
+  if (trimmed.includes('dropbox.com')) {
+    return trimmed.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '');
+  }
+  return trimmed;
+}
+
+function playMusicIfConfigured() {
+  const audioEl = document.getElementById('bg-audio');
+  const srcUrl = normalizeAudioUrl(appConfig.AUDIO_URL);
+  if (audioEl && srcUrl) {
+    if (audioEl.src !== srcUrl) {
+      audioEl.src = srcUrl;
+    }
+    audioEl.play().then(() => {
+      const iconWrap = document.getElementById('nav-music-icon');
+      if (iconWrap) iconWrap.classList.add('spin-disc');
+    }).catch(() => {});
+  }
+}
+
+function toggleMusicPlayback() {
+  SoundFX.init();
+  const audioEl = document.getElementById('bg-audio');
+  const iconWrap = document.getElementById('nav-music-icon');
+  const srcUrl = normalizeAudioUrl(appConfig.AUDIO_URL);
+
+  if (audioEl && srcUrl) {
+    if (audioEl.paused) {
+      if (audioEl.src !== srcUrl) audioEl.src = srcUrl;
+      audioEl.play().then(() => {
+        if (iconWrap) iconWrap.classList.add('spin-disc');
+        showToast('Musik latar diputar');
+      }).catch(() => showToast('Sentuh layar untuk memutar audio'));
+    } else {
+      audioEl.pause();
+      if (iconWrap) iconWrap.classList.remove('spin-disc');
+      showToast('Musik latar dijeda');
+    }
+  } else {
+    SoundFX.muted = !SoundFX.muted;
+    syncSoundButtons();
+    showToast(SoundFX.muted ? 'Efek suara game dimatikan' : 'Efek suara game aktif');
+  }
+}
+
+function syncSoundButtons() {
+  const onIcon = document.getElementById('icon-sound-on');
+  const offIcon = document.getElementById('icon-sound-off');
+  if (onIcon && offIcon) {
+    onIcon.classList.toggle('hidden', SoundFX.muted);
+    offIcon.classList.toggle('hidden', !SoundFX.muted);
+  }
+}
+
+/* ============================================================================
+   2. MESIN GAME PLATFORMER 16-BIT (SUPER WEDDING BROS)
+   ============================================================================ */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas ? canvas.getContext('2d') : null;
+
+const WORLD_HEIGHT = 380;
+const GROUND_Y = 312;
+const WORLD_END_X = 3680;
+let worldLogicalWidth = 640;
+
+const gameState = {
+  active: false,
+  paused: false,
+  over: false,
+  cleared: false,
+  flagSliding: false,
+  flagSlideY: GROUND_Y - 148,
+  hearts: 5,
+  maxHearts: 5,
+  ringScore: 0,
+  bonusScore: 0,
+  starTimer: 0,
+  invulnTimer: 0,
+  cameraX: 0,
+  unlockedStoryStep: 0, // 0 -> butuh Blok [1], 1 -> butuh Blok [2], 2 -> butuh Blok [3], 3 -> selesai
+  visitedPos: { profil: false, story1: false, story2: false, story3: false, acara: false, hadiah: false }
+};
+
+const player = {
+  x: 68,
+  y: GROUND_Y - 46,
+  w: 30,
+  h: 46,
+  vx: 0,
+  vy: 0,
+  speed: 3.9,
+  jumpPower: -11.4,
+  grounded: true,
+  facing: 1,
+  walkTick: 0,
+  squashX: 1,
+  squashY: 1,
+  blinkTimer: 0
+};
+
+const inputKeys = { left: false, right: false, up: false, down: false };
+
+// Jurang (Pits) yang harus dilompati
+let pits = [];
+// Pijakan Melayang & Tangga Blok
+let platforms = [];
+// Blok [?], [★], dan Blok Cerita Berurutan [1] -> [2] -> [3]
+let mysteryBlocks = [];
+// Musuh Patroli (Bisa diinjak dari atas!)
+let enemies = [];
+// Pipa Hijau (Termasuk Pipa Rahasia GALERI & MAPS)
+let warpPipes = [];
+// Cincin Emas Collectible
+let goldRings = [];
+// Item Power-Up Bintang Cinta yang Muncul dari Blok [★]
+let powerupStars = [];
+// Partikel & Teks Skor Melayang
+let particles = [];
+let floatingTexts = [];
+
+function initLevelEntities() {
+  gameState.hearts = 5;
+  gameState.ringScore = 0;
+  gameState.bonusScore = 0;
+  gameState.starTimer = 0;
+  gameState.invulnTimer = 0;
+  gameState.over = false;
+  gameState.cleared = false;
+  gameState.flagSliding = false;
+  gameState.flagSlideY = GROUND_Y - 148;
+  gameState.cameraX = 0;
+  gameState.unlockedStoryStep = 0;
+  gameState.visitedPos = { profil: false, story1: false, story2: false, story3: false, acara: false, hadiah: false };
+
+  player.x = 68;
+  player.y = GROUND_Y - player.h;
+  player.vx = 0;
+  player.vy = 0;
+  player.grounded = true;
+  player.facing = 1;
+  player.squashX = 1;
+  player.squashY = 1;
+
+  // Jurang
+  pits = [
+    { x: 560, w: 84 },
+    { x: 1120, w: 92 },
+    { x: 1680, w: 96 },
+    { x: 2260, w: 92 },
+    { x: 2820, w: 100 }
+  ];
+
+  // Pijakan Udara & Tangga Menuju Kastil
+  platforms = [
+    { x: 530, y: 238, w: 140, h: 18, style: 'wood' },
+    { x: 1090, y: 234, w: 150, h: 18, style: 'wood' },
+    { x: 1650, y: 230, w: 150, h: 18, style: 'brick' },
+    { x: 2230, y: 232, w: 150, h: 18, style: 'brick' },
+    { x: 2790, y: 230, w: 155, h: 18, style: 'brick' },
+    // Tangga Blok Sebelum Tiang Bendera Finis
+    { x: 3140, y: GROUND_Y - 32, w: 32, h: 32, style: 'stone' },
+    { x: 3172, y: GROUND_Y - 64, w: 32, h: 64, style: 'stone' },
+    { x: 3204, y: GROUND_Y - 96, w: 32, h: 96, style: 'stone' },
+    { x: 3236, y: GROUND_Y - 128, w: 32, h: 128, style: 'stone' }
+  ];
+
+  // Blok Interaktif (Blok pertama langsung terlihat di layar awal!)
+  mysteryBlocks = [
+    { id: 'profil', x: 220, y: 206, w: 34, h: 34, label: '?', hit: false, bounce: 0, action: 'profil' },
+    { id: 'star', x: 310, y: 206, w: 34, h: 34, label: '*', hit: false, bounce: 0, action: 'star' },
+    { id: 'story1', x: 760, y: 202, w: 34, h: 34, label: '1', hit: false, bounce: 0, action: 'story1', stepReq: 0 },
+    { id: 'story2', x: 1340, y: 202, w: 34, h: 34, label: '2', hit: false, bounce: 0, action: 'story2', stepReq: 1 },
+    { id: 'story3', x: 1920, y: 202, w: 34, h: 34, label: '3', hit: false, bounce: 0, action: 'story3', stepReq: 2 },
+    { id: 'acara', x: 2470, y: 202, w: 34, h: 34, label: 'IV', hit: false, bounce: 0, action: 'acara' },
+    { id: 'hadiah', x: 2990, y: 202, w: 34, h: 34, label: 'V', hit: false, bounce: 0, action: 'hadiah' }
+  ];
+
+  // Musuh Patroli (Slime / Chestnut)
+  enemies = [
+    { x: 430, y: GROUND_Y - 26, w: 28, h: 26, minX: 350, maxX: 520, vx: -1.1, alive: true, squishTimer: 0 },
+    { x: 930, y: GROUND_Y - 26, w: 28, h: 26, minX: 830, maxX: 1080, vx: 1.25, alive: true, squishTimer: 0 },
+    { x: 1510, y: GROUND_Y - 26, w: 28, h: 26, minX: 1410, maxX: 1640, vx: -1.35, alive: true, squishTimer: 0 },
+    { x: 2080, y: GROUND_Y - 26, w: 28, h: 26, minX: 1990, maxX: 2220, vx: 1.4, alive: true, squishTimer: 0 },
+    { x: 2640, y: GROUND_Y - 26, w: 28, h: 26, minX: 2540, maxX: 2780, vx: -1.5, alive: true, squishTimer: 0 }
+  ];
+
+  // Pipa Hijau Interaktif
+  warpPipes = [
+    { x: 990, y: GROUND_Y - 52, w: 54, h: 52, label: 'GALERI', action: 'galeri' },
+    { x: 2560, y: GROUND_Y - 52, w: 54, h: 52, label: 'MAPS', action: 'maps' }
+  ];
+
+  // Cincin Emas
+  goldRings = [
+    { x: 150, y: 258, got: false },
+    { x: 185, y: 258, got: false },
+    { x: 575, y: 196, got: false },
+    { x: 615, y: 196, got: false },
+    { x: 860, y: 258, got: false },
+    { x: 1140, y: 192, got: false },
+    { x: 1180, y: 192, got: false },
+    { x: 1440, y: 258, got: false },
+    { x: 1700, y: 188, got: false },
+    { x: 1740, y: 188, got: false },
+    { x: 2280, y: 190, got: false },
+    { x: 2320, y: 190, got: false },
+    { x: 2850, y: 188, got: false },
+    { x: 3060, y: 258, got: false }
+  ];
+
+  powerupStars = [];
+  particles = [];
+  floatingTexts = [];
+  updateHudDisplay();
+}
+
+function resizeGameCanvas() {
+  if (!canvas || !ctx) return;
+  const container = document.getElementById('canvas-container');
+  if (!container) return;
+  const rect = container.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const scale = rect.height / WORLD_HEIGHT;
+  worldLogicalWidth = rect.width / scale;
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+
+window.addEventListener('resize', resizeGameCanvas);
+
+function spawnParticles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const speed = 1.5 + Math.random() * 3.2;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: 3 + Math.random() * 3,
+      color,
+      life: 28 + Math.random() * 14
+    });
+  }
+}
+
+function spawnFloatingText(x, y, text, color = '#facc15') {
+  floatingTexts.push({ x, y, text, color, life: 42 });
+}
+
+function isOverPit(px, pw) {
+  const center = px + pw * 0.5;
+  return pits.some(pit => center > pit.x + 8 && center < pit.x + pit.w - 8);
+}
+
+function takePlayerDamage() {
+  if (gameState.invulnTimer > 0 || gameState.starTimer > 0 || gameState.cleared) return;
+  gameState.hearts = Math.max(0, gameState.hearts - 1);
+  gameState.invulnTimer = 85;
+  player.vy = -7.5;
+  player.squashX = 1.3;
+  player.squashY = 0.75;
+  SoundFX.hurt();
+  spawnParticles(player.x + 15, player.y + 20, '#f43f5e', 10);
+  updateHudDisplay();
+
+  if (gameState.hearts <= 0) {
+    gameState.over = true;
+    const ov = document.getElementById('game-over-overlay');
+    if (ov) {
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+  }
+}
+
+function updateGameTick() {
+  if (!gameState.active || gameState.paused || gameState.over) return;
+
+  // Kembalikan squash & stretch perlahan
+  player.squashX += (1 - player.squashX) * 0.18;
+  player.squashY += (1 - player.squashY) * 0.18;
+  player.blinkTimer = (player.blinkTimer + 1) % 210;
+
+  if (gameState.invulnTimer > 0) gameState.invulnTimer--;
+  if (gameState.starTimer > 0) {
+    gameState.starTimer--;
+    if (gameState.starTimer % 6 === 0) {
+      spawnParticles(player.x + 15, player.y + 25, '#fde047', 2);
+    }
+    if (gameState.starTimer === 0) {
+      const sb = document.getElementById('hud-star-badge');
+      if (sb) sb.classList.add('hidden');
+    }
+  }
+
+  // Animasi Selesai Level (Turun Tiang Bendera & Berjalan ke Rahmah)
+  if (gameState.flagSliding) {
+    if (gameState.flagSlideY < GROUND_Y - 36) {
+      gameState.flagSlideY += 3.2;
+      player.y = Math.min(GROUND_Y - player.h, player.y + 3.2);
+    } else if (player.x < 3425) {
+      player.x += 2.4;
+      player.walkTick += 0.25;
+    } else if (!gameState.cleared) {
+      gameState.cleared = true;
+      SoundFX.stageClear();
+      spawnParticles(3455, GROUND_Y - 80, '#facc15', 22);
+      spawnParticles(3485, GROUND_Y - 95, '#f43f5e', 22);
+      setTimeout(() => openGameModal('stage_clear'), 650);
+    }
+    updateParticlesAndText();
+    return;
+  }
+
+  const moveSpeed = gameState.starTimer > 0 ? player.speed * 1.28 : player.speed;
+
+  if (inputKeys.left) {
+    player.vx = -moveSpeed;
+    player.facing = -1;
+    player.walkTick += 0.24;
+  } else if (inputKeys.right) {
+    player.vx = moveSpeed;
+    player.facing = 1;
+    player.walkTick += 0.24;
+  } else {
+    player.vx = 0;
+    player.walkTick = 0;
+  }
+
+  if (inputKeys.up && player.grounded) {
+    player.vy = player.jumpPower;
+    player.grounded = false;
+    player.squashX = 0.78;
+    player.squashY = 1.25;
+    SoundFX.jump();
+    spawnParticles(player.x + 15, player.y + player.h, '#ffffff', 5);
+  }
+
+  player.vy += 0.54;
+  player.x += player.vx;
+  player.y += player.vy;
+
+  if (player.x < 18) player.x = 18;
+  if (player.x > WORLD_END_X - 60) player.x = WORLD_END_X - 60;
+
+  // Tanah Utama (Kecuali di atas jurang)
+  if (!isOverPit(player.x, player.w) && player.y + player.h >= GROUND_Y && player.y + player.h - player.vy <= GROUND_Y + 14) {
+    if (!player.grounded && player.vy > 3) {
+      player.squashX = 1.22;
+      player.squashY = 0.8;
+    }
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.grounded = true;
+  }
+
+  // Jatuh ke Jurang
+  if (player.y > WORLD_HEIGHT + 30) {
+    player.x = Math.max(40, player.x - 130);
+    player.y = GROUND_Y - player.h - 40;
+    player.vy = 0;
+    takePlayerDamage();
+  }
+
+  // Pijakan Udara & Tangga Blok
+  platforms.forEach(plat => {
+    if (
+      player.x + player.w > plat.x &&
+      player.x < plat.x + plat.w &&
+      player.y + player.h > plat.y &&
+      player.y < plat.y + plat.h
+    ) {
+      if (player.vy >= 0 && player.y + player.h - player.vy <= plat.y + 10) {
+        player.y = plat.y - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      } else if (player.vx > 0 && player.x + player.w - player.vx <= plat.x + 6) {
+        player.x = plat.x - player.w;
+      } else if (player.vx < 0 && player.x - player.vx >= plat.x + plat.w - 6) {
+        player.x = plat.x + plat.w;
+      }
+    }
+  });
+
+  // Pipa Hijau & Deteksi Masuk Pipa (Tombol Bawah)
+  warpPipes.forEach(pipe => {
+    if (
+      player.x + player.w > pipe.x &&
+      player.x < pipe.x + pipe.w &&
+      player.y + player.h > pipe.y &&
+      player.y < pipe.y + pipe.h
+    ) {
+      if (player.vy >= 0 && player.y + player.h - player.vy <= pipe.y + 10) {
+        player.y = pipe.y - player.h;
+        player.vy = 0;
+        player.grounded = true;
+
+        if (inputKeys.down) {
+          inputKeys.down = false;
+          SoundFX.popup();
+          if (pipe.action === 'galeri') {
+            openGameModal('galeri');
+          } else if (pipe.action === 'maps') {
+            window.open(appConfig.MAPS_URL, '_blank');
+            showToast('Membuka titik lokasi di Google Maps...');
+          }
+        }
+      } else if (player.vx > 0) {
+        player.x = pipe.x - player.w;
+      } else if (player.vx < 0) {
+        player.x = pipe.x + pipe.w;
+      }
+    }
+  });
+
+  // Blok Misteri & Blok Cerita Berurutan [1] -> [2] -> [3]
+  mysteryBlocks.forEach(blk => {
+    if (blk.bounce > 0) blk.bounce -= 1;
+
+    if (
+      player.x + player.w > blk.x &&
+      player.x < blk.x + blk.w &&
+      player.y + player.h > blk.y &&
+      player.y < blk.y + blk.h
+    ) {
+      if (player.vy < 0 && player.y - player.vy >= blk.y + blk.h - 12) {
+        player.y = blk.y + blk.h;
+        player.vy = 2.4;
+        blk.bounce = 9;
+
+        // Cek urutan khusus Blok Cerita [1], [2], [3]
+        if (typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq) {
+          SoundFX.hurt();
+          showToast('Buka Balok Kisah [' + (gameState.unlockedStoryStep + 1) + '] terlebih dahulu!');
+          return;
+        }
+
+        if (!blk.hit) {
+          blk.hit = true;
+          gameState.bonusScore += 50;
+          spawnParticles(blk.x + 17, blk.y, '#facc15', 10);
+          spawnFloatingText(blk.x + 17, blk.y - 8, '+50');
+        }
+
+        if (blk.action === 'star') {
+          SoundFX.powerup();
+          powerupStars.push({
+            x: blk.x + 4,
+            y: blk.y - 26,
+            w: 24,
+            h: 24,
+            vx: 2.1,
+            vy: -4.5
+          });
+          showToast('Bintang Cinta muncul! Ambil untuk mode kebal!');
+        } else {
+          SoundFX.popup();
+          if (blk.action === 'story1' && gameState.unlockedStoryStep === 0) gameState.unlockedStoryStep = 1;
+          if (blk.action === 'story2' && gameState.unlockedStoryStep === 1) gameState.unlockedStoryStep = 2;
+          if (blk.action === 'story3' && gameState.unlockedStoryStep === 2) gameState.unlockedStoryStep = 3;
+          gameState.visitedPos[blk.action] = true;
+          updateHudDisplay();
+          openGameModal(blk.action);
+        }
+      } else if (player.vy >= 0 && player.y + player.h - player.vy <= blk.y + 10) {
+        player.y = blk.y - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+    }
+  });
+
+  // Gerak & Ambil Power-Up Bintang Cinta
+  for (let i = powerupStars.length - 1; i >= 0; i--) {
+    const st = powerupStars[i];
+    st.vy += 0.35;
+    st.x += st.vx;
+    st.y += st.vy;
+    if (st.y + st.h >= GROUND_Y && !isOverPit(st.x, st.w)) {
+      st.y = GROUND_Y - st.h;
+      st.vy = -6.2;
+    }
+    if (
+      player.x + player.w > st.x &&
+      player.x < st.x + st.w &&
+      player.y + player.h > st.y &&
+      player.y < st.y + st.h
+    ) {
+      powerupStars.splice(i, 1);
+      gameState.starTimer = 420; // 7 detik kebal
+      gameState.bonusScore += 100;
+      SoundFX.powerup();
+      spawnParticles(player.x + 15, player.y + 20, '#fde047', 16);
+      spawnFloatingText(player.x + 15, player.y - 12, 'SUPER LOVE +100!');
+      const sb = document.getElementById('hud-star-badge');
+      if (sb) sb.classList.remove('hidden');
+      updateHudDisplay();
+    }
+  }
+
+  // Cincin Emas
+  goldRings.forEach(ring => {
+    if (!ring.got) {
+      const dist = Math.hypot((player.x + 15) - ring.x, (player.y + 23) - ring.y);
+      if (dist < 28) {
+        ring.got = true;
+        gameState.ringScore += 15;
+        SoundFX.coin();
+        spawnParticles(ring.x, ring.y, '#fde047', 7);
+        spawnFloatingText(ring.x, ring.y - 10, '+15');
+        updateHudDisplay();
+      }
+    }
+  });
+
+  // Musuh Patroli
+  enemies.forEach(en => {
+    if (!en.alive) {
+      if (en.squishTimer > 0) en.squishTimer--;
+      return;
+    }
+    en.x += en.vx;
+    if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
+
+    if (
+      player.x + player.w > en.x + 3 &&
+      player.x < en.x + en.w - 3 &&
+      player.y + player.h > en.y + 3 &&
+      player.y < en.y + en.h
+    ) {
+      if (gameState.starTimer > 0 || (player.vy > 0 && player.y + player.h - player.vy <= en.y + 12)) {
+        en.alive = false;
+        en.squishTimer = 25;
+        if (gameState.starTimer <= 0) player.vy = -8.2;
+        gameState.bonusScore += 30;
+        SoundFX.stomp();
+        spawnParticles(en.x + 14, en.y + 12, '#fb923c', 10);
+        spawnFloatingText(en.x + 14, en.y - 8, '+30');
+        updateHudDisplay();
+      } else {
+        takePlayerDamage();
+      }
+    }
+  });
+
+  // Cek Tiang Bendera Finis (x = 3340)
+  if (!gameState.flagSliding && player.x + player.w >= 3340) {
+    gameState.flagSliding = true;
+    player.vx = 0;
+    player.x = 3328;
+    gameState.bonusScore += 150;
+    updateHudDisplay();
+  }
+
+  updateParticlesAndText();
+
+  // Update Kamera & Progress Bar Dunia
+  const desiredCam = player.x - worldLogicalWidth * 0.34;
+  gameState.cameraX = Math.max(0, Math.min(desiredCam, WORLD_END_X - worldLogicalWidth));
+  const pct = Math.min(100, Math.max(3, Math.round((player.x / 3350) * 100)));
+  const fillEl = document.getElementById('world-progress-fill');
+  if (fillEl) fillEl.style.width = pct + '%';
+}
+
+function updateParticlesAndText() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.18;
+    p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y -= 0.75;
+    ft.life--;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+}
+
+function updateHudDisplay() {
+  const total = gameState.ringScore + gameState.bonusScore;
+  const formatted = String(total).padStart(3, '0');
+  const hudScore = document.getElementById('hud-score');
+  const invScore = document.getElementById('inv-score-display');
+  if (hudScore) hudScore.innerText = formatted;
+  if (invScore) invScore.innerText = formatted;
+
+  // Render 5 SVG Pixel Hearts (Zero Emoji)
+  const heartsEl = document.getElementById('hud-hearts');
+  if (heartsEl) {
+    let hHtml = '';
+    for (let i = 0; i < gameState.maxHearts; i++) {
+      const active = i < gameState.hearts;
+      hHtml += '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+        '<path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="' + (active ? '#f43f5e' : '#3f3f46') + '"/>' +
+        (active ? '<rect x="3" y="3" width="2" height="2" fill="#fda4af"/>' : '') +
+        '</svg>';
+    }
+    heartsEl.innerHTML = hHtml;
+  }
+
+  // Update Mini World Progress Map
+  const p2Txt = document.getElementById('mprog-2-txt');
+  if (p2Txt) p2Txt.innerText = 'Kisah (' + gameState.unlockedStoryStep + '/3)';
+
+  const highlight = (id, done) => {
+    const el = document.getElementById(id);
+    if (el) el.className = done ? 'text-emerald-400 flex items-center gap-1' : 'flex items-center gap-1';
+  };
+  highlight('mprog-1', gameState.visitedPos.profil);
+  highlight('mprog-2', gameState.unlockedStoryStep === 3);
+  highlight('mprog-3', gameState.visitedPos.acara);
+  highlight('mprog-4', gameState.visitedPos.hadiah);
+  highlight('mprog-5', gameState.cleared);
+}
+
+/* ============================================================================
+   3. RENDERER VISUAL 16-BIT (SUPER MARIO WORLD TILESET & CHARACTER SPRITES)
+   ============================================================================ */
+function renderGameFrame() {
+  if (!ctx || !gameState.active) return;
+
+  // 1. Sky Gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  skyGrad.addColorStop(0, '#1d9bf0');
+  skyGrad.addColorStop(0.65, '#38bdf8');
+  skyGrad.addColorStop(1, '#bae6fd');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, worldLogicalWidth, WORLD_HEIGHT);
+
+  // 2. Distant Pastel Mountains (Parallax 0.25)
+  for (let i = 0; i < 14; i++) {
+    const mx = i * 320 - (gameState.cameraX * 0.25) % 320 - 80;
+    drawPastelMountain(mx, GROUND_Y, 190, 118);
+  }
+
+  // 3. Smiling Pixel Clouds (Parallax 0.4)
+  for (let i = 0; i < 16; i++) {
+    const cx = i * 280 - (gameState.cameraX * 0.4) % 280 + 25;
+    const cy = 38 + (i % 3) * 26;
+    drawPixelCloud(cx, cy);
+  }
+
+  // 4. Super Mario World Spotted Hills (Parallax 0.65)
+  for (let i = 0; i < 14; i++) {
+    const hx = i * 360 - (gameState.cameraX * 0.65) % 360 + 40;
+    drawSpottedHill(hx, GROUND_Y, 108, 72);
+  }
+
+  ctx.save();
+  ctx.translate(-gameState.cameraX, 0);
+
+  // 5. Decorative Pixel Bushes & Wooden Fences on Ground
+  for (let bx = 130; bx < 3280; bx += 290) {
+    if (!isOverPit(bx, 64)) {
+      drawPixelBush(bx, GROUND_Y);
+    }
+  }
+
+  // 6. Ground Tiles (Dengan Lubang Jurang Nyata)
+  const startTile = Math.floor(gameState.cameraX / 32) * 32;
+  const endTile = gameState.cameraX + worldLogicalWidth + 64;
+  for (let tx = startTile; tx < endTile; tx += 32) {
+    if (isOverPit(tx, 32)) continue;
+    // Rumput hijau 16-bit
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(tx, GROUND_Y, 32, 10);
+    ctx.fillStyle = '#86efac';
+    ctx.fillRect(tx + 2, GROUND_Y + 2, 12, 3);
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(tx, GROUND_Y + 10, 32, 4);
+
+    // Tanah bata terakota bertekstur
+    ctx.fillStyle = '#c2410c';
+    ctx.fillRect(tx, GROUND_Y + 14, 32, WORLD_HEIGHT - GROUND_Y - 14);
+    ctx.fillStyle = '#9a3412';
+    ctx.fillRect(tx + 2, GROUND_Y + 18, 12, 10);
+    ctx.fillRect(tx + 18, GROUND_Y + 32, 12, 10);
+    ctx.strokeStyle = '#431407';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tx + 1, GROUND_Y + 15, 30, 26);
+    ctx.strokeRect(tx + 1, GROUND_Y + 41, 30, 28);
+  }
+
+  // 7. Platforms & Staircase
+  platforms.forEach(plat => {
+    ctx.fillStyle = plat.style === 'stone' ? '#64748b' : '#b45309';
+    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+    ctx.strokeStyle = '#181412';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(plat.x + 2, plat.y + 2, plat.w - 4, 4);
+  });
+
+  // 8. Warp Pipes (3D Cylindrical Shading)
+  warpPipes.forEach(pipe => {
+    // Badan Pipa
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(pipe.x + 10, pipe.y + 14, 7, pipe.h - 14);
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(pipe.x + pipe.w - 13, pipe.y + 14, 7, pipe.h - 14);
+    ctx.strokeStyle = '#181412';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
+
+    // Bibir Atas Pipa
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(pipe.x, pipe.y, pipe.w, 14);
+    ctx.fillStyle = '#86efac';
+    ctx.fillRect(pipe.x + 6, pipe.y + 2, 9, 10);
+    ctx.strokeRect(pipe.x, pipe.y, pipe.w, 14);
+
+    if (pipe.label) {
+      ctx.fillStyle = '#181412';
+      ctx.fillRect(pipe.x - 4, pipe.y - 24, pipe.w + 8, 16);
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 8px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(pipe.label, pipe.x + pipe.w / 2, pipe.y - 12);
+    }
+  });
+
+  // 9. Mystery & Story Blocks
+  mysteryBlocks.forEach(blk => {
+    const by = blk.y - blk.bounce;
+    const locked = typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq;
+    ctx.fillStyle = blk.hit ? '#78716c' : locked ? '#475569' : blk.action === 'star' ? '#ec4899' : '#f59e0b';
+    ctx.fillRect(blk.x, by, blk.w, blk.h);
+    ctx.strokeStyle = '#181412';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(blk.x, by, blk.w, blk.h);
+
+    // Rivets
+    ctx.fillStyle = '#181412';
+    ctx.fillRect(blk.x + 4, by + 4, 3, 3);
+    ctx.fillRect(blk.x + blk.w - 7, by + 4, 3, 3);
+    ctx.fillRect(blk.x + 4, by + blk.h - 7, 3, 3);
+    ctx.fillRect(blk.x + blk.w - 7, by + blk.h - 7, 3, 3);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(blk.label, blk.x + blk.w / 2, by + 23);
+  });
+
+  // 10. Spinning Wedding Rings
+  const spinScale = Math.abs(Math.cos(Date.now() / 160));
+  goldRings.forEach(ring => {
+    if (ring.got) return;
+    ctx.save();
+    ctx.translate(ring.x, ring.y + Math.sin(Date.now() / 200) * 2.5);
+    ctx.scale(Math.max(0.3, spinScale), 1);
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.strokeStyle = '#181412';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-3, -13, 6, 5);
+    ctx.restore();
+  });
+
+  // 11. Power-Up Stars
+  powerupStars.forEach(st => {
+    drawPixelStar(st.x + 12, st.y + 12, 12);
+  });
+
+  // 12. Patrol Enemies
+  enemies.forEach(en => {
+    if (!en.alive && en.squishTimer <= 0) return;
+    drawPatrolEnemy(en);
+  });
+
+  // 13. Finish Flagpole, Bride (Rahmah) & Castle
+  drawCastleAndBride();
+
+  // 14. Groom Sprite (Ferry)
+  if (gameState.invulnTimer === 0 || Math.floor(gameState.invulnTimer / 4) % 2 === 0) {
+    drawFerrySprite();
+  }
+
+  // 15. Particles & Floating Score Text
+  particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
+  floatingTexts.forEach(ft => {
+    ctx.font = 'bold 9px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#181412';
+    ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+  });
+
+  ctx.restore();
+}
+
+function drawPastelMountain(x, gy, w, h) {
+  ctx.fillStyle = '#93c5fd';
+  ctx.beginPath();
+  ctx.moveTo(x, gy);
+  ctx.lineTo(x + w * 0.5, gy - h);
+  ctx.lineTo(x + w, gy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.5, gy - h);
+  ctx.lineTo(x + w * 0.36, gy - h * 0.68);
+  ctx.lineTo(x + w * 0.64, gy - h * 0.68);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawPixelCloud(x, y) {
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(x + 4, y + 10, 44, 12);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 4, y + 4, 44, 14);
+  ctx.fillRect(x + 12, y - 4, 28, 12);
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(x + 18, y + 6, 2, 5);
+  ctx.fillRect(x + 30, y + 6, 2, 5);
+}
+
+function drawSpottedHill(x, gy, w, h) {
+  ctx.fillStyle = '#4ade80';
+  ctx.strokeStyle = '#14532d';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, gy);
+  ctx.quadraticCurveTo(x + w * 0.5, gy - h * 1.45, x + w, gy);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(x + w * 0.34, gy - h * 0.55, 8, 12);
+  ctx.fillRect(x + w * 0.58, gy - h * 0.42, 8, 12);
+}
+
+function drawPixelBush(x, gy) {
+  ctx.fillStyle = '#16a34a';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x + 14, gy - 10, 12, 0, Math.PI * 2);
+  ctx.arc(x + 32, gy - 14, 15, 0, Math.PI * 2);
+  ctx.arc(x + 50, gy - 10, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawPixelStar(cx, cy, r) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(Date.now() / 220);
+  ctx.fillStyle = '#facc15';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    ctx.lineTo(Math.cos(((18 + i * 72) * Math.PI) / 180) * r, -Math.sin(((18 + i * 72) * Math.PI) / 180) * r);
+    ctx.lineTo(Math.cos(((54 + i * 72) * Math.PI) / 180) * (r * 0.45), -Math.sin(((54 + i * 72) * Math.PI) / 180) * (r * 0.45));
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPatrolEnemy(en) {
+  ctx.save();
+  if (!en.alive) {
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(en.x, en.y + 16, en.w, 10);
+    ctx.strokeStyle = '#181412';
+    ctx.strokeRect(en.x, en.y + 16, en.w, 10);
+    ctx.restore();
+    return;
+  }
+  const step = Math.sin(Date.now() / 110) * 2;
+  // Badan jamur cokelat 16-bit
+  ctx.fillStyle = '#92400e';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(en.x + 14, en.y + 12, 13, Math.PI, 0);
+  ctx.lineTo(en.x + 27, en.y + 18);
+  ctx.lineTo(en.x + 1, en.y + 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Mata galak
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(en.x + 7, en.y + 8, 5, 6);
+  ctx.fillRect(en.x + 16, en.y + 8, 5, 6);
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(en.x + 9, en.y + 10, 2, 4);
+  ctx.fillRect(en.x + 17, en.y + 10, 2, 4);
+
+  // Kaki
+  ctx.fillRect(en.x + 4, en.y + 18, 8, 7 + step * 0.5);
+  ctx.fillRect(en.x + 16, en.y + 18, 8, 7 - step * 0.5);
+  ctx.restore();
+}
+
+function drawFerrySprite() {
+  ctx.save();
+  ctx.translate(player.x + player.w * 0.5, player.y + player.h);
+  ctx.scale(player.facing * player.squashX, player.squashY);
+
+  const isStar = gameState.starTimer > 0;
+  const suitColor = isStar && Math.floor(Date.now() / 80) % 2 === 0 ? '#facc15' : '#27272a';
+  const legSwing = Math.sin(player.walkTick * 3.2) * 3.5;
+
+  // Outline & Rambut Cokelat Chibi
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(-12, -46, 24, 20);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(-10, -44, 20, 9);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(-7, -42, 6, 3);
+
+  // Wajah
+  ctx.fillStyle = '#fed7aa';
+  ctx.fillRect(-10, -35, 20, 12);
+  // Mata (berkedip saat idle)
+  ctx.fillStyle = '#181412';
+  if (player.blinkTimer > 202) {
+    ctx.fillRect(2, -31, 4, 1.5);
+  } else {
+    ctx.fillRect(3, -33, 3, 4);
+  }
+  // Pipi & Senyum
+  ctx.fillStyle = '#fda4af';
+  ctx.fillRect(5, -28, 3, 2);
+
+  // Jas Pengantin + Kemeja + Dasi Kupu-kupu Merah
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(-12, -23, 24, 15);
+  ctx.fillStyle = suitColor;
+  ctx.fillRect(-10, -22, 20, 13);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(-2, -22, 6, 10);
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(-2, -21, 6, 3);
+
+  // Celana & Sepatu
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(-8, -9, 6, 9 + legSwing * 0.4);
+  ctx.fillRect(2, -9, 6, 9 - legSwing * 0.4);
+
+  ctx.restore();
+}
+
+function drawCastleAndBride() {
+  // Tiang Bendera Finis (x = 3340)
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(3338, GROUND_Y - 156, 8, 156);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(3340, GROUND_Y - 154, 4, 154);
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath();
+  ctx.arc(3342, GROUND_Y - 158, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Bendera Hati yang Turun Saat Finis
+  const fy = gameState.flagSlideY;
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(3344, fy, 36, 24);
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(3344, fy, 36, 24);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(3358, fy + 8, 8, 8);
+
+  // Kastil Pelaminan Megah (x = 3500)
+  const cx = 3500;
+  ctx.fillStyle = '#fff1f2';
+  ctx.fillRect(cx, GROUND_Y - 120, 130, 120);
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(cx, GROUND_Y - 120, 130, 120);
+
+  // Menara Atas
+  ctx.fillStyle = '#be123c';
+  ctx.fillRect(cx + 25, GROUND_Y - 165, 80, 45);
+  ctx.strokeRect(cx + 25, GROUND_Y - 165, 80, 45);
+
+  // Pintu Kastil
+  ctx.fillStyle = '#4c0519';
+  ctx.beginPath();
+  ctx.arc(cx + 65, GROUND_Y - 36, 22, Math.PI, 0);
+  ctx.lineTo(cx + 87, GROUND_Y);
+  ctx.lineTo(cx + 43, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 8px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('PELAMINAN', cx + 65, GROUND_Y - 138);
+
+  // Mempelai Wanita (Rahmah) Menunggu di Depan Kastil (x = 3455)
+  const bx = 3455;
+  const by = GROUND_Y - 46;
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(bx - 12, by, 24, 24);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bx - 11, by + 1, 22, 22);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(bx - 9, by + 5, 18, 8);
+  ctx.fillStyle = '#fed7aa';
+  ctx.fillRect(bx - 9, by + 12, 18, 11);
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(bx - 5, by + 15, 3, 3);
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(bx + 6, by + 5, 5, 5);
+  // Gaun Putih Pengantin
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(bx - 8, by + 23);
+  ctx.lineTo(bx + 8, by + 23);
+  ctx.lineTo(bx + 14, GROUND_Y);
+  ctx.lineTo(bx - 14, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function mainGameLoop() {
+  updateGameTick();
+  renderGameFrame();
+  requestAnimationFrame(mainGameLoop);
+}
+
+/* ============================================================================
+   4. MODAL DIALOG POS GAME (100% ICON SVG, ZERO EMOJI)
+   ============================================================================ */
+function openGameModal(type) {
+  gameState.paused = true;
+  inputKeys.left = false;
+  inputKeys.right = false;
+  inputKeys.up = false;
+
+  const modal = document.getElementById('game-modal');
+  const titleEl = document.getElementById('gmodal-title');
+  const bodyEl = document.getElementById('gmodal-body');
+  const footerEl = document.getElementById('gmodal-footer');
+
+  footerEl.innerHTML =
+    '<button type="button" onclick="closeGameModal()" class="pixel-btn w-full py-3 rounded-xl bg-emerald-500 text-white font-pixel text-[10px] flex items-center justify-center gap-2">' +
+    '<span>LANJUT PETUALANGAN</span>' +
+    '<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>' +
+    '</button>';
+
+  if (type === 'profil') {
+    titleEl.innerText = 'POS I: PROFIL MEMPELAI';
+    bodyEl.innerHTML =
+      '<div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-xl text-xs italic text-stone-700 text-center">"' + escapeHtml(appConfig.QUOTE_TEXT) + '"</div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+        '<div class="bg-rose-50 border-2 border-rose-200 p-3 rounded-xl text-center">' +
+          '<img src="' + appConfig.PHOTO_GROOM + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Ferry\')">' +
+          '<div class="font-extrabold text-rose-900 text-sm">' + escapeHtml(appConfig.GROOM_FULL_NAME) + '</div>' +
+          '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.GROOM_PARENTS) + '</div>' +
+        '</div>' +
+        '<div class="bg-rose-50 border-2 border-rose-200 p-3 rounded-xl text-center">' +
+          '<img src="' + appConfig.PHOTO_BRIDE + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Rahmah\')">' +
+          '<div class="font-extrabold text-rose-900 text-sm">' + escapeHtml(appConfig.BRIDE_FULL_NAME) + '</div>' +
+          '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.BRIDE_PARENTS) + '</div>' +
+        '</div>' +
+      '</div>';
+  } else if (type === 'story1' || type === 'story2' || type === 'story3') {
+    const idx = type === 'story1' ? '1' : type === 'story2' ? '2' : '3';
+    titleEl.innerText = 'POS II: KISAH CINTA (' + idx + '/3)';
+    const stTitle = appConfig['STORY_' + idx + '_TITLE'];
+    const stDesc = appConfig['STORY_' + idx + '_DESC'];
+    const galImg = appConfig['GALLERY_' + idx];
+    bodyEl.innerHTML =
+      '<div class="rounded-xl overflow-hidden border-2 border-stone-900 aspect-video bg-stone-200">' +
+        '<img src="' + galImg + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Kisah ' + idx + '\')">' +
+      '</div>' +
+      '<div class="bg-amber-50 border-l-4 border-rose-700 p-3.5 rounded-r-xl">' +
+        '<div class="font-extrabold text-rose-900 text-sm">' + escapeHtml(stTitle) + '</div>' +
+        '<p class="text-xs text-stone-700 mt-1.5 leading-relaxed">' + escapeHtml(stDesc) + '</p>' +
+      '</div>';
+  } else if (type === 'galeri') {
+    titleEl.innerText = 'BONUS ROOM: GALERI MEMPELAI';
+    bodyEl.innerHTML =
+      '<div class="grid grid-cols-2 gap-2">' +
+        [1, 2, 3, 4].map(n =>
+          '<div class="aspect-square rounded-xl overflow-hidden border-2 border-stone-900">' +
+            '<img src="' + appConfig['GALLERY_' + n] + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Foto ' + n + '\')">' +
+          '</div>'
+        ).join('') +
+      '</div>';
+  } else if (type === 'acara') {
+    titleEl.innerText = 'POS IV: JADWAL & LOKASI ACARA';
+    bodyEl.innerHTML =
+      '<div class="space-y-2.5">' +
+        '<div class="bg-emerald-50 border-2 border-emerald-300 p-3 rounded-xl">' +
+          '<div class="font-extrabold text-emerald-900 text-xs">AKAD NIKAH</div>' +
+          '<div class="text-xs font-bold text-stone-900 mt-0.5">' + escapeHtml(appConfig.AKAD_DATE) + ' (' + escapeHtml(appConfig.AKAD_TIME) + ')</div>' +
+        '</div>' +
+        '<div class="bg-sky-50 border-2 border-sky-300 p-3 rounded-xl">' +
+          '<div class="font-extrabold text-sky-900 text-xs">RESEPSI PERNIKAHAN</div>' +
+          '<div class="text-xs font-bold text-stone-900 mt-0.5">' + escapeHtml(appConfig.RESEPSI_DATE) + ' (' + escapeHtml(appConfig.RESEPSI_TIME) + ')</div>' +
+        '</div>' +
+        '<div class="text-xs text-stone-700 bg-stone-100 p-2.5 rounded-xl">' + escapeHtml(appConfig.VENUE_ADDRESS) + '</div>' +
+        '<a href="' + appConfig.MAPS_URL + '" target="_blank" class="pixel-btn block w-full py-2.5 rounded-xl bg-amber-400 text-stone-950 font-extrabold text-center text-xs">Buka Google Maps</a>' +
+      '</div>';
+  } else if (type === 'hadiah') {
+    titleEl.innerText = 'POS V: AMPLOP DIGITAL';
+    bodyEl.innerHTML =
+      '<div class="space-y-2.5">' +
+        '<div class="bg-stone-100 border-2 border-stone-300 p-3 rounded-xl flex items-center justify-between">' +
+          '<div><div class="text-[10px] font-extrabold text-blue-800">BANK ' + escapeHtml(appConfig.BANK_1_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_1_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_1_OWNER) + '</div></div>' +
+          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_1_NUMBER) + '\', \'Rekening Ferry\')" class="pixel-btn bg-amber-400 px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
+        '</div>' +
+        '<div class="bg-stone-100 border-2 border-stone-300 p-3 rounded-xl flex items-center justify-between">' +
+          '<div><div class="text-[10px] font-extrabold text-blue-800">BANK ' + escapeHtml(appConfig.BANK_2_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_2_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_2_OWNER) + '</div></div>' +
+          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_2_NUMBER) + '\', \'Rekening Rahmah\')" class="pixel-btn bg-amber-400 px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
+        '</div>' +
+      '</div>';
+  } else if (type === 'stage_clear') {
+    const totalScore = gameState.ringScore + gameState.bonusScore;
+    titleEl.innerText = 'STAGE CLEAR! SAMPAI DI PELAMINAN';
+    bodyEl.innerHTML =
+      '<div class="bg-emerald-100 border-2 border-emerald-500 p-4 rounded-xl text-center space-y-1.5">' +
+        '<div class="font-pixel text-xs text-emerald-900">SELAMAT ' + escapeHtml(guestParams.nama.toUpperCase()) + '!</div>' +
+        '<div class="text-xs text-stone-800">Ferry telah berhasil menemui Rahmah di Kastil Pelaminan!</div>' +
+        '<div class="font-pixel text-sm text-rose-700 pt-1">TOTAL SKOR: ' + totalScore + '</div>' +
+      '</div>' +
+      '<p class="text-xs text-stone-600 text-center">Silakan lanjut ke halaman undangan untuk mengisi <strong>RSVP, Doa Restu</strong>, dan mencatatkan skormu ke <strong>Live Leaderboard</strong>!</p>';
+    footerEl.innerHTML =
+      '<button type="button" onclick="finishGameAndOpenRsvp()" class="pixel-btn w-full py-3 rounded-xl bg-rose-600 text-white font-pixel text-[10px]">' +
+      'ISI RSVP &amp; SIMPAN SKOR' +
+      '</button>';
+  }
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeGameModal() {
+  const modal = document.getElementById('game-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  gameState.paused = false;
+}
+
+function finishGameAndOpenRsvp() {
+  closeGameModal();
+  submitLeaderboardScoreAuto();
+  switchToFastMode('section-ucapan');
+}
+
+/* ============================================================================
+   5. NAVIGASI MODE GAME <-> MODE BACA CEPAT (LOCKED VIEWPORT)
+   ============================================================================ */
+function startGameMode() {
+  SoundFX.init();
+  SoundFX.coin();
+  playMusicIfConfigured();
+
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('underground-invitation').classList.add('hidden');
+  document.getElementById('game-arena').classList.remove('hidden');
+  document.body.classList.add('mode-game-locked');
+
+  gameState.active = true;
+  gameState.paused = true; // Tampilkan Mission Briefing dulu agar tamu paham
+  initLevelEntities();
+  resizeGameCanvas();
+
+  const briefing = document.getElementById('mission-briefing-overlay');
+  if (briefing) {
+    briefing.classList.remove('hidden');
+    briefing.classList.add('flex');
+  }
+}
+
+function startMissionPlay() {
+  SoundFX.init();
+  SoundFX.coin();
+  const briefing = document.getElementById('mission-briefing-overlay');
+  if (briefing) {
+    briefing.classList.add('hidden');
+    briefing.classList.remove('flex');
+  }
+  gameState.paused = false;
+  resizeGameCanvas();
+}
+
+function restartGameLevel() {
+  SoundFX.init();
+  SoundFX.coin();
+  const ov = document.getElementById('game-over-overlay');
+  if (ov) {
+    ov.classList.add('hidden');
+    ov.classList.remove('flex');
+  }
+  initLevelEntities();
+  gameState.paused = false;
+}
+
+function switchToFastMode(targetSectionId) {
+  SoundFX.init();
+  playMusicIfConfigured();
+
+  gameState.active = false;
+  document.body.classList.remove('mode-game-locked');
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('game-arena').classList.add('hidden');
+  document.getElementById('underground-invitation').classList.remove('hidden');
+
+  if (targetSectionId) {
+    setTimeout(() => {
+      const target = document.getElementById(targetSectionId);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  }
+}
+
+function enterDirectUndangan(sectionId) {
+  switchToFastMode(sectionId);
+}
+
+function returnToGameArena() {
+  SoundFX.init();
+  document.getElementById('underground-invitation').classList.add('hidden');
+  document.getElementById('game-arena').classList.remove('hidden');
+  document.body.classList.add('mode-game-locked');
+  gameState.active = true;
+  gameState.paused = false;
+  resizeGameCanvas();
+}
+
+/* ============================================================================
+   6. KONEKSI API GOOGLE APPS SCRIPT, COUNTDOWN, KALENDER .ICS & RSVP
+   ============================================================================ */
+function parseUrlParameters() {
+  const params = new URLSearchParams(window.location.search);
+  const toVal = params.get('to');
+  const sesiVal = params.get('sesi') || params.get('cat') || 'all';
+  const guestVal = params.get('guest') || 'GUEST-0001';
+  const adminVal = params.get('admin');
+
+  if (toVal) {
+    guestParams.nama = decodeURIComponent(toVal.replace(/\+/g, ' '));
+  }
+  guestParams.sesi = sesiVal;
+  guestParams.guestId = guestVal;
+  guestParams.isAdminUrl = adminVal === '1';
+
+  // Terapkan nama & QR ke UI
+  const coverName = document.getElementById('cover-guest-name');
+  const vipName = document.getElementById('vip-guest-name');
+  const vipId = document.getElementById('vip-guest-id');
+  const vipQr = document.getElementById('vip-qr-img');
+  const rsvpName = document.getElementById('rsvp-input-name');
+
+  if (coverName) coverName.innerText = guestParams.nama;
+  if (vipName) vipName.innerText = guestParams.nama;
+  if (vipId) vipId.innerText = 'ID: ' + guestParams.guestId;
+  if (vipQr) vipQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(guestParams.guestId);
+  if (rsvpName && guestParams.nama !== 'Tamu Undangan') rsvpName.value = guestParams.nama;
+
+  // Filter Sesi Undangan (?sesi=1 hanya Akad, ?sesi=2 hanya Resepsi)
+  const badge = document.getElementById('cover-session-badge');
+  const cardAkad = document.getElementById('card-akad');
+  const cardResepsi = document.getElementById('card-resepsi');
+  if (sesiVal === '1') {
+    if (cardResepsi) cardResepsi.classList.add('hidden');
+    if (badge) {
+      badge.innerText = 'Khusus Sesi 1: Akad Nikah';
+      badge.classList.remove('hidden');
+    }
+  } else if (sesiVal === '2') {
+    if (cardAkad) cardAkad.classList.add('hidden');
+    if (badge) {
+      badge.innerText = 'Khusus Sesi 2: Resepsi';
+      badge.classList.remove('hidden');
+    }
+  }
+}
+
+async function fetchInitialFromGas() {
+  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    applyConfigToDom();
+    renderWishesList();
+    renderLeaderboardList();
+    return;
+  }
+  try {
+    const res = await fetch(GAS_WEB_APP_URL + '?action=init');
+    const data = await res.json();
+    if (data && data.success) {
+      if (data.config) {
+        appConfig = Object.assign({}, appConfig, data.config);
+      }
+      if (Array.isArray(data.ucapan) && data.ucapan.length > 0) {
+        allLoadedWishes = data.ucapan;
+        totalWishesCount = data.totalUcapan || data.ucapan.length;
+        ucapanOffset = data.ucapan.length;
+        hasMoreUcapanFlag = Boolean(data.hasMoreUcapan);
+      }
+      if (Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
+        leaderboardItems = data.leaderboard;
+      }
+    }
+  } catch (err) {
+    console.warn('Menggunakan konfigurasi lokal:', err);
+  }
+  applyConfigToDom();
+  renderWishesList();
+  renderLeaderboardList();
+}
+
+function applyConfigToDom() {
+  const setText = (id, key) => {
+    const el = document.getElementById(id);
+    if (el && appConfig[key] !== undefined) el.innerText = appConfig[key];
+  };
+
+  setText('txt-groom-short', 'GROOM_SHORT_NAME');
+  setText('txt-bride-short', 'BRIDE_SHORT_NAME');
+  setText('txt-groom-full', 'GROOM_FULL_NAME');
+  setText('txt-groom-parents', 'GROOM_PARENTS');
+  setText('txt-bride-full', 'BRIDE_FULL_NAME');
+  setText('txt-bride-parents', 'BRIDE_PARENTS');
+  setText('txt-quote', 'QUOTE_TEXT');
+  setText('txt-ali-quote', 'ALI_QUOTE');
+  setText('txt-venue-address', 'VENUE_ADDRESS');
+  setText('txt-akad-date', 'AKAD_DATE');
+  setText('txt-akad-time', 'AKAD_TIME');
+  setText('txt-resepsi-date', 'RESEPSI_DATE');
+  setText('txt-resepsi-time', 'RESEPSI_TIME');
+  setText('txt-story1-title', 'STORY_1_TITLE');
+  setText('txt-story1-desc', 'STORY_1_DESC');
+  setText('txt-story2-title', 'STORY_2_TITLE');
+  setText('txt-story2-desc', 'STORY_2_DESC');
+  setText('txt-story3-title', 'STORY_3_TITLE');
+  setText('txt-story3-desc', 'STORY_3_DESC');
+  setText('txt-bank1-num', 'BANK_1_NUMBER');
+  setText('txt-bank2-num', 'BANK_2_NUMBER');
+  setText('txt-gift-address', 'GIFT_ADDRESS');
+  setText('txt-turut-mengundang', 'TURUT_MENGUNDANG');
+
+  const coverTitle = document.getElementById('cover-couple-title');
+  if (coverTitle) {
+    coverTitle.innerText = (appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME).toUpperCase();
+  }
+
+  const b1Name = document.getElementById('txt-bank1-name');
+  const b1Owner = document.getElementById('txt-bank1-owner');
+  if (b1Name) b1Name.innerText = 'BANK ' + appConfig.BANK_1_NAME;
+  if (b1Owner) b1Owner.innerText = 'a.n. ' + appConfig.BANK_1_OWNER;
+
+  const b2Name = document.getElementById('txt-bank2-name');
+  const b2Owner = document.getElementById('txt-bank2-owner');
+  if (b2Name) b2Name.innerText = 'BANK ' + appConfig.BANK_2_NAME;
+  if (b2Owner) b2Owner.innerText = 'a.n. ' + appConfig.BANK_2_OWNER;
+
+  const mapsBtn = document.getElementById('btn-google-maps');
+  if (mapsBtn && appConfig.MAPS_URL) mapsBtn.href = appConfig.MAPS_URL;
+
+  const groomImg = document.getElementById('img-groom');
+  const brideImg = document.getElementById('img-bride');
+  if (groomImg && appConfig.PHOTO_GROOM) {
+    groomImg.src = appConfig.PHOTO_GROOM;
+    groomImg.style.objectPosition = (appConfig.GROOM_POS_X || 50) + '% ' + (appConfig.GROOM_POS_Y || 30) + '%';
+  }
+  if (brideImg && appConfig.PHOTO_BRIDE) {
+    brideImg.src = appConfig.PHOTO_BRIDE;
+    brideImg.style.objectPosition = (appConfig.BRIDE_POS_X || 50) + '% ' + (appConfig.BRIDE_POS_Y || 30) + '%';
+  }
+
+  for (let i = 1; i <= 6; i++) {
+    const gEl = document.getElementById('img-gal-' + i);
+    if (gEl && appConfig['GALLERY_' + i]) gEl.src = appConfig['GALLERY_' + i];
+  }
+}
+
+function handleDriveImgError(imgEl, label) {
+  const driveId = imgEl.getAttribute('data-drive-id');
+  const step = Number(imgEl.getAttribute('data-fallback-step') || '0');
+  if (driveId && step === 0) {
+    imgEl.setAttribute('data-fallback-step', '1');
+    imgEl.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1000';
+    return;
+  }
+  if (driveId && step === 1) {
+    imgEl.setAttribute('data-fallback-step', '2');
+    imgEl.src = 'https://drive.google.com/uc?export=view&id=' + driveId;
+    return;
+  }
+  const svgFallback =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">' +
+        '<rect width="400" height="400" fill="#4a0c14"/>' +
+        '<rect x="16" y="16" width="368" height="368" fill="none" stroke="#facc15" stroke-width="4"/>' +
+        '<text x="200" y="205" fill="#facc15" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">' +
+        escapeHtml(label || 'Ferry & Rahmah') +
+        '</text>' +
+      '</svg>'
+    );
+  imgEl.src = svgFallback;
+}
+
+function startCountdownTimer() {
+  function tick() {
+    const target = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00').getTime();
+    const diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    const setPad = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = String(val).padStart(2, '0');
+    };
+    setPad('cd-day', d);
+    setPad('cd-hour', h);
+    setPad('cd-min', m);
+    setPad('cd-sec', s);
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// Unduh File .ics untuk Apple Calendar / Outlook
+function downloadIcsCalendar() {
+  const icsLines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Super Wedding Bros//Ferry & Rahmah//ID',
+    'BEGIN:VEVENT',
+    'UID:ferry-rahmah-2026@superweddingbros',
+    'DTSTAMP:20260101T000000Z',
+    'DTSTART:20261219T010000Z',
+    'DTEND:20261220T080000Z',
+    'SUMMARY:The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
+    'DESCRIPTION:Pernikahan ' + appConfig.GROOM_FULL_NAME + ' & ' + appConfig.BRIDE_FULL_NAME,
+    'LOCATION:' + appConfig.VENUE_ADDRESS,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Wedding-Ferry-Rahmah.ics';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('File kalender (.ics) berhasil diunduh!');
+}
+
+/* ============================================================================
+   7. RSVP (OPTIMISTIC UI), FILTER UCAPAN & LIVE LEADERBOARD
+   ============================================================================ */
+function renderWishesList() {
+  const container = document.getElementById('ucapan-list-container');
+  const countEl = document.getElementById('ucapan-total-count');
+  const pillBadge = document.getElementById('pill-badge-ucapan');
+  const loadMoreBtn = document.getElementById('btn-load-more-ucapan');
+
+  const query = (document.getElementById('wish-search-input')?.value || '').toLowerCase().trim();
+  const statusFilter = document.getElementById('wish-filter-status')?.value || 'all';
+
+  if (countEl) countEl.innerText = totalWishesCount;
+  if (pillBadge) pillBadge.innerText = totalWishesCount;
+  if (loadMoreBtn) loadMoreBtn.classList.toggle('hidden', !hasMoreUcapanFlag);
+
+  const filtered = allLoadedWishes.filter(item => {
+    const matchStatus = statusFilter === 'all' || item.kehadiran === statusFilter;
+    const matchText =
+      !query ||
+      String(item.nama).toLowerCase().includes(query) ||
+      String(item.ucapan).toLowerCase().includes(query);
+    return matchStatus && matchText;
+  });
+
+  if (!container) return;
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="text-center text-xs text-amber-200/70 py-4">Belum ada ucapan yang sesuai filter.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered
+    .map(w => {
+      const badgeCls =
+        w.kehadiran === 'Hadir'
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+          : 'bg-rose-500/20 text-rose-300 border-rose-400/40';
+      return (
+        '<div class="bg-[#2b060c] border border-amber-400/30 rounded-xl p-3 text-xs">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="font-extrabold text-amber-200">' + escapeHtml(w.nama) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + badgeCls + '">' + escapeHtml(w.kehadiran) + '</span>' +
+          '</div>' +
+          '<p class="text-amber-100/85 mt-1.5 leading-relaxed">' + escapeHtml(w.ucapan) + '</p>' +
+          '<div class="text-[10px] text-amber-100/40 mt-1.5">' + escapeHtml(w.timestamp || 'Baru saja') + '</div>' +
+        '</div>'
+      );
+    })
+    .join('');
+}
+
+function filterPublicWishes() {
+  renderWishesList();
+}
+
+async function loadMoreUcapan() {
+  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) return;
+  try {
+    const res = await fetch(GAS_WEB_APP_URL + '?action=ucapan&offset=' + ucapanOffset + '&limit=15');
+    const data = await res.json();
+    if (data && data.success && Array.isArray(data.items)) {
+      allLoadedWishes = allLoadedWishes.concat(data.items);
+      ucapanOffset += data.items.length;
+      hasMoreUcapanFlag = Boolean(data.hasMore);
+      renderWishesList();
+    }
+  } catch (e) {
+    showToast('Gagal memuat ucapan tambahan');
+  }
+}
+
+async function handleRsvpSubmit(e) {
+  e.preventDefault();
+  const nama = document.getElementById('rsvp-input-name').value.trim();
+  const kehadiran = document.getElementById('rsvp-input-status').value;
+  const pax = document.getElementById('rsvp-input-pax').value;
+  const ucapan = document.getElementById('rsvp-input-wish').value.trim();
+  if (!nama || !ucapan) return;
+
+  const totalSkor = gameState.ringScore + gameState.bonusScore;
+
+  // Optimistic UI Update
+  allLoadedWishes.unshift({
+    timestamp: 'Baru saja',
+    id: 'RSVP-NEW',
+    nama,
+    kehadiran,
+    pax,
+    ucapan
+  });
+  totalWishesCount++;
+  renderWishesList();
+  document.getElementById('rsvp-input-wish').value = '';
+  SoundFX.coin();
+  showToast('Terima kasih! RSVP & doa restu telah terkirim.');
+
+  if (totalSkor > 0) {
+    upsertLocalLeaderboard(nama, gameState.ringScore, gameState.bonusScore, totalSkor);
+  }
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'submitRsvp',
+          nama,
+          kehadiran,
+          pax,
+          ucapan,
+          skorCincin: gameState.ringScore,
+          bonusPos: gameState.bonusScore,
+          totalSkor
+        })
+      });
+    } catch (err) {
+      console.warn('Sinkronisasi background RSVP tertunda:', err);
+    }
+  }
+}
+
+function upsertLocalLeaderboard(nama, ring, bonus, total) {
+  const idx = leaderboardItems.findIndex(x => x.nama.toLowerCase() === nama.toLowerCase());
+  if (idx >= 0) {
+    if (total > leaderboardItems[idx].totalSkor) {
+      leaderboardItems[idx] = { nama, skorCincin: ring, bonusPos: bonus, totalSkor: total };
+    }
+  } else {
+    leaderboardItems.push({ nama, skorCincin: ring, bonusPos: bonus, totalSkor: total });
+  }
+  leaderboardItems.sort((a, b) => b.totalSkor - a.totalSkor);
+  renderLeaderboardList();
+}
+
+async function submitLeaderboardScoreAuto() {
+  const total = gameState.ringScore + gameState.bonusScore;
+  if (total <= 0) return;
+  upsertLocalLeaderboard(guestParams.nama, gameState.ringScore, gameState.bonusScore, total);
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'submitScore',
+          nama: guestParams.nama,
+          skorCincin: gameState.ringScore,
+          bonusPos: gameState.bonusScore,
+          totalSkor: total
+        })
+      });
+      const data = await res.json();
+      if (data && data.leaderboard) {
+        leaderboardItems = data.leaderboard;
+        renderLeaderboardList();
+      }
+    } catch (e) {}
+  }
+}
+
+async function refreshLeaderboard() {
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL + '?action=leaderboard');
+      const data = await res.json();
+      if (data && data.items) leaderboardItems = data.items;
+    } catch (e) {}
+  }
+  renderLeaderboardList();
+  showToast('Papan skor diperbarui!');
+}
+
+function renderLeaderboardList() {
+  const listEl = document.getElementById('leaderboard-list');
+  const pillSkor = document.getElementById('pill-badge-skor');
+  if (pillSkor && leaderboardItems.length > 0) {
+    pillSkor.innerText = leaderboardItems[0].totalSkor;
+  }
+  if (!listEl) return;
+  listEl.innerHTML = leaderboardItems
+    .slice(0, 8)
+    .map((item, idx) => {
+      const rankBg =
+        idx === 0
+          ? 'bg-amber-400 text-stone-950'
+          : idx === 1
+          ? 'bg-slate-300 text-stone-950'
+          : idx === 2
+          ? 'bg-amber-700 text-white'
+          : 'bg-stone-800 text-amber-200';
+      return (
+        '<div class="bg-[#2b060c] border border-amber-400/25 rounded-xl px-3 py-2 flex items-center justify-between">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<span class="w-6 h-6 rounded-lg font-pixel text-[9px] flex items-center justify-center ' + rankBg + '">' + (idx + 1) + '</span>' +
+            '<span class="font-bold text-white">' + escapeHtml(item.nama) + '</span>' +
+          '</div>' +
+          '<span class="font-pixel text-[10px] text-amber-300">' + item.totalSkor + ' PTS</span>' +
+        '</div>'
+      );
+    })
+    .join('');
+}
+
+/* ============================================================================
+   8. LIGHTBOX GALERI, SHARE LINK & CLIPBOARD HELPER
+   ============================================================================ */
+function openPhotoLightbox(idx) {
+  currentLightboxIdx = idx;
+  updateLightboxImage();
+  const lb = document.getElementById('photo-lightbox');
+  if (lb) {
+    lb.classList.remove('hidden');
+    lb.classList.add('flex');
+  }
+}
+
+function closePhotoLightbox() {
+  const lb = document.getElementById('photo-lightbox');
+  if (lb) {
+    lb.classList.add('hidden');
+    lb.classList.remove('flex');
+  }
+}
+
+function stepPhotoLightbox(delta) {
+  currentLightboxIdx = (currentLightboxIdx + delta + 6) % 6;
+  updateLightboxImage();
+}
+
+function updateLightboxImage() {
+  const img = document.getElementById('lightbox-img');
+  const cnt = document.getElementById('lightbox-counter');
+  const srcEl = document.getElementById('img-gal-' + (currentLightboxIdx + 1));
+  if (img && srcEl) img.src = srcEl.src;
+  if (cnt) cnt.innerText = currentLightboxIdx + 1 + ' / 6';
+}
+
+function copyTextFromEl(elId, label) {
+  const el = document.getElementById(elId);
+  if (el) copyRawText(el.innerText.trim(), label);
+}
+
+function copyRawText(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(label + ' berhasil disalin!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(label + ' berhasil disalin!');
+  }
+  SoundFX.coin();
+}
+
+function shareInvitationLink() {
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator
+      .share({
+        title: 'The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
+        text: 'Undangan Pernikahan Digital Interaktif ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
+        url
+      })
+      .catch(() => {});
+  } else {
+    copyRawText(url, 'Tautan undangan');
+  }
+}
+
+function scrollToRsvpForm() {
+  const el = document.getElementById('section-ucapan');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ============================================================================
+   9. PHOTO BOOTH TWIBBON 9:16 (KAMERA DEPAN/BELAKANG + LIVE OVERLAY + TRANSFORM)
+   ============================================================================ */
+let twibbonStream = null;
+let twibbonFacing = 'user'; // 'user' (depan) | 'environment' (belakang)
+let twibbonPhotoImg = null;
+let twibbonFrameImg = null;
+let twibbonAnimId = null;
+
+function openTwibbonModal() {
+  const modal = document.getElementById('twibbon-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  preloadCustomTwibbonFrame();
+  renderTwibbonLoop();
+}
+
+function closeTwibbonModal() {
+  stopTwibbonCamera();
+  if (twibbonAnimId) cancelAnimationFrame(twibbonAnimId);
+  const modal = document.getElementById('twibbon-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function preloadCustomTwibbonFrame() {
+  const overlayEl = document.getElementById('twibbon-live-overlay');
+  const url = (appConfig.TWIBBON_URL || '').trim();
+  if (!url) {
+    twibbonFrameImg = null;
+    if (overlayEl) overlayEl.classList.add('hidden');
+    return;
+  }
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    twibbonFrameImg = img;
+    if (overlayEl) {
+      overlayEl.src = url;
+      overlayEl.classList.remove('hidden');
+    }
+  };
+  img.onerror = () => {
+    twibbonFrameImg = null;
+  };
+  img.src = url;
+}
+
+async function startTwibbonCamera() {
+  stopTwibbonCamera();
+  try {
+    twibbonPhotoImg = null;
+    twibbonStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: twibbonFacing, width: { ideal: 720 }, height: { ideal: 1280 } },
+      audio: false
+    });
+    const video = document.getElementById('twibbon-video');
+    if (video) {
+      video.srcObject = twibbonStream;
+      await video.play();
+    }
+    showToast(twibbonFacing === 'user' ? 'Kamera depan aktif' : 'Kamera belakang aktif');
+  } catch (err) {
+    showToast('Izin kamera tidak tersedia. Gunakan Pilih Galeri.');
+  }
+}
+
+function stopTwibbonCamera() {
+  if (twibbonStream) {
+    twibbonStream.getTracks().forEach(t => t.stop());
+    twibbonStream = null;
+  }
+}
+
+function switchTwibbonCamera() {
+  twibbonFacing = twibbonFacing === 'user' ? 'environment' : 'user';
+  startTwibbonCamera();
+}
+
+function updateTwibbonTransform() {
+  const zoomVal = document.getElementById('twib-zoom')?.value || 100;
+  const rotVal = document.getElementById('twib-rot')?.value || 0;
+  const zLbl = document.getElementById('twib-zoom-val');
+  const rLbl = document.getElementById('twib-rot-val');
+  if (zLbl) zLbl.innerText = zoomVal + '%';
+  if (rLbl) rLbl.innerText = rotVal + ' deg';
+}
+
+function captureTwibbonPhoto() {
+  const video = document.getElementById('twibbon-video');
+  if (!video || !twibbonStream) {
+    showToast('Nyalakan kamera terlebih dahulu');
+    return;
+  }
+  const snapCanvas = document.createElement('canvas');
+  snapCanvas.width = video.videoWidth || 720;
+  snapCanvas.height = video.videoHeight || 1280;
+  const sctx = snapCanvas.getContext('2d');
+
+  // Mirror hanya saat kamera depan
+  if (twibbonFacing === 'user') {
+    sctx.translate(snapCanvas.width, 0);
+    sctx.scale(-1, 1);
+  }
+  sctx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
+
+  const img = new Image();
+  img.onload = () => {
+    twibbonPhotoImg = img;
+    stopTwibbonCamera();
+    SoundFX.coin();
+    showToast('Foto berhasil dijepret! Atur posisi atau unduh.');
+  };
+  img.src = snapCanvas.toDataURL('image/png');
+}
+
+function handleTwibbonUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  stopTwibbonCamera();
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      twibbonPhotoImg = img;
+      showToast('Foto galeri dimuat ke Twibbon');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderTwibbonLoop() {
+  const modal = document.getElementById('twibbon-modal');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  const tCanvas = document.getElementById('twibbon-canvas');
+  const tCtx = tCanvas.getContext('2d');
+  const W = tCanvas.width;
+  const H = tCanvas.height;
+
+  tCtx.clearRect(0, 0, W, H);
+  tCtx.fillStyle = '#181412';
+  tCtx.fillRect(0, 0, W, H);
+
+  const zoom = (Number(document.getElementById('twib-zoom')?.value) || 100) / 100;
+  const rotDeg = Number(document.getElementById('twib-rot')?.value) || 0;
+  const offX = Number(document.getElementById('twib-x')?.value) || 0;
+  const offY = Number(document.getElementById('twib-y')?.value) || 0;
+
+  const video = document.getElementById('twibbon-video');
+
+  tCtx.save();
+  tCtx.translate(W / 2 + offX, H / 2 + offY);
+  tCtx.rotate((rotDeg * Math.PI) / 180);
+  tCtx.scale(zoom, zoom);
+
+  if (twibbonPhotoImg) {
+    const ratio = Math.max(W / twibbonPhotoImg.width, H / twibbonPhotoImg.height);
+    const dw = twibbonPhotoImg.width * ratio;
+    const dh = twibbonPhotoImg.height * ratio;
+    tCtx.drawImage(twibbonPhotoImg, -dw / 2, -dh / 2, dw, dh);
+  } else if (twibbonStream && video && video.readyState >= 2) {
+    if (twibbonFacing === 'user') tCtx.scale(-1, 1);
+    const ratio = Math.max(W / video.videoWidth, H / video.videoHeight);
+    const dw = video.videoWidth * ratio;
+    const dh = video.videoHeight * ratio;
+    tCtx.drawImage(video, -dw / 2, -dh / 2, dw, dh);
+  } else {
+    tCtx.fillStyle = '#facc15';
+    tCtx.font = 'bold 20px sans-serif';
+    tCtx.textAlign = 'center';
+    tCtx.fillText('Nyalakan Kamera / Pilih Foto', 0, 0);
+  }
+  tCtx.restore();
+
+  // Jika Admin memasukkan desain PNG kustom, gambar kustom saja tanpa bingkai bawaan
+  if (twibbonFrameImg) {
+    tCtx.drawImage(twibbonFrameImg, 0, 0, W, H);
+  } else {
+    // Bingkai default minimalis dengan tengah transparan penuh
+    tCtx.strokeStyle = '#facc15';
+    tCtx.lineWidth = 14;
+    tCtx.strokeRect(14, 14, W - 28, H - 28);
+    tCtx.fillStyle = 'rgba(74, 12, 20, 0.88)';
+    tCtx.fillRect(14, H - 126, W - 28, 112);
+    tCtx.fillStyle = '#facc15';
+    tCtx.font = 'bold 26px Cinzel, serif';
+    tCtx.textAlign = 'center';
+    tCtx.fillText('THE WEDDING OF ' + appConfig.GROOM_SHORT_NAME.toUpperCase() + ' & ' + appConfig.BRIDE_SHORT_NAME.toUpperCase(), W / 2, H - 72);
+    tCtx.fillStyle = '#ffffff';
+    tCtx.font = '18px sans-serif';
+    tCtx.fillText(appConfig.AKAD_DATE, W / 2, H - 36);
+  }
+
+  twibbonAnimId = requestAnimationFrame(renderTwibbonLoop);
+}
+
+function downloadTwibbonResult() {
+  const tCanvas = document.getElementById('twibbon-canvas');
+  if (!tCanvas) return;
+  const link = document.createElement('a');
+  link.download = 'Twibbon-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.png';
+  link.href = tCanvas.toDataURL('image/png');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  SoundFX.coin();
+  showToast('Foto Twibbon berhasil diunduh!');
+}
+
+/* ============================================================================
+   10. WEDDING STUDIO ADMIN (PIN, LIVE INLINE EDIT, WA BLAST, QR SCANNER, EXCEL/PDF)
+   ============================================================================ */
+function handleSecretFooterTap() {
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(() => {
+    secretTapCount = 0;
+  }, 1500);
+  if (secretTapCount >= 3) {
+    secretTapCount = 0;
+    openAdminGate();
+  }
+}
+
+function openAdminGate() {
+  const modal = document.getElementById('admin-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  if (adminPinVerified) {
+    showAdminDashboard();
+  } else {
+    document.getElementById('admin-pin-screen').classList.remove('hidden');
+    document.getElementById('admin-dashboard').classList.add('hidden');
+  }
+}
+
+function closeAdminModal() {
+  stopQrScanner();
+  const modal = document.getElementById('admin-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+async function verifyAdminLogin() {
+  const input = document.getElementById('admin-pin-input').value.trim();
+  if (!input) {
+    showToast('Masukkan PIN terlebih dahulu');
+    return;
+  }
+
+  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    if (input === '191226') {
+      adminPinVerified = input;
+      showAdminDashboard();
+    } else {
+      showToast('PIN salah (default lokal: 191226)');
+    }
+    return;
+  }
+
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'verifyPin', pin: input })
+    });
+    const data = await res.json();
+    if (data && data.success) {
+      adminPinVerified = input;
+      showAdminDashboard();
+    } else {
+      showToast(data.message || 'PIN Admin salah');
+    }
+  } catch (e) {
+    if (input === '191226') {
+      adminPinVerified = input;
+      showAdminDashboard();
+    } else {
+      showToast('Gagal memverifikasi PIN');
+    }
+  }
+}
+
+function showAdminDashboard() {
+  document.getElementById('admin-pin-screen').classList.add('hidden');
+  const dash = document.getElementById('admin-dashboard');
+  dash.classList.remove('hidden');
+  dash.classList.add('flex');
+
+  const inlineBtn = document.getElementById('btn-toggle-inline-edit');
+  if (inlineBtn) inlineBtn.classList.remove('hidden');
+
+  populateAdminConfigFields();
+  fetchAdminGuests();
+  updateAdminStatsSummary();
+}
+
+function switchAdminTab(tabName) {
+  const tabs = ['cms', 'media', 'guests', 'scanner', 'data'];
+  tabs.forEach(t => {
+    const btn = document.getElementById('atab-' + t);
+    const panel = document.getElementById('apanel-' + t);
+    if (btn) {
+      btn.className =
+        t === tabName
+          ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs'
+          : 'px-3 py-1.5 rounded-lg bg-stone-800 text-white font-extrabold text-xs';
+    }
+    if (panel) panel.classList.toggle('hidden', t !== tabName);
+  });
+  if (tabName !== 'scanner') stopQrScanner();
+  if (tabName === 'data') updateAdminStatsSummary();
+}
+
+function populateAdminConfigFields() {
+  Object.keys(appConfig).forEach(key => {
+    const el = document.getElementById('cfg-' + key);
+    if (el) el.value = appConfig[key];
+  });
+}
+
+function applyPhotoFocusPreview() {
+  const gx = document.getElementById('cfg-GROOM_POS_X')?.value || 50;
+  const gy = document.getElementById('cfg-GROOM_POS_Y')?.value || 30;
+  const bx = document.getElementById('cfg-BRIDE_POS_X')?.value || 50;
+  const by = document.getElementById('cfg-BRIDE_POS_Y')?.value || 30;
+
+  appConfig.GROOM_POS_X = gx;
+  appConfig.GROOM_POS_Y = gy;
+  appConfig.BRIDE_POS_X = bx;
+  appConfig.BRIDE_POS_Y = by;
+  applyConfigToDom();
+}
+
+async function saveAdminConfig() {
+  const updates = {};
+  Object.keys(DEFAULT_CONFIG).forEach(key => {
+    const el = document.getElementById('cfg-' + key);
+    if (el) {
+      updates[key] = el.value;
+      appConfig[key] = el.value;
+    }
+  });
+
+  applyConfigToDom();
+  showToast('Menyimpan pengaturan...');
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'saveConfig', pin: adminPinVerified, updates })
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        showToast('Seluruh pengaturan berhasil disimpan ke Google Sheets!');
+      } else {
+        showToast(data.message || 'Tersimpan secara lokal');
+      }
+    } catch (e) {
+      showToast('Tersimpan di tampilan lokal');
+    }
+  } else {
+    showToast('Pengaturan diperbarui di tampilan!');
+  }
+}
+
+// Live Inline Visual Editor (Edit Teks Langsung di Atas Halaman Undangan)
+function toggleInlineVisualEditor() {
+  isInlineEditMode = !isInlineEditMode;
+  const editables = document.querySelectorAll('[data-editable-key]');
+  const btn = document.getElementById('btn-toggle-inline-edit');
+
+  if (isInlineEditMode) {
+    document.body.classList.add('inline-edit-active');
+    closeAdminModal();
+    switchToFastMode('underground-invitation');
+    editables.forEach(el => {
+      el.setAttribute('contenteditable', 'true');
+    });
+    if (btn) btn.innerText = 'Selesai Edit Visual';
+    showToast('Mode Edit Visual Aktif! Ketuk teks bergaris kuning untuk mengubah, lalu buka Admin untuk menyimpan.');
+  } else {
+    document.body.classList.remove('inline-edit-active');
+    editables.forEach(el => {
+      el.removeAttribute('contenteditable');
+      const key = el.getAttribute('data-editable-key');
+      if (key) {
+        appConfig[key] = el.innerText.trim();
+        const cfgInp = document.getElementById('cfg-' + key);
+        if (cfgInp) cfgInp.value = appConfig[key];
+      }
+    });
+    if (btn) btn.innerText = 'Edit Visual';
+    openAdminGate();
+    showToast('Teks visual disinkronkan ke form Admin. Klik Simpan Pengaturan.');
+  }
+}
+
+// Manajemen Daftar Tamu, Deteksi Duplikat WA & WhatsApp Blast
+async function fetchAdminGuests() {
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL + '?action=guests');
+      const data = await res.json();
+      if (data && data.guests) {
+        adminGuestsCache = data.guests;
+        renderAdminGuestsList();
+        return;
+      }
+    } catch (e) {}
+  }
+  if (adminGuestsCache.length === 0) {
+    adminGuestsCache = [
+      { id: 'GUEST-0001', nama: 'Tamu Kehormatan', wa: '6281234567890', sesi: 'all', status: 'Belum Hadir', waktu: '-' },
+      { id: 'GUEST-0002', nama: 'Budi Santoso', wa: '6281298765432', sesi: '1', status: 'Belum Hadir', waktu: '-' }
+    ];
+  }
+  renderAdminGuestsList();
+}
+
+function renderAdminGuestsList() {
+  const listEl = document.getElementById('admin-guests-list');
+  if (!listEl) return;
+  const q = (document.getElementById('admin-guest-search')?.value || '').toLowerCase().trim();
+  const filtered = adminGuestsCache.filter(
+    g => !q || g.nama.toLowerCase().includes(q) || g.id.toLowerCase().includes(q)
+  );
+
+  listEl.innerHTML = filtered
+    .map((g, idx) => {
+      const statusBadge =
+        g.status === 'Hadir'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Hadir (' + escapeHtml(g.waktu) + ')</span>'
+          : '<span class="px-2 py-0.5 rounded bg-stone-700 text-stone-300 text-[10px]">Belum Hadir</span>';
+      return (
+        '<div class="bg-[#1c1917] border border-stone-700 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">' +
+          '<div>' +
+            '<div class="font-bold text-amber-200">' + escapeHtml(g.nama) + ' <span class="text-[10px] text-stone-400">(' + escapeHtml(g.id) + ' • Sesi: ' + escapeHtml(g.sesi) + ')</span></div>' +
+            '<div class="text-[11px] text-stone-400 mt-0.5">WA: ' + escapeHtml(g.wa || '-') + ' • ' + statusBadge + '</div>' +
+          '</div>' +
+          '<button type="button" onclick="sendWaInvite(' + idx + ')" class="pixel-btn bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-[11px] font-extrabold">Kirim WA</button>' +
+        '</div>'
+      );
+    })
+    .join('');
+}
+
+function filterAdminGuests() {
+  renderAdminGuestsList();
+}
+
+async function importBulkGuests() {
+  const raw = document.getElementById('bulk-guest-textarea')?.value || '';
+  const lines = raw
+    .split('\n')
+    .map(l => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) {
+    showToast('Isi daftar tamu terlebih dahulu');
+    return;
+  }
+
+  const parsed = lines.map(line => {
+    const parts = line.split(/[,;\t]+/).map(p => p.trim());
+    return {
+      nama: parts[0] || 'Tamu',
+      wa: (parts[1] || '').replace(/[^0-9]/g, ''),
+      sesi: parts[2] || 'all'
+    };
+  });
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'importGuests', pin: adminPinVerified, guests: parsed })
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        adminGuestsCache = data.guests || adminGuestsCache;
+        document.getElementById('bulk-guest-textarea').value = '';
+        renderAdminGuestsList();
+        showToast(data.message);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  parsed.forEach(p => {
+    const id = 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0');
+    adminGuestsCache.push({ id, nama: p.nama, wa: p.wa, sesi: p.sesi, status: 'Belum Hadir', waktu: '-' });
+  });
+  document.getElementById('bulk-guest-textarea').value = '';
+  renderAdminGuestsList();
+  showToast(parsed.length + ' tamu ditambahkan!');
+}
+
+function detectDuplicateWa() {
+  const seen = {};
+  const dups = [];
+  adminGuestsCache.forEach(g => {
+    if (!g.wa) return;
+    if (seen[g.wa]) dups.push(g.nama + ' (' + g.wa + ')');
+    else seen[g.wa] = true;
+  });
+  if (dups.length === 0) {
+    showToast('Tidak ditemukan nomor WA ganda!');
+  } else {
+    showToast('Nomor WA ganda terdeteksi: ' + dups.join(', '));
+  }
+}
+
+function sendWaInvite(idx) {
+  const g = adminGuestsCache[idx];
+  if (!g) return;
+  const baseUrl = window.location.origin + window.location.pathname;
+  const inviteLink =
+    baseUrl +
+    '?to=' +
+    encodeURIComponent(g.nama) +
+    '&guest=' +
+    encodeURIComponent(g.id) +
+    '&sesi=' +
+    encodeURIComponent(g.sesi || 'all');
+
+  const tpl = document.getElementById('wa-template-text')?.value || 'Undangan untuk {nama_tamu}: {link_undangan}';
+  const msg = tpl.replace(/\{nama_tamu\}/g, g.nama).replace(/\{link_undangan\}/g, inviteLink);
+  const waNumber = (g.wa || '').replace(/[^0-9]/g, '');
+  const waUrl = waNumber
+    ? 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg)
+    : 'https://wa.me/?text=' + encodeURIComponent(msg);
+  window.open(waUrl, '_blank');
+}
+
+// QR Scanner Resepsionis (jsQR + Live Log + Undo Check-In)
+let qrScannerStream = null;
+let qrScannerTimer = null;
+
+async function startQrScanner() {
+  stopQrScanner();
+  try {
+    qrScannerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' },
+      audio: false
+    });
+    const video = document.getElementById('qr-scanner-video');
+    video.srcObject = qrScannerStream;
+    await video.play();
+
+    const scanCanvas = document.getElementById('qr-scanner-canvas');
+    const sctx = scanCanvas.getContext('2d');
+
+    qrScannerTimer = setInterval(() => {
+      if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR === 'function') {
+        scanCanvas.width = video.videoWidth;
+        scanCanvas.height = video.videoHeight;
+        sctx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+        const imgData = sctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height);
+        if (code && code.data) {
+          stopQrScanner();
+          processGuestCheckIn(code.data);
+        }
+      }
+    }, 300);
+    showToast('Kamera QR Scanner aktif');
+  } catch (e) {
+    showToast('Kamera tidak tersedia, gunakan input ID manual');
+  }
+}
+
+function stopQrScanner() {
+  if (qrScannerTimer) {
+    clearInterval(qrScannerTimer);
+    qrScannerTimer = null;
+  }
+  if (qrScannerStream) {
+    qrScannerStream.getTracks().forEach(t => t.stop());
+    qrScannerStream = null;
+  }
+}
+
+async function processGuestCheckIn(rawId) {
+  const guestId = String(rawId || '').trim().toUpperCase();
+  if (!guestId) return;
+  const resBox = document.getElementById('qr-scan-result');
+  if (resBox) {
+    resBox.classList.remove('hidden');
+    resBox.innerText = 'Memproses check-in ' + guestId + '...';
+  }
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'checkInGuest', guestId, petugas: 'Resepsionis' })
+      });
+      const data = await res.json();
+      if (resBox) resBox.innerText = data.message || 'Selesai';
+      if (data.success && !data.alreadyCheckedIn) {
+        SoundFX.scanOk();
+        checkinLogHistory.unshift({ id: guestId, nama: data.nama, waktu: data.waktu });
+      } else {
+        SoundFX.scanWarn();
+      }
+      renderCheckinLiveLog();
+      fetchAdminGuests();
+      return;
+    } catch (e) {}
+  }
+
+  // Fallback Lokal
+  const found = adminGuestsCache.find(g => g.id.toUpperCase() === guestId);
+  if (!found) {
+    SoundFX.scanWarn();
+    if (resBox) resBox.innerText = 'ID Tamu ' + guestId + ' tidak ditemukan.';
+    return;
+  }
+  if (found.status === 'Hadir') {
+    SoundFX.scanWarn();
+    if (resBox) resBox.innerText = 'PERINGATAN: ' + found.nama + ' sudah check-in!';
+    return;
+  }
+  found.status = 'Hadir';
+  found.waktu = new Date().toLocaleTimeString('id-ID');
+  SoundFX.scanOk();
+  if (resBox) resBox.innerText = 'Check-in berhasil: ' + found.nama;
+  checkinLogHistory.unshift({ id: guestId, nama: found.nama, waktu: found.waktu });
+  renderCheckinLiveLog();
+  renderAdminGuestsList();
+}
+
+function renderCheckinLiveLog() {
+  const logEl = document.getElementById('checkin-live-log');
+  if (!logEl) return;
+  logEl.innerHTML = checkinLogHistory
+    .map(
+      item =>
+        '<div class="bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">' +
+          '<span><strong>' + escapeHtml(item.nama) + '</strong> (' + escapeHtml(item.id) + ') - ' + escapeHtml(item.waktu) + '</span>' +
+          '<button type="button" onclick="undoGuestCheckIn(\'' + escapeHtml(item.id) + '\')" class="text-rose-400 underline font-bold">Undo</button>' +
+        '</div>'
+    )
+    .join('');
+}
+
+async function undoGuestCheckIn(guestId) {
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'undoCheckIn', pin: adminPinVerified, guestId })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Check-in dibatalkan');
+    } catch (e) {}
+  }
+  const found = adminGuestsCache.find(g => g.id.toUpperCase() === guestId.toUpperCase());
+  if (found) {
+    found.status = 'Belum Hadir';
+    found.waktu = '-';
+  }
+  checkinLogHistory = checkinLogHistory.filter(x => x.id.toUpperCase() !== guestId.toUpperCase());
+  renderCheckinLiveLog();
+  renderAdminGuestsList();
+  showToast('Status check-in ' + guestId + ' dibatalkan');
+}
+
+// Rekap Statistik, Ekspor Excel (.xls) & PDF Landscape (jsPDF)
+function updateAdminStatsSummary() {
+  const totalGuests = adminGuestsCache.length;
+  const rsvpHadir = allLoadedWishes.filter(w => w.kehadiran === 'Hadir').length;
+  const checkedIn = adminGuestsCache.filter(g => g.status === 'Hadir').length;
+  const topScore = leaderboardItems.length > 0 ? leaderboardItems[0].totalSkor : 0;
+
+  const setStat = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = val;
+  };
+  setStat('stat-total-guests', totalGuests);
+  setStat('stat-rsvp-hadir', rsvpHadir);
+  setStat('stat-checked-in', checkedIn);
+  setStat('stat-top-score', topScore);
+}
+
+function exportReportExcel() {
+  let tableHtml =
+    '<table border="1"><thead><tr><th>ID Tamu</th><th>Nama Tamu</th><th>No WA</th><th>Sesi</th><th>Status Check-In</th><th>Waktu</th></tr></thead><tbody>';
+  adminGuestsCache.forEach(g => {
+    tableHtml +=
+      '<tr><td>' +
+      escapeHtml(g.id) +
+      '</td><td>' +
+      escapeHtml(g.nama) +
+      '</td><td>' +
+      escapeHtml(g.wa) +
+      '</td><td>' +
+      escapeHtml(g.sesi) +
+      '</td><td>' +
+      escapeHtml(g.status) +
+      '</td><td>' +
+      escapeHtml(g.waktu) +
+      '</td></tr>';
+  });
+  tableHtml += '</tbody></table>';
+
+  const blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Laporan-Tamu-Ferry-Rahmah.xls';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('Laporan Excel (.xls) berhasil diunduh!');
+}
+
+function exportReportPdf() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showToast('Pustaka PDF sedang dimuat, coba sesaat lagi');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape' });
+  doc.setFontSize(14);
+  doc.text('Laporan Kehadiran & RSVP - ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME, 14, 16);
+
+  const rows = adminGuestsCache.map(g => [g.id, g.nama, g.wa || '-', g.sesi, g.status, g.waktu]);
+  if (typeof doc.autoTable === 'function') {
+    doc.autoTable({
+      startY: 22,
+      head: [['ID Tamu', 'Nama Tamu', 'No WA', 'Sesi', 'Status Check-In', 'Waktu']],
+      body: rows
+    });
+  }
+  doc.save('Laporan-Tamu-Ferry-Rahmah.pdf');
+  showToast('Laporan PDF Landscape berhasil diunduh!');
+}
+
+async function clearDemoRows() {
+  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    showToast('Sambungkan GAS_WEB_APP_URL untuk membersihkan data demo di Google Sheets');
+    return;
+  }
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'clearDemoData', pin: adminPinVerified })
+    });
+    const data = await res.json();
+    showToast(data.message || 'Data demo dibersihkan');
+    fetchInitialFromGas();
+    fetchAdminGuests();
+  } catch (e) {
+    showToast('Gagal membersihkan data demo');
+  }
+}
+
+/* ============================================================================
+   11. UTILITAS UMUM & BINDING KONTROL SENTUH + KEYBOARD
+   ============================================================================ */
+function showToast(msg) {
+  const toast = document.getElementById('toast-banner');
+  if (!toast) return;
+  toast.innerText = msg;
+  toast.classList.remove('hidden');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function bindTouchAndMouseControl(btnId, keyProp) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  const onPress = e => {
+    e.preventDefault();
+    SoundFX.init();
+    inputKeys[keyProp] = true;
+    btn.classList.add('pressed');
+  };
+  const onRelease = e => {
+    e.preventDefault();
+    inputKeys[keyProp] = false;
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('touchstart', onPress, { passive: false });
+  btn.addEventListener('touchend', onRelease, { passive: false });
+  btn.addEventListener('touchcancel', onRelease, { passive: false });
+  btn.addEventListener('mousedown', onPress);
+  btn.addEventListener('mouseup', onRelease);
+  btn.addEventListener('mouseleave', onRelease);
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = true;
+  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = true;
+  if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') inputKeys.down = true;
+});
+
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = false;
+  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = false;
+  if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') inputKeys.down = false;
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  parseUrlParameters();
+  startCountdownTimer();
+  fetchInitialFromGas();
+
+  const startBtn = document.getElementById('btn-press-start');
+  const fastBtn = document.getElementById('btn-fast-mode');
+  const soundBtn = document.getElementById('btn-game-sound');
+  const pauseBtn = document.getElementById('btn-game-pause');
+
+  if (startBtn) startBtn.addEventListener('click', startGameMode);
+  if (fastBtn) fastBtn.addEventListener('click', () => switchToFastMode('underground-invitation'));
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      SoundFX.init();
+      SoundFX.muted = !SoundFX.muted;
+      syncSoundButtons();
+    });
+  }
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      gameState.paused = true;
+      const briefing = document.getElementById('mission-briefing-overlay');
+      if (briefing) {
+        briefing.classList.remove('hidden');
+        briefing.classList.add('flex');
+      }
+    });
+  }
+
+  bindTouchAndMouseControl('btn-left', 'left');
+  bindTouchAndMouseControl('btn-down', 'down');
+  bindTouchAndMouseControl('btn-right', 'right');
+  bindTouchAndMouseControl('btn-jump', 'up');
+
+  if (guestParams.isAdminUrl) {
+    openAdminGate();
+  }
+
+  mainGameLoop();
+});
