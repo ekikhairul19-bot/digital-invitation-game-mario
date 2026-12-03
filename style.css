@@ -1,0 +1,435 @@
+/* ============================================================================
+PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (FULL EDITION)
+FILE: style.css
+DESKRIPSI: Desain Hybrid Overworld Sky 16-Bit & Royal Burgundy Underground,
+Locked Mobile Game Console (Anti-Terpotong di HP), Lightbox,
+Studio Twibbon 9:16, dan Full-Screen Wedding Studio Admin.
+============================================================================ */
+
+:root {
+--sky-top: #1d9bf0;
+--sky-mid: #38bdf8;
+--sky-bottom: #7dd3fc;
+--grass-green: #22c55e;
+--grass-dark: #15803d;
+--soil-orange: #ea580c;
+--burgundy-deep: #160407;
+--burgundy-dark: #2b060c;
+--burgundy-main: #4a0c14;
+--burgundy-card: #5e111c;
+--arcade-yellow: #facc15;
+--arcade-amber: #f59e0b;
+--heart-pink: #f43f5e;
+--pixel-border: #181412;
+}
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+margin: 0;
+padding: 0;
+width: 100%;
+max-width: 100%;
+min-height: 100%;
+background-color: var(--burgundy-deep);
+color: #ffffff;
+font-family: 'Plus Jakarta Sans', sans-serif;
+overflow-x: hidden;
+scroll-behavior: smooth;
+}
+
+/* ============================================================================
+
+TYPOGRAPHY & ARCADE TEXT EFFECTS
+============================================================================ */
+.font-pixel {
+font-family: 'Press Start 2P', monospace;
+line-height: 1.55;
+}
+
+.font-serif-royal {
+font-family: 'Cinzel', serif;
+}
+
+.arcade-title-gradient {
+background: linear-gradient(
+180deg,
+#fef08a 0%,
+#facc15 42%,
+#ffffff 48%,
+#fb923c 55%,
+#ec4899 100%
+);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+filter: drop-shadow(0 3px 0 #181412)
+drop-shadow(0 -1px 0 #181412)
+drop-shadow(2px 0 0 #181412)
+drop-shadow(-2px 0 0 #181412);
+}
+
+/* ============================================================================
+2. PIXEL FRAMES, BUTTONS & GLOSSY PILLS (REFERENSI GAMBAR 1 & 2)
+============================================================================ */
+.pixel-frame {
+border: 4px solid var(--pixel-border);
+box-shadow: 0 6px 0 var(--pixel-border);
+border-radius: 16px;
+}
+
+.pixel-btn {
+border: 3px solid var(--pixel-border);
+box-shadow: 0 5px 0 var(--pixel-border);
+transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+cursor: pointer;
+user-select: none;
+touch-action: manipulation;
+}
+
+.pixel-btn:active,
+.pixel-btn.pressed {
+transform: translateY(4px);
+box-shadow: 0 1px 0 var(--pixel-border);
+}
+
+.pixel-btn:disabled {
+opacity: 0.6;
+cursor: not-allowed;
+}
+
+.glossy-pill {
+position: relative;
+border: 3px solid var(--pixel-border);
+box-shadow:
+0 5px 0 var(--pixel-border),
+inset 0 3px 0 rgba(255, 255, 255, 0.35),
+inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+border-radius: 14px;
+transition: transform 0.08s ease, box-shadow 0.08s ease;
+cursor: pointer;
+user-select: none;
+touch-action: manipulation;
+}
+
+.glossy-pill:active {
+transform: translateY(4px);
+box-shadow: 0 1px 0 var(--pixel-border);
+}
+
+/* ============================================================================
+3. DIVIDERS, QUESTION BLOCKS & ANIMATIONS (REFERENSI GAMBAR 3 & 5)
+============================================================================ */
+.brick-bar {
+height: 28px;
+width: 100%;
+background-color: #b45309;
+background-image:
+linear-gradient(335deg, #92400e 23px, transparent 23px),
+linear-gradient(155deg, #78350f 23px, transparent 23px),
+linear-gradient(335deg, #92400e 23px, transparent 23px),
+linear-gradient(155deg, #78350f 23px, transparent 23px);
+background-size: 58px 28px;
+background-position: 0px 2px, 4px 16px, 29px 15px, 34px 2px;
+border-top: 3px solid #181412;
+border-bottom: 3px solid #181412;
+}
+
+.grass-soil-divider {
+width: 100%;
+height: 26px;
+background: linear-gradient(
+180deg,
+#22c55e 0%,
+#22c55e 45%,
+#15803d 45%,
+#15803d 62%,
+#ea580c 62%,
+#ea580c 100%
+);
+border-top: 3px solid #181412;
+border-bottom: 3px solid #181412;
+}
+
+.q-block-box {
+background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+border: 3px solid #181412;
+box-shadow: 0 4px 0 #181412, inset 0 2px 0 #fef08a;
+border-radius: 10px;
+position: relative;
+}
+
+.q-block-box::before,
+.q-block-box::after {
+content: '';
+position: absolute;
+width: 4px;
+height: 4px;
+background: #78350f;
+top: 4px;
+}
+
+.q-block-box::before {
+left: 4px;
+}
+
+.q-block-box::after {
+right: 4px;
+}
+
+@keyframes floatBob {
+0%, 100% {
+transform: translateY(0px);
+}
+50% {
+transform: translateY(-6px);
+}
+}
+
+.animate-bob {
+animation: floatBob 2.2s ease-in-out infinite;
+}
+
+@keyframes spinDisc {
+from {
+transform: rotate(0deg);
+}
+to {
+transform: rotate(360deg);
+}
+}
+
+.spin-disc {
+animation: spinDisc 4s linear infinite;
+}
+
+@keyframes pulseGlowBtn {
+0%, 100% {
+box-shadow: 0 4px 0 #181412, 0 0 0 0 rgba(250, 204, 21, 0.6);
+}
+50% {
+box-shadow: 0 4px 0 #181412, 0 0 0 6px rgba(250, 204, 21, 0);
+}
+}
+
+.btn-fast-attention {
+animation: pulseGlowBtn 2.4s ease-in-out infinite;
+}
+
+/* ============================================================================
+4. LOCKED MOBILE GAME ARENA & FIXED BOTTOM CONSOLE (ANTI-HILANG DI HP)
+Memastikan D-Pad & Tombol Lompat selalu menempel paten di bawah layar HP
+meskipun address bar / navigation bar browser mobile berubah ukuran.
+============================================================================ */
+body.mode-game-locked {
+overflow: hidden !important;
+position: fixed !important;
+inset: 0 !important;
+width: 100vw !important;
+height: 100dvh !important;
+touch-action: none;
+}
+
+#game-arena {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+max-height: 100dvh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+background-color: #38bdf8;
+z-index: 40;
+}
+
+#game-arena.hidden {
+display: none !important;
+}
+
+#canvas-container {
+position: relative;
+flex: 1 1 auto;
+min-height: 0;
+width: 100%;
+overflow: hidden;
+/* Ruang aman agar lantai canvas tidak tertutup konsol kontrol fixed di HP */
+padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+#game-canvas {
+display: block;
+width: 100%;
+height: 100%;
+image-rendering: pixelated;
+image-rendering: crisp-edges;
+}
+
+/* Konsol Kontrol Sentuh Paten di Bagian Bawah Layar HP */
+#mobile-game-console {
+position: fixed;
+left: 0;
+right: 0;
+bottom: 0;
+z-index: 45;
+background-color: #181412;
+border-top: 4px solid #000000;
+padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.dpad-btn {
+min-width: 52px;
+height: 50px;
+border-radius: 14px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+
+.jump-console-btn {
+min-width: 112px;
+height: 52px;
+padding: 0 18px;
+border-radius: 16px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+}
+
+@media (min-width: 640px) {
+#canvas-container {
+padding-bottom: 88px;
+}
+.dpad-btn {
+min-width: 62px;
+height: 54px;
+}
+.jump-console-btn {
+min-width: 144px;
+height: 54px;
+}
+}
+
+/* ============================================================================
+5. INLINE VISUAL EDITOR & PHOTO INSPECTOR HELPERS (ROYAL BURGUNDY FEATURE)
+============================================================================ */
+body.inline-edit-active [data-editable-key] {
+outline: 2px dashed #facc15;
+outline-offset: 3px;
+border-radius: 6px;
+background-color: rgba(250, 204, 21, 0.14);
+cursor: text;
+transition: background-color 0.15s ease;
+}
+
+body.inline-edit-active [data-editable-key]:focus {
+outline: 2px solid #4ade80;
+background-color: rgba(74, 222, 128, 0.18);
+}
+
+/* ============================================================================
+6. FULL-SCREEN WEDDING STUDIO ADMIN (ANTI-TERPOTONG DI HP & DESKTOP)
+============================================================================ */
+#admin-modal {
+position: fixed;
+inset: 0;
+width: 100vw;
+max-width: 100%;
+height: 100dvh;
+z-index: 55;
+background-color: #160407;
+overflow: hidden;
+}
+
+#admin-modal.hidden {
+display: none !important;
+}
+
+.admin-header-bar {
+width: 100%;
+min-width: 0;
+flex-shrink: 0;
+}
+
+.admin-tab-strip {
+width: 100%;
+min-width: 0;
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+flex-shrink: 0;
+}
+
+.admin-scroll-body {
+flex: 1 1 auto;
+min-height: 0;
+width: 100%;
+max-width: 100%;
+overflow-y: auto;
+overflow-x: hidden;
+padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.admin-card {
+width: 100%;
+min-width: 0;
+max-width: 100%;
+}
+
+.admin-input {
+width: 100%;
+min-width: 0;
+max-width: 100%;
+background-color: #1c1917;
+border: 1px solid #44403c;
+border-radius: 10px;
+padding: 9px 12px;
+color: #ffffff;
+font-size: 12px;
+outline: none;
+transition: border-color 0.15s ease;
+}
+
+.admin-input:focus {
+border-color: #facc15;
+}
+
+/* ============================================================================
+7. LIGHTBOX FOTO GALERI & CUSTOM SCROLLBAR
+============================================================================ */
+#photo-lightbox {
+position: fixed;
+inset: 0;
+z-index: 60;
+background: rgba(10, 2, 4, 0.92);
+backdrop-filter: blur(6px);
+padding: 16px;
+}
+
+#photo-lightbox.hidden {
+display: none !important;
+}
+
+.retro-scroll::-webkit-scrollbar {
+width: 6px;
+height: 6px;
+}
+
+.retro-scroll::-webkit-scrollbar-track {
+background: rgba(0, 0, 0, 0.25);
+border-radius: 8px;
+}
+
+.retro-scroll::-webkit-scrollbar-thumb {
+background: #f59e0b;
+border-radius: 8px;
+}
