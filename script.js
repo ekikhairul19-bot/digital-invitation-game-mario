@@ -1,30 +1,40 @@
 /* ============================================================================
-   PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (FULL EDITION)
+   PROYEK: SUPER WEDDING BROS - FERRY & RAHMAH (PRO EDITION)
    FILE: script.js
    DESKRIPSI:
    - Musik Latar 8-Bit Chiptune khas Super Mario (Web Audio API Sequencer) +
      Efek Suara Retro + Opsional MP3/Google Drive.
-   - Grafik 16-Bit sesuai referensi (Pastel Pink Romance / Classic Sky Blue,
-     Awan Bermata Oval, Bukit Kapsul Bergaris & Bergelombang, Rumput Berlekuk,
-     Koin Bintang, Pipa Hijau + Piranha Plant, Blok Cerita [1]->[2]->[3]).
-   - Konsol Kontrol Sentuh HP Terkunci Paten di Bawah Layar + Mode Baca Cepat.
-   - Integrasi REST JSON API Google Apps Script (code.gs) + Fallback Offline.
-   - Wedding Studio Admin Lengkap (Thumbnail Pratinjau, Auto-Convert Drive URL,
-     Ganti Tema Dunia, Floating Live Visual Editor, WA Blast, QR Scanner, Excel/PDF).
+   - Offscreen Pixel-Art Sprite Engine Multi-Frame (Ferry: diam/lari/lompat
+     tangan ke atas khas Mario/selebrasi, Rahmah, Goomba, Piranha Plant,
+     Blok Bersayap, Beanstalk, Bukit Kapsul, & Kastil Bata Bertingkat).
+   - Mendukung Upload Sprite PNG Karakter Kustom dari Admin Studio.
+   - Konsol Kontrol Sentuh HP Terkunci Paten di Bawah Layar + Mode Baca Cepat
+     bergaya Super Mario Pixel-Art RPG Cards & Pixel Dialogue Guestbook.
+   - Executive Wedding Studio Admin 6 Tab Lengkap:
+     1. Konten, Tanggal/Countdown/Timeline 100% Dinamis, Ucapan Pembuat & Aurum.
+     2. Photo Inspector (Upload Manual Kompresi + URL Drive + Zoom/X/Y).
+     3. Manajemen Multi-Twibbon (Upload PNG / URL, Set Default, Hapus).
+     4. Tamu Satuan/Massal CSV, Deteksi Duplikat WA, WA Blast & Salin Link.
+     5. QR Scanner Resepsionis + Undo + Moderasi Hapus Ucapan.
+     6. Ekspor Excel (.xls) & PDF Landscape, Hapus Data Demo & Reset (HAPUS).
    ============================================================================ */
 
 /**
  * TEMPELKAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI SINI:
  */
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfB3QLSLDCZbhokWYrrbqnLDl6KyB4FAxiGvBiFceyWDudxI65n1wAKTwq9dlPLas8/exec';
+const LOCAL_STORAGE_KEY = 'super_wedding_bros_pro_config_v3';
 
 /**
- * KONFIGURASI DEFAULT MEMPELAI (FERRY & RAHMAH) + 6 FOTO GOOGLE DRIVE
+ * KONFIGURASI DEFAULT LENGKAP (100% DINAMIS & BISA DI-CUSTOM LEWAT ADMIN)
  */
 const DEFAULT_CONFIG = {
   GAME_TITLE: 'SUPER WEDDING BROS.',
-  WORLD_THEME: 'pastel', // 'pastel' (Pastel Pink Romance) | 'sky' (Classic Sky Blue)
+  WORLD_THEME: 'sky', // 'sky' (Classic Super Mario Sky Blue) | 'pastel' (Pastel Pink Romance)
+  WORLD_CODE: 'WORLD 19-12',
   ADMIN_PIN: '191226',
+
+  // Mempelai
   GROOM_FULL_NAME: 'Ferry Pratama, S.Kom.',
   GROOM_SHORT_NAME: 'Ferry',
   GROOM_PARENTS: 'Putra Pertama Bpk. Hendra Wijaya & Ibu Ratna Dewi',
@@ -33,21 +43,46 @@ const DEFAULT_CONFIG = {
   BRIDE_SHORT_NAME: 'Rahmah',
   BRIDE_PARENTS: 'Putri Bungsu Bpk. Ahmad Fauzi & Ibu Siti Aminah',
   BRIDE_IG: '@rahmaahaulia',
+
+  // Ayat & Ucapan Pembuat Undangan
   QUOTE_TEXT: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya... (QS. Ar-Rum: 21)',
   ALI_QUOTE: 'Apa yang menjadi takdirmu, akan menemukan jalannya untuk menemukanmu. — Ali Bin Abu Thalib',
+  CREATOR_TITLE: 'UCAPAN DARI PEMBUAT UNDANGAN',
+  CREATOR_MESSAGE: 'Selamat datang di dunia petualangan kecil kami! Kami merancang undangan ini agar setiap langkah menuju hari bahagia kami bisa ikut kamu rasakan dengan penuh keceriaan. Kehadiran dan doa restumu adalah power-up terindah dalam perjalanan rumah tangga kami.',
+  CREATOR_SIGN: '— DENGAN CINTA, FERRY & RAHMAH',
+
+  // Tanggal, Jam, Countdown & Timeline 100% Dinamis
+  HERO_DATE_TEXT: '19 - 20 DESEMBER 2026 • BANDUNG',
+  COUNTDOWN_ISO: '2026-12-19T08:00:00+07:00',
+  AKAD_TITLE: 'AKAD NIKAH',
   AKAD_DATE: 'Sabtu, 19 Desember 2026',
   AKAD_TIME: '08.00 WIB - Selesai',
+  AKAD_PLACE: 'Grand Ballroom Taman Kencana, Bandung',
+  RESEPSI_TITLE: 'RESEPSI',
   RESEPSI_DATE: 'Minggu, 20 Desember 2026',
   RESEPSI_TIME: '10.00 WIB - Selesai',
-  COUNTDOWN_ISO: '2026-12-19T08:00:00+07:00',
+  RESEPSI_PLACE: 'Grand Ballroom Taman Kencana, Bandung',
   VENUE_ADDRESS: 'Grand Ballroom Taman Kencana, Jl. Merdeka No. 88, Bandung',
   MAPS_URL: 'https://maps.google.com/?q=Grand+Ballroom+Taman+Kencana+Bandung',
+
+  TIMELINE_1_TIME: '19 Des • 08.00 WIB',
+  TIMELINE_1_DESC: 'Prosesi Akad Nikah',
+  TIMELINE_2_TIME: '19 Des • 10.00 WIB',
+  TIMELINE_2_DESC: 'Sesi Foto Keluarga & Sahabat',
+  TIMELINE_3_TIME: '20 Des • 10.00 WIB',
+  TIMELINE_3_DESC: 'Resepsi & Jamuan Tamu',
+  TIMELINE_4_TIME: 'Sabtu & Minggu',
+  TIMELINE_4_DESC: 'Hiburan Pentas Live Music',
+
+  // Kisah Cinta 3 Babak
   STORY_1_TITLE: 'Babak I: Pertemuan Tak Terduga (2022)',
   STORY_1_DESC: 'Berawal dari proyek kolaborasi yang mempertemukan dua insan berbeda karakter, obrolan ringan berubah menjadi diskusi hangat tentang mimpi dan masa depan.',
   STORY_2_TITLE: 'Babak II: Janji & Lamaran (Oktober 2025)',
   STORY_2_DESC: 'Setelah melewati jarak, kesibukan, dan saling menguatkan dalam suka maupun duka, pada Oktober 2025 Ferry meminang Rahmah di hadapan kedua keluarga.',
   STORY_3_TITLE: 'Babak III: Menuju Pelaminan (Desember 2026)',
   STORY_3_DESC: 'Dengan memohon ridho Allah SWT, kedua keluarga bersatu mengiringi langkah kami menuju ikrar suci pernikahan pada 19 - 20 Desember 2026.',
+
+  // Amplop, Panduan, Buku Tamu & Aurum Ecosystem
   BANK_1_NAME: 'BCA',
   BANK_1_NUMBER: '7740192834',
   BANK_1_OWNER: 'Ferry Pratama',
@@ -55,24 +90,82 @@ const DEFAULT_CONFIG = {
   BANK_2_NUMBER: '1300084920112',
   BANK_2_OWNER: 'Rahmah Aulia Putri',
   GIFT_ADDRESS: 'Jl. Merdeka No. 88, Kec. Sumur Bandung, Kota Bandung',
+  DRESS_CODE: 'Formal / Pastel & Earth Tone Elegan',
+  KIDS_POLICY: 'Tamu dipersilakan membawa buah hati dengan tetap mendampingi selama prosesi akad berlangsung.',
   TURUT_MENGUNDANG: 'Keluarga Besar Bpk. Hendra Wijaya & Keluarga Besar Bpk. Ahmad Fauzi',
+  RSVP_HEADING: 'BUKU TAMU & RSVP',
+  RSVP_SUBTITLE: 'Kirimkan konfirmasi kehadiran dan doa restu terbaikmu untuk perjalanan rumah tangga kami.',
+
+  AURUM_TAGLINE: 'Ingin punya undangan digital interaktif versi Game Super Mario, Royal Luxury, atau sistem acara custom untuk momen spesialmu?',
+  AURUM_WEB_URL: 'https://aurumproject.id',
+  AURUM_WA_NUMBER: '6281234567890',
+
+  // Photo Inspector (8 Slot: URL + Zoom + Pos X/Y)
   PHOTO_GROOM: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
+  PHOTO_GROOM_ZOOM: '100',
+  PHOTO_GROOM_X: '50',
+  PHOTO_GROOM_Y: '30',
+
   PHOTO_BRIDE: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
-  GROOM_POS_X: '50',
-  GROOM_POS_Y: '30',
-  BRIDE_POS_X: '50',
-  BRIDE_POS_Y: '30',
+  PHOTO_BRIDE_ZOOM: '100',
+  PHOTO_BRIDE_X: '50',
+  PHOTO_BRIDE_Y: '30',
+
   GALLERY_1: 'https://lh3.googleusercontent.com/d/1T4gKx7nAWixdKkkrkZQCC4tR48UpU2Fq=w800',
+  GALLERY_1_ZOOM: '100',
+  GALLERY_1_X: '50',
+  GALLERY_1_Y: '50',
+
   GALLERY_2: 'https://lh3.googleusercontent.com/d/1uQ6JB_dnqdCC4gWFtNzRx08QPYal7Agn=w800',
+  GALLERY_2_ZOOM: '100',
+  GALLERY_2_X: '50',
+  GALLERY_2_Y: '50',
+
   GALLERY_3: 'https://lh3.googleusercontent.com/d/1kPgS0OubixHFyzNE10Vohqapa3aSSUeK=w800',
+  GALLERY_3_ZOOM: '100',
+  GALLERY_3_X: '50',
+  GALLERY_3_Y: '50',
+
   GALLERY_4: 'https://lh3.googleusercontent.com/d/1PsTxh2CWQBhOg05xpmxOyBG2AM5TEP3n=w800',
+  GALLERY_4_ZOOM: '100',
+  GALLERY_4_X: '50',
+  GALLERY_4_Y: '50',
+
   GALLERY_5: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
+  GALLERY_5_ZOOM: '100',
+  GALLERY_5_X: '50',
+  GALLERY_5_Y: '50',
+
   GALLERY_6: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
+  GALLERY_6_ZOOM: '100',
+  GALLERY_6_X: '50',
+  GALLERY_6_Y: '50',
+
+  // Sprite Karakter Kustom (Opsional), Audio & Multi-Twibbon
+  CUSTOM_GROOM_SPRITE: '',
+  CUSTOM_BRIDE_SPRITE: '',
   AUDIO_URL: '',
-  TWIBBON_URL: ''
+  TWIBBON_URL: '',
+  TWIBBON_LIST_JSON: '[]'
 };
 
+// Daftar Slot untuk Photo Inspector Tab 2
+const PHOTO_SLOTS = [
+  { key: 'PHOTO_GROOM', domId: 'img-groom', label: 'Foto Mempelai Pria' },
+  { key: 'PHOTO_BRIDE', domId: 'img-bride', label: 'Foto Mempelai Wanita' },
+  { key: 'GALLERY_1', domId: 'img-gal-1', label: 'Galeri Foto 1' },
+  { key: 'GALLERY_2', domId: 'img-gal-2', label: 'Galeri Foto 2' },
+  { key: 'GALLERY_3', domId: 'img-gal-3', label: 'Galeri Foto 3' },
+  { key: 'GALLERY_4', domId: 'img-gal-4', label: 'Galeri Foto 4' },
+  { key: 'GALLERY_5', domId: 'img-gal-5', label: 'Galeri Foto 5' },
+  { key: 'GALLERY_6', domId: 'img-gal-6', label: 'Galeri Foto 6' }
+];
+
 let appConfig = Object.assign({}, DEFAULT_CONFIG);
+let twibbonTemplates = []; // [{ id, name, url }]
+let pendingNewTwibbonDataUrl = '';
+let selectedTwibbonIdx = 0;
+
 let guestParams = {
   nama: 'Tamu Undangan',
   sesi: 'all',
@@ -130,7 +223,6 @@ let currentLightboxIdx = 0;
    1. MUSIK LATAR 8-BIT KHAS MARIO (SEQUENCER) & EFEK SUARA RETRO
    ============================================================================ */
 const MARIO_OVERWORLD_SEQ = [
-  // [Lead Freq (Hz), Bass Freq (Hz), Step Units (1 unit = 145ms)]
   [659.25, 164.81, 1], [659.25, 0, 1], [0, 164.81, 1], [659.25, 0, 1],
   [0, 164.81, 1], [523.25, 0, 1], [659.25, 164.81, 2],
   [783.99, 196.00, 2], [0, 0, 2], [392.00, 98.00, 2], [0, 0, 2],
@@ -332,14 +424,294 @@ function syncSoundButtons() {
 }
 
 /* ============================================================================
-   2. MESIN GAME PLATFORMER 16-BIT (ACUAN REFERENSI TERBARU + PIRANHA PLANT)
+   2. OFFSCREEN PIXEL-ART SPRITE MATRIX ENGINE (CHIBI MARIO-STYLE 16-BIT)
+   ============================================================================ */
+const PIXEL_PALETTE = {
+  '.': null,
+  'K': '#181412', // Crisp Dark Outline
+  'H': '#451a03', // Dark Hair
+  'h': '#78350f', // Hair Highlight
+  'S': '#fed7aa', // Skin Tone
+  's': '#fdba74', // Skin Shadow
+  'P': '#fda4af', // Cheek Blush
+  'W': '#ffffff', // Pure White
+  'w': '#e2e8f0', // Soft White Shading
+  'B': '#27272a', // Suit Charcoal
+  'b': '#3f3f46', // Suit Highlight
+  'R': '#e52521', // Mario Red / Bow Tie / Flower
+  'r': '#991b1b', // Red Shadow
+  'G': '#fbd000', // Gold
+  'M': '#92400e', // Enemy Brown
+  'm': '#b45309', // Enemy Light Brown
+  'E': '#fef08a'  // Flower Center
+};
+
+function bakePixelSprite(rows, pixelSize = 2) {
+  const h = rows.length;
+  const w = rows[0].length;
+  const off = document.createElement('canvas');
+  off.width = w * pixelSize;
+  off.height = h * pixelSize;
+  const octx = off.getContext('2d');
+  for (let y = 0; y < h; y++) {
+    const row = rows[y];
+    for (let x = 0; x < w; x++) {
+      const col = PIXEL_PALETTE[row[x]];
+      if (col) {
+        octx.fillStyle = col;
+        octx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+      }
+    }
+  }
+  return off;
+}
+
+// Chibi Groom (Ferry) - 18x24 High-Detail Pixel Matrix (Idle, Walk1, Walk2, Jump)
+const SPRITE_GROOM_IDLE = bakePixelSprite([
+  '.....KKKKKKKK.....',
+  '...KKHHHHHHHHKK...',
+  '..KHHhhHHHHHHHKK..',
+  '..KHHHHHHHHHHHHK..',
+  '.KHHKKKKKKKKKHHHK.',
+  '.KHKSSSSSSSSSKHHK.',
+  '.KKSSSKKSSKKSSSKK.',
+  '.KSSSKWKSSKWKSSSK.',
+  '.KSSPPSSSSSSPPSSK.',
+  '..KSSSSsRRssSSSK..',
+  '...KKKKKKKKKKKK...',
+  '...KBBBWRRWBBBK...',
+  '..KBBbBWWWWBbBBK..',
+  '..KSKBBWKKWBBKSK..',
+  '..KSKBBBBBBBBKSK..',
+  '...KKBBBBBBBBKK...',
+  '....KBBBBBBBBK....',
+  '....KBBK..KBBK....',
+  '....KBBK..KBBK....',
+  '....KBBK..KBBK....',
+  '...KhhhK..KhhhK...',
+  '...KKKKK..KKKKK...'
+], 2);
+
+const SPRITE_GROOM_BLINK = bakePixelSprite([
+  '.....KKKKKKKK.....',
+  '...KKHHHHHHHHKK...',
+  '..KHHhhHHHHHHHKK..',
+  '..KHHHHHHHHHHHHK..',
+  '.KHHKKKKKKKKKHHHK.',
+  '.KHKSSSSSSSSSKHHK.',
+  '.KKSSSSSSSSSSSSKK.',
+  '.KSSSKKKSSKKKSSSK.',
+  '.KSSPPSSSSSSPPSSK.',
+  '..KSSSSsRRssSSSK..',
+  '...KKKKKKKKKKKK...',
+  '...KBBBWRRWBBBK...',
+  '..KBBbBWWWWBbBBK..',
+  '..KSKBBWKKWBBKSK..',
+  '..KSKBBBBBBBBKSK..',
+  '...KKBBBBBBBBKK...',
+  '....KBBBBBBBBK....',
+  '....KBBK..KBBK....',
+  '....KBBK..KBBK....',
+  '....KBBK..KBBK....',
+  '...KhhhK..KhhhK...',
+  '...KKKKK..KKKKK...'
+], 2);
+
+const SPRITE_GROOM_WALK1 = bakePixelSprite([
+  '.....KKKKKKKK.....',
+  '...KKHHHHHHHHKK...',
+  '..KHHhhHHHHHHHKK..',
+  '..KHHHHHHHHHHHHK..',
+  '.KHHKKKKKKKKKHHHK.',
+  '.KHKSSSSSSSSSKHHK.',
+  '.KKSSSKKSSKKSSSKK.',
+  '.KSSSKWKSSKWKSSSK.',
+  '.KSSPPSSSSSSPPSSK.',
+  '..KSSSSsRRssSSSK..',
+  '...KKKKKKKKKKKK...',
+  '..KKBBBWRRWBBBKK..',
+  '.KSKBBbWWWWBbBKSK.',
+  '.KKKBBBBWWBBBBKKK.',
+  '...KBBBBBBBBBBK...',
+  '....KBBBBBBBBK....',
+  '...KBBBK..KBBBK...',
+  '..KBBK......KBBK..',
+  '..KhhK......KhhK..',
+  '.KKKKK......KKKKK.',
+  '..................',
+  '..................'
+], 2);
+
+const SPRITE_GROOM_WALK2 = bakePixelSprite([
+  '..................',
+  '.....KKKKKKKK.....',
+  '...KKHHHHHHHHKK...',
+  '..KHHhhHHHHHHHKK..',
+  '..KHHHHHHHHHHHHK..',
+  '.KHHKKKKKKKKKHHHK.',
+  '.KHKSSSSSSSSSKHHK.',
+  '.KKSSSKKSSKKSSSKK.',
+  '.KSSSKWKSSKWKSSSK.',
+  '.KSSPPSSSSSSPPSSK.',
+  '..KSSSSsRRssSSSK..',
+  '...KKKKKKKKKKKK...',
+  '...KBBBWRRWBBBK...',
+  '..KBBbBWWWWBbBBK..',
+  '..KBBBBWKKWBBBBK..',
+  '...KBBBBBBBBBBK...',
+  '....KBBBBBBBBK....',
+  '.....KBBKKBBK.....',
+  '....KBBK..KBBK....',
+  '....KhhK..KhhK....',
+  '....KKKK..KKKK....',
+  '..................'
+], 2);
+
+// Classic Mario Jump Pose (One Hand Raised Up High!)
+const SPRITE_GROOM_JUMP = bakePixelSprite([
+  '.............KKK..',
+  '.....KKKKKKK.KSK..',
+  '...KKHHHHHHKKKSK..',
+  '..KHHhhHHHHHHKBK..',
+  '..KHHHHHHHHHHKBK..',
+  '.KHHKKKKKKKKKKBK..',
+  '.KHKSSSSSSSSSKBK..',
+  '.KKSSSKKSSKKSSKK..',
+  '.KSSSKWKSSKWKSSK..',
+  '.KSSPPSSSSSSPPKK..',
+  '..KSSSSsRRssSSK...',
+  '..KKKKKKKKKKKKK...',
+  '.KSKBBBWRRWBBBK...',
+  '.KKKBBbWWWWBBBK...',
+  '...KBBBBBBBBBBK...',
+  '...KBBBBBBBBBBK...',
+  '..KBBBK...KBBBK...',
+  '..KhhK.....KBBK...',
+  '..KKKK.....KhhK...',
+  '...........KKKK...',
+  '..................',
+  '..................'
+], 2);
+
+// Chibi Bride (Rahmah) - 18x22 High-Detail Pixel Matrix (Veil, Red Flower, White Gown)
+const SPRITE_BRIDE_IDLE = bakePixelSprite([
+  '....KKKKKKKKKK....',
+  '..KKWWWWWWWWWWKK..',
+  '.KWWKKKKKKKKKKWWK.',
+  '.KWKHHHHHHHHHHRRK.',
+  '.KWKHHhhHHHHHRERK.',
+  '.KWKHKKKKKKKHHRRK.',
+  '.KWKSSSSSSSSSSKWK.',
+  '.KWSSKKSSSSKKSSWK.',
+  '.KWSSPPSSSSPPSSWK.',
+  '.KWWSSSsRRssSSWWK.',
+  '.KWWKKKKKKKKKKWWK.',
+  '.KWWKWWWWWWWWKWWK.',
+  '.KWWKWWPPPPWWKWWK.',
+  '..KKKWWWWWWWWKKK..',
+  '...KWWWWWWWWWWK...',
+  '..KWWwWWWWWWwWWK..',
+  '..KWWWWWWWWWWWWK..',
+  '.KWWwWWWWWWWWwWWK.',
+  '.KWWWWWWWWWWWWWWK.',
+  '.KwwwwwwwwwwwwwwK.',
+  '.KKKKKKKKKKKKKKKK.',
+  '..................'
+], 2);
+
+// Goomba-style Patrol Enemy (16x16 Pixel Matrix, 2 Walk Frames + Squished)
+const SPRITE_ENEMY_W1 = bakePixelSprite([
+  '.....KKKKKK.....',
+  '...KKMMMMMMKK...',
+  '..KMMmMMMMmMMK..',
+  '.KMMMMMMMMMMMMK.',
+  '.KMMKKMMMMKKMMK.',
+  'KMMMWKMMMMKWMMMK',
+  'KMMMWKKMMKKWMMMK',
+  'KMMMMMMMMMMMMMMK',
+  '.KMMKKKKKKKKMMK.',
+  '..KKSSSSSSSSKK..',
+  '...KSSSSSSSSK...',
+  '..KKKSSSSSSKK...',
+  '.KKKKKSSSSKKKK..',
+  '.KKKKK....KKKK..',
+  '..KKK......KK...'
+], 2);
+
+const SPRITE_ENEMY_W2 = bakePixelSprite([
+  '.....KKKKKK.....',
+  '...KKMMMMMMKK...',
+  '..KMMmMMMMmMMK..',
+  '.KMMMMMMMMMMMMK.',
+  '.KMMKKMMMMKKMMK.',
+  'KMMMWKMMMMKWMMMK',
+  'KMMMWKKMMKKWMMMK',
+  'KMMMMMMMMMMMMMMK',
+  '.KMMKKKKKKKKMMK.',
+  '..KKSSSSSSSSKK..',
+  '...KSSSSSSSSK...',
+  '...KKSSSSSSKKK..',
+  '...KKKKSSKKKKK..',
+  '...KKKK..KKKKK..',
+  '....KK....KKK...'
+], 2);
+
+const SPRITE_ENEMY_SQUISH = bakePixelSprite([
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '..KKKKKKKKKKKK..',
+  '.KMMMMMMMMMMMMK.',
+  'KMMKKMMMMMMKKMMK',
+  'KMMWWMMMMMMWWMMK',
+  'KMMMMMMMMMMMMMMK',
+  '.KKKKKKKKKKKKKK.',
+  '................',
+  '................'
+], 2);
+
+// Optional Custom PNG Character Images (Uploaded via Admin)
+let customGroomImg = null;
+let customBrideImg = null;
+
+function preloadCustomCharacterSprites() {
+  const gUrl = normalizeDriveImageUrl(appConfig.CUSTOM_GROOM_SPRITE || '');
+  const bUrl = normalizeDriveImageUrl(appConfig.CUSTOM_BRIDE_SPRITE || '');
+
+  if (gUrl) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { customGroomImg = img; };
+    img.onerror = () => { customGroomImg = null; };
+    img.src = gUrl;
+  } else {
+    customGroomImg = null;
+  }
+
+  if (bUrl) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { customBrideImg = img; };
+    img.onerror = () => { customBrideImg = null; };
+    img.src = bUrl;
+  } else {
+    customBrideImg = null;
+  }
+}
+
+/* ============================================================================
+   3. MESIN GAME PLATFORMER 16-BIT (FISIKA, RINTANGAN, BLOK BERSAYAP & KASTIL)
    ============================================================================ */
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
 
 const WORLD_HEIGHT = 380;
 const GROUND_Y = 312;
-const WORLD_END_X = 3680;
+const WORLD_END_X = 3720;
 let worldLogicalWidth = 640;
 
 const gameState = {
@@ -348,7 +720,7 @@ const gameState = {
   over: false,
   cleared: false,
   flagSliding: false,
-  flagSlideY: GROUND_Y - 148,
+  flagSlideY: GROUND_Y - 152,
   hearts: 5,
   maxHearts: 5,
   ringScore: 0,
@@ -357,18 +729,19 @@ const gameState = {
   invulnTimer: 0,
   cameraX: 0,
   unlockedStoryStep: 0,
+  fireworkTick: 0,
   visitedPos: { profil: false, story1: false, story2: false, story3: false, acara: false, hadiah: false }
 };
 
 const player = {
   x: 68,
-  y: GROUND_Y - 46,
-  w: 30,
-  h: 46,
+  y: GROUND_Y - 44,
+  w: 32,
+  h: 44,
   vx: 0,
   vy: 0,
-  speed: 3.9,
-  jumpPower: -11.4,
+  speed: 4.0,
+  jumpPower: -11.5,
   grounded: true,
   facing: 1,
   walkTick: 0,
@@ -388,6 +761,7 @@ let goldRings = [];
 let powerupStars = [];
 let particles = [];
 let floatingTexts = [];
+let beanstalks = [];
 
 function initLevelEntities() {
   gameState.hearts = 5;
@@ -398,9 +772,10 @@ function initLevelEntities() {
   gameState.over = false;
   gameState.cleared = false;
   gameState.flagSliding = false;
-  gameState.flagSlideY = GROUND_Y - 148;
+  gameState.flagSlideY = GROUND_Y - 152;
   gameState.cameraX = 0;
   gameState.unlockedStoryStep = 0;
+  gameState.fireworkTick = 0;
   gameState.visitedPos = { profil: false, story1: false, story2: false, story3: false, acara: false, hadiah: false };
 
   player.x = 68;
@@ -420,13 +795,20 @@ function initLevelEntities() {
     { x: 2820, w: 100 }
   ];
 
+  // Dekorasi Tanaman Merambat (Beanstalk ala Super Mario World)
+  beanstalks = [
+    { x: 830, topY: 130 },
+    { x: 1985, topY: 115 },
+    { x: 3060, topY: 140 }
+  ];
+
   platforms = [
-    { x: 530, y: 238, w: 140, h: 18, style: 'brick' },
-    { x: 1090, y: 234, w: 150, h: 18, style: 'brick' },
-    { x: 1650, y: 230, w: 150, h: 18, style: 'brick' },
-    { x: 2230, y: 232, w: 150, h: 18, style: 'brick' },
-    { x: 2790, y: 230, w: 155, h: 18, style: 'brick' },
-    // Tangga Blok Menuju Tiang Bendera Finis
+    { x: 530, y: 238, w: 140, h: 20, style: 'brick' },
+    { x: 1090, y: 234, w: 150, h: 20, style: 'brick' },
+    { x: 1650, y: 230, w: 150, h: 20, style: 'brick' },
+    { x: 2230, y: 232, w: 150, h: 20, style: 'brick' },
+    { x: 2790, y: 230, w: 155, h: 20, style: 'brick' },
+    // Tangga Blok Batu Menuju Tiang Bendera Finis
     { x: 3140, y: GROUND_Y - 32, w: 32, h: 32, style: 'stone' },
     { x: 3172, y: GROUND_Y - 64, w: 32, h: 64, style: 'stone' },
     { x: 3204, y: GROUND_Y - 96, w: 32, h: 96, style: 'stone' },
@@ -434,29 +816,28 @@ function initLevelEntities() {
   ];
 
   mysteryBlocks = [
-    { id: 'profil', x: 220, y: 206, w: 34, h: 34, label: '?', hit: false, bounce: 0, action: 'profil' },
-    { id: 'star', x: 310, y: 206, w: 34, h: 34, label: '*', hit: false, bounce: 0, action: 'star' },
-    { id: 'story1', x: 760, y: 202, w: 34, h: 34, label: '1', hit: false, bounce: 0, action: 'story1', stepReq: 0 },
-    { id: 'story2', x: 1340, y: 202, w: 34, h: 34, label: '2', hit: false, bounce: 0, action: 'story2', stepReq: 1 },
-    { id: 'story3', x: 1920, y: 202, w: 34, h: 34, label: '3', hit: false, bounce: 0, action: 'story3', stepReq: 2 },
-    { id: 'acara', x: 2470, y: 202, w: 34, h: 34, label: 'IV', hit: false, bounce: 0, action: 'acara' },
-    { id: 'hadiah', x: 2990, y: 202, w: 34, h: 34, label: 'V', hit: false, bounce: 0, action: 'hadiah' }
+    { id: 'profil', x: 220, y: 204, w: 34, h: 34, label: '?', hit: false, bounce: 0, action: 'profil', winged: false },
+    { id: 'star', x: 315, y: 194, baseY: 194, w: 34, h: 34, label: '★', hit: false, bounce: 0, action: 'star', winged: true },
+    { id: 'story1', x: 760, y: 202, w: 34, h: 34, label: '1', hit: false, bounce: 0, action: 'story1', stepReq: 0, winged: false },
+    { id: 'story2', x: 1340, y: 202, w: 34, h: 34, label: '2', hit: false, bounce: 0, action: 'story2', stepReq: 1, winged: false },
+    { id: 'story3', x: 1920, y: 202, w: 34, h: 34, label: '3', hit: false, bounce: 0, action: 'story3', stepReq: 2, winged: false },
+    { id: 'acara', x: 2470, y: 202, w: 34, h: 34, label: 'IV', hit: false, bounce: 0, action: 'acara', winged: false },
+    { id: 'hadiah', x: 2990, y: 202, w: 34, h: 34, label: 'V', hit: false, bounce: 0, action: 'hadiah', winged: false }
   ];
 
   enemies = [
-    { x: 430, y: GROUND_Y - 26, w: 28, h: 26, minX: 350, maxX: 520, vx: -1.1, alive: true, squishTimer: 0 },
-    { x: 930, y: GROUND_Y - 26, w: 28, h: 26, minX: 830, maxX: 960, vx: 1.25, alive: true, squishTimer: 0 },
-    { x: 1510, y: GROUND_Y - 26, w: 28, h: 26, minX: 1410, maxX: 1640, vx: -1.35, alive: true, squishTimer: 0 },
-    { x: 2080, y: GROUND_Y - 26, w: 28, h: 26, minX: 1990, maxX: 2220, vx: 1.4, alive: true, squishTimer: 0 },
-    { x: 2640, y: GROUND_Y - 26, w: 28, h: 26, minX: 2540, maxX: 2780, vx: -1.5, alive: true, squishTimer: 0 }
+    { x: 430, y: GROUND_Y - 30, w: 32, h: 30, minX: 350, maxX: 520, vx: -1.1, alive: true, squishTimer: 0 },
+    { x: 930, y: GROUND_Y - 30, w: 32, h: 30, minX: 830, maxX: 960, vx: 1.25, alive: true, squishTimer: 0 },
+    { x: 1510, y: GROUND_Y - 30, w: 32, h: 30, minX: 1410, maxX: 1640, vx: -1.35, alive: true, squishTimer: 0 },
+    { x: 2080, y: GROUND_Y - 30, w: 32, h: 30, minX: 1990, maxX: 2220, vx: 1.4, alive: true, squishTimer: 0 },
+    { x: 2640, y: GROUND_Y - 30, w: 32, h: 30, minX: 2540, maxX: 2780, vx: -1.5, alive: true, squishTimer: 0 }
   ];
 
-  // Pipa Hijau Interaktif + Pipa Rintangan Piranha Plant (seperti referensi terbaru!)
   warpPipes = [
-    { x: 990, y: GROUND_Y - 52, w: 54, h: 52, label: 'GALERI', action: 'galeri', hasPiranha: false },
-    { x: 1570, y: GROUND_Y - 56, w: 52, h: 56, label: '', action: '', hasPiranha: true, phase: 0 },
-    { x: 2150, y: GROUND_Y - 56, w: 52, h: 56, label: '', action: '', hasPiranha: true, phase: 2.2 },
-    { x: 2560, y: GROUND_Y - 52, w: 54, h: 52, label: 'MAPS', action: 'maps', hasPiranha: false }
+    { x: 990, y: GROUND_Y - 54, w: 54, h: 54, label: 'GALERI', action: 'galeri', hasPiranha: false },
+    { x: 1570, y: GROUND_Y - 58, w: 52, h: 58, label: '', action: '', hasPiranha: true, phase: 0 },
+    { x: 2150, y: GROUND_Y - 58, w: 52, h: 58, label: '', action: '', hasPiranha: true, phase: 2.2 },
+    { x: 2560, y: GROUND_Y - 54, w: 54, h: 54, label: 'MAPS', action: 'maps', hasPiranha: false }
   ];
 
   goldRings = [
@@ -494,6 +875,7 @@ function resizeGameCanvas() {
   const scale = rect.height / WORLD_HEIGHT;
   worldLogicalWidth = rect.width / scale;
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  ctx.imageSmoothingEnabled = false;
 }
 
 window.addEventListener('resize', resizeGameCanvas);
@@ -501,21 +883,21 @@ window.addEventListener('resize', resizeGameCanvas);
 function spawnParticles(x, y, color, count = 8) {
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const speed = 1.5 + Math.random() * 3.2;
+    const speed = 1.5 + Math.random() * 3.4;
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed - 1.5,
-      size: 3 + Math.random() * 3,
+      size: 3 + Math.random() * 3.5,
       color,
-      life: 28 + Math.random() * 14
+      life: 28 + Math.random() * 16
     });
   }
 }
 
-function spawnFloatingText(x, y, text, color = '#facc15') {
-  floatingTexts.push({ x, y, text, color, life: 42 });
+function spawnFloatingText(x, y, text, color = '#fbd000') {
+  floatingTexts.push({ x, y, text, color, life: 44 });
 }
 
 function isOverPit(px, pw) {
@@ -527,11 +909,11 @@ function takePlayerDamage() {
   if (gameState.invulnTimer > 0 || gameState.starTimer > 0 || gameState.cleared) return;
   gameState.hearts = Math.max(0, gameState.hearts - 1);
   gameState.invulnTimer = 85;
-  player.vy = -7.5;
+  player.vy = -7.6;
   player.squashX = 1.3;
-  player.squashY = 0.75;
+  player.squashY = 0.74;
   SoundFX.hurt();
-  spawnParticles(player.x + 15, player.y + 20, '#f43f5e', 10);
+  spawnParticles(player.x + 16, player.y + 20, '#e52521', 12);
   updateHudDisplay();
 
   if (gameState.hearts <= 0) {
@@ -546,7 +928,6 @@ function takePlayerDamage() {
 
 function getPiranhaEmergence(pipe) {
   if (!pipe.hasPiranha) return 0;
-  // Siklus halus keluar-masuk pipa (0 = tersembunyi di dalam pipa, 1 = keluar penuh)
   const wave = Math.sin(Date.now() / 680 + (pipe.phase || 0));
   return Math.max(0, wave);
 }
@@ -558,11 +939,18 @@ function updateGameTick() {
   player.squashY += (1 - player.squashY) * 0.18;
   player.blinkTimer = (player.blinkTimer + 1) % 210;
 
+  // Animasi naik-turun blok bersayap
+  mysteryBlocks.forEach(blk => {
+    if (blk.winged && !blk.hit) {
+      blk.y = blk.baseY + Math.sin(Date.now() / 240) * 6;
+    }
+  });
+
   if (gameState.invulnTimer > 0) gameState.invulnTimer--;
   if (gameState.starTimer > 0) {
     gameState.starTimer--;
     if (gameState.starTimer % 6 === 0) {
-      spawnParticles(player.x + 15, player.y + 25, '#fde047', 2);
+      spawnParticles(player.x + 16, player.y + 22, '#fbd000', 2);
     }
     if (gameState.starTimer === 0) {
       const sb = document.getElementById('hud-star-badge');
@@ -570,20 +958,30 @@ function updateGameTick() {
     }
   }
 
-  // Animasi Selesai Level (Turun Tiang Bendera & Berjalan ke Rahmah)
+  // Animasi Selesai Level (Turun Tiang Bendera -> Berjalan ke Rahmah -> Kembang Api 8-Bit)
   if (gameState.flagSliding) {
-    if (gameState.flagSlideY < GROUND_Y - 36) {
+    if (gameState.flagSlideY < GROUND_Y - 38) {
       gameState.flagSlideY += 3.2;
       player.y = Math.min(GROUND_Y - player.h, player.y + 3.2);
     } else if (player.x < 3425) {
       player.x += 2.4;
       player.walkTick += 0.25;
+      player.grounded = true;
     } else if (!gameState.cleared) {
       gameState.cleared = true;
       SoundFX.stageClear();
-      spawnParticles(3455, GROUND_Y - 80, '#facc15', 22);
-      spawnParticles(3485, GROUND_Y - 95, '#f43f5e', 22);
-      setTimeout(() => openGameModal('stage_clear'), 650);
+      spawnParticles(3455, GROUND_Y - 95, '#fbd000', 24);
+      spawnParticles(3520, GROUND_Y - 125, '#e52521', 24);
+      spawnParticles(3410, GROUND_Y - 115, '#38bdf8', 22);
+      setTimeout(() => openGameModal('stage_clear'), 900);
+    } else {
+      gameState.fireworkTick++;
+      if (gameState.fireworkTick % 35 === 0) {
+        const fx = 3380 + Math.random() * 220;
+        const fy = 60 + Math.random() * 90;
+        const colors = ['#fbd000', '#e52521', '#43b047', '#38bdf8'];
+        spawnParticles(fx, fy, colors[Math.floor(Math.random() * colors.length)], 16);
+      }
     }
     updateParticlesAndText();
     return;
@@ -607,10 +1005,10 @@ function updateGameTick() {
   if (inputKeys.up && player.grounded) {
     player.vy = player.jumpPower;
     player.grounded = false;
-    player.squashX = 0.78;
-    player.squashY = 1.25;
+    player.squashX = 0.8;
+    player.squashY = 1.22;
     SoundFX.jump();
-    spawnParticles(player.x + 15, player.y + player.h, '#ffffff', 5);
+    spawnParticles(player.x + 16, player.y + player.h, '#ffffff', 5);
   }
 
   player.vy += 0.54;
@@ -656,7 +1054,7 @@ function updateGameTick() {
     }
   });
 
-  // Pipa Hijau & Deteksi Masuk Pipa + Bahaya Piranha Plant
+  // Pipa Hijau & Piranha Plant
   warpPipes.forEach(pipe => {
     if (pipe.hasPiranha) {
       const emerge = getPiranhaEmergence(pipe);
@@ -705,7 +1103,7 @@ function updateGameTick() {
     }
   });
 
-  // Blok Misteri & Blok Cerita Berurutan [1] -> [2] -> [3]
+  // Blok Misteri & Kisah Berurutan [1] -> [2] -> [3]
   mysteryBlocks.forEach(blk => {
     if (blk.bounce > 0) blk.bounce -= 1;
 
@@ -715,7 +1113,7 @@ function updateGameTick() {
       player.y + player.h > blk.y &&
       player.y < blk.y + blk.h
     ) {
-      if (player.vy < 0 && player.y - player.vy >= blk.y + blk.h - 12) {
+      if (player.vy < 0 && player.y - player.vy >= blk.y + blk.h - 14) {
         player.y = blk.y + blk.h;
         player.vy = 2.4;
         blk.bounce = 9;
@@ -729,7 +1127,7 @@ function updateGameTick() {
         if (!blk.hit) {
           blk.hit = true;
           gameState.bonusScore += 50;
-          spawnParticles(blk.x + 17, blk.y, '#facc15', 10);
+          spawnParticles(blk.x + 17, blk.y, '#fbd000', 10);
           spawnFloatingText(blk.x + 17, blk.y - 8, '+50');
         }
 
@@ -741,7 +1139,7 @@ function updateGameTick() {
             w: 24,
             h: 24,
             vx: 2.1,
-            vy: -4.5
+            vy: -4.6
           });
           showToast('Bintang Cinta muncul! Ambil untuk mode kebal!');
         } else {
@@ -761,7 +1159,7 @@ function updateGameTick() {
     }
   });
 
-  // Gerak & Ambil Power-Up Bintang Cinta
+  // Power-Up Bintang Cinta
   for (let i = powerupStars.length - 1; i >= 0; i--) {
     const st = powerupStars[i];
     st.vy += 0.35;
@@ -781,8 +1179,8 @@ function updateGameTick() {
       gameState.starTimer = 420;
       gameState.bonusScore += 100;
       SoundFX.powerup();
-      spawnParticles(player.x + 15, player.y + 20, '#fde047', 16);
-      spawnFloatingText(player.x + 15, player.y - 12, 'SUPER LOVE +100!');
+      spawnParticles(player.x + 16, player.y + 20, '#fbd000', 16);
+      spawnFloatingText(player.x + 16, player.y - 12, 'SUPER LOVE +100!');
       const sb = document.getElementById('hud-star-badge');
       if (sb) sb.classList.remove('hidden');
       updateHudDisplay();
@@ -792,19 +1190,19 @@ function updateGameTick() {
   // Koin Bintang Emas
   goldRings.forEach(ring => {
     if (!ring.got) {
-      const dist = Math.hypot((player.x + 15) - ring.x, (player.y + 23) - ring.y);
+      const dist = Math.hypot((player.x + 16) - ring.x, (player.y + 22) - ring.y);
       if (dist < 28) {
         ring.got = true;
         gameState.ringScore += 15;
         SoundFX.coin();
-        spawnParticles(ring.x, ring.y, '#fde047', 7);
+        spawnParticles(ring.x, ring.y, '#fbd000', 7);
         spawnFloatingText(ring.x, ring.y - 10, '+15');
         updateHudDisplay();
       }
     }
   });
 
-  // Musuh Patroli
+  // Musuh Patroli (Goomba Pixel Sprite)
   enemies.forEach(en => {
     if (!en.alive) {
       if (en.squishTimer > 0) en.squishTimer--;
@@ -814,19 +1212,19 @@ function updateGameTick() {
     if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
 
     if (
-      player.x + player.w > en.x + 3 &&
-      player.x < en.x + en.w - 3 &&
-      player.y + player.h > en.y + 3 &&
+      player.x + player.w > en.x + 4 &&
+      player.x < en.x + en.w - 4 &&
+      player.y + player.h > en.y + 4 &&
       player.y < en.y + en.h
     ) {
-      if (gameState.starTimer > 0 || (player.vy > 0 && player.y + player.h - player.vy <= en.y + 12)) {
+      if (gameState.starTimer > 0 || (player.vy > 0 && player.y + player.h - player.vy <= en.y + 14)) {
         en.alive = false;
-        en.squishTimer = 25;
-        if (gameState.starTimer <= 0) player.vy = -8.2;
+        en.squishTimer = 26;
+        if (gameState.starTimer <= 0) player.vy = -8.4;
         gameState.bonusScore += 30;
         SoundFX.stomp();
-        spawnParticles(en.x + 14, en.y + 12, '#fb923c', 10);
-        spawnFloatingText(en.x + 14, en.y - 8, '+30');
+        spawnParticles(en.x + 16, en.y + 14, '#fb923c', 10);
+        spawnFloatingText(en.x + 16, en.y - 8, '+30');
         updateHudDisplay();
       } else {
         takePlayerDamage();
@@ -882,7 +1280,7 @@ function updateHudDisplay() {
     for (let i = 0; i < gameState.maxHearts; i++) {
       const active = i < gameState.hearts;
       hHtml += '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
-        '<path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="' + (active ? '#f43f5e' : '#3f3f46') + '"/>' +
+        '<path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="' + (active ? '#e52521' : '#3f3f46') + '"/>' +
         (active ? '<rect x="3" y="3" width="2" height="2" fill="#fda4af"/>' : '') +
         '</svg>';
     }
@@ -904,15 +1302,14 @@ function updateHudDisplay() {
 }
 
 /* ============================================================================
-   3. RENDERER VISUAL 16-BIT (ACUAN REFERENSI TERBARU: PASTEL CAPSULE HILLS,
-      OVAL-EYED CLOUDS, SCALLOPED GRASS, STAR COINS & PIRANHA PLANTS)
+   4. RENDERER DUNIA 16-BIT (TILESET SUPER MARIO WORLD + PIXEL SPRITES)
    ============================================================================ */
 function renderGameFrame() {
   if (!ctx || !gameState.active) return;
 
-  const isPastel = (appConfig.WORLD_THEME || 'pastel') === 'pastel';
+  const isPastel = (appConfig.WORLD_THEME || 'sky') === 'pastel';
 
-  // 1. Sky Gradient (Pastel Pink Romance vs Classic Sky Blue)
+  // 1. Sky Gradient
   const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   if (isPastel) {
     skyGrad.addColorStop(0, '#fde4ec');
@@ -926,66 +1323,69 @@ function renderGameFrame() {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, worldLogicalWidth, WORLD_HEIGHT);
 
-  // 2. Soft Twinkling Sky Sparkles (Seperti pada gambar referensi)
+  // 2. Twinkling Sky Sparkles
   ctx.fillStyle = '#ffffff';
   for (let s = 0; s < 18; s++) {
     const sx = ((s * 197 - gameState.cameraX * 0.15) % (worldLogicalWidth + 120) + (worldLogicalWidth + 120)) % (worldLogicalWidth + 120) - 40;
-    const sy = 28 + (s * 43) % 190;
-    const pulse = (Math.sin(Date.now() / 350 + s) + 1) * 0.5;
+    const sy = 26 + (s * 43) % 180;
+    const pulse = (Math.sin(Date.now() / 360 + s) + 1) * 0.5;
     if (pulse > 0.35) {
       ctx.fillRect(sx - 3, sy, 7, 1.5);
       ctx.fillRect(sx, sy - 3, 1.5, 7);
     }
   }
 
-  // 3. Soft White Horizon Cloud-Hills (Parallax 0.25)
+  // 3. Soft Cloud-Mountain Horizon (Parallax 0.22)
   ctx.fillStyle = isPastel ? 'rgba(255, 255, 255, 0.72)' : 'rgba(224, 242, 254, 0.55)';
   for (let i = 0; i < 16; i++) {
-    const hx = i * 240 - (gameState.cameraX * 0.25) % 240 - 40;
+    const hx = i * 240 - (gameState.cameraX * 0.22) % 240 - 40;
     ctx.beginPath();
     ctx.arc(hx + 60, GROUND_Y, 68, Math.PI, 0);
     ctx.arc(hx + 150, GROUND_Y, 54, Math.PI, 0);
     ctx.fill();
   }
 
-  // 4. Oval-Eyed Outlined Clouds (Parallax 0.4 — Acuan Referensi)
+  // 4. Oval-Eyed Outlined Clouds (Parallax 0.38)
   for (let i = 0; i < 16; i++) {
-    const cx = i * 270 - (gameState.cameraX * 0.4) % 270 + 25;
-    const cy = 36 + (i % 3) * 28;
+    const cx = i * 270 - (gameState.cameraX * 0.38) % 270 + 25;
+    const cy = 34 + (i % 3) * 28;
     drawOvalEyedCloud(cx, cy, isPastel);
   }
 
-  // 5. Tall Capsule Hills: Striped Lime Green & Wavy Golden Yellow (Parallax 0.62)
-  for (let i = 0; i < 14; i++) {
-    const baseH = i * 380 - (gameState.cameraX * 0.62) % 380 + 30;
-    if (i % 2 === 0) {
+  // 5. Tall Capsule Hills (Striped Lime + Wavy Gold + Mario Spotted Hill) (Parallax 0.6)
+  for (let i = 0; i < 16; i++) {
+    const baseH = i * 340 - (gameState.cameraX * 0.6) % 340 + 20;
+    if (i % 3 === 0) {
       drawStripedLimeCapsuleHill(baseH, GROUND_Y, 66, 114);
-    } else {
+    } else if (i % 3 === 1) {
       drawWavyGoldCapsuleHill(baseH, GROUND_Y, 64, 126);
+    } else {
+      drawMarioSpottedHill(baseH, GROUND_Y, 84, 92);
     }
   }
 
   ctx.save();
   ctx.translate(-gameState.cameraX, 0);
 
-  // 6. Outlined Green Bushes on Ground
-  for (let bx = 135; bx < 3280; bx += 290) {
+  // 6. Beanstalk Vines (Tanaman Merambat Mario World)
+  beanstalks.forEach(bs => drawBeanstalk(bs.x, bs.topY, GROUND_Y));
+
+  // 7. Outlined Bushes & Pixel Flowers on Ground
+  for (let bx = 135; bx < 3280; bx += 280) {
     if (!isOverPit(bx, 64)) {
       drawOutlinedBush(bx, GROUND_Y);
     }
   }
 
-  // 7. Scalloped Lime-Green Grass & Pixel-Speckled Warm Tan Ground (Acuan Referensi!)
+  // 8. Scalloped Lime-Green Grass & Pixel-Speckled Warm Tan Ground
   const startTile = Math.floor(gameState.cameraX / 32) * 32;
   const endTile = gameState.cameraX + worldLogicalWidth + 64;
   for (let tx = startTile; tx < endTile; tx += 32) {
     if (isOverPit(tx, 32)) continue;
 
-    // Warm tan soil base
     ctx.fillStyle = '#d98a4e';
     ctx.fillRect(tx, GROUND_Y + 8, 32, WORLD_HEIGHT - GROUND_Y - 8);
 
-    // Pixel square speckles inside soil (seperti referensi)
     ctx.fillStyle = '#b86b35';
     ctx.fillRect(tx + 4, GROUND_Y + 18, 6, 6);
     ctx.fillRect(tx + 18, GROUND_Y + 26, 8, 8);
@@ -994,13 +1394,11 @@ function renderGameFrame() {
     ctx.fillRect(tx + 20, GROUND_Y + 15, 5, 5);
     ctx.fillRect(tx + 3, GROUND_Y + 32, 6, 6);
 
-    // Scalloped lime-green grass cap with bold #181412 outline
-    ctx.fillStyle = '#84cc16';
+    ctx.fillStyle = '#43b047';
     ctx.fillRect(tx, GROUND_Y, 32, 10);
-    ctx.fillStyle = '#bef264';
+    ctx.fillStyle = '#86efac';
     ctx.fillRect(tx + 2, GROUND_Y + 2, 12, 3);
 
-    // Scalloped lobes & black outline
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1010,7 +1408,7 @@ function renderGameFrame() {
 
     for (let lobe = 0; lobe < 2; lobe++) {
       const lx = tx + lobe * 16 + 8;
-      ctx.fillStyle = '#84cc16';
+      ctx.fillStyle = '#43b047';
       ctx.beginPath();
       ctx.arc(lx, GROUND_Y + 10, 8, 0, Math.PI);
       ctx.fill();
@@ -1018,22 +1416,26 @@ function renderGameFrame() {
     }
   }
 
-  // 8. Floating Brick Platforms & Stone Staircase
+  // 9. 3D Beveled Brick Platforms & Stone Staircase
   platforms.forEach(plat => {
     if (plat.style === 'stone') {
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(plat.x + 2, plat.y + 2, plat.w - 4, 4);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(plat.x + 2, plat.y + plat.h - 5, plat.w - 4, 3);
       ctx.strokeStyle = '#181412';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
     } else {
-      // Terracotta Brick Row (Acuan Referensi)
-      ctx.fillStyle = '#d97736';
+      ctx.fillStyle = '#d96b27';
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(plat.x + 2, plat.y + 2, plat.w - 4, 3);
       ctx.strokeStyle = '#181412';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
-      // Mortar lines
       ctx.beginPath();
       ctx.moveTo(plat.x, plat.y + plat.h * 0.5);
       ctx.lineTo(plat.x + plat.w, plat.y + plat.h * 0.5);
@@ -1047,7 +1449,7 @@ function renderGameFrame() {
     }
   });
 
-  // 9. Piranha Plants + Green Pipes (Acuan Referensi)
+  // 10. Piranha Plants + Glossy Green Pipes
   warpPipes.forEach(pipe => {
     if (pipe.hasPiranha) {
       const emerge = getPiranhaEmergence(pipe);
@@ -1056,7 +1458,6 @@ function renderGameFrame() {
       }
     }
 
-    // Pipe Body
     ctx.fillStyle = '#22c55e';
     ctx.fillRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
     ctx.fillStyle = '#86efac';
@@ -1067,7 +1468,6 @@ function renderGameFrame() {
     ctx.lineWidth = 2.5;
     ctx.strokeRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
 
-    // Pipe Lip
     ctx.fillStyle = '#4ade80';
     ctx.fillRect(pipe.x, pipe.y, pipe.w, 14);
     ctx.fillStyle = '#bbf7d0';
@@ -1077,44 +1477,86 @@ function renderGameFrame() {
     if (pipe.label) {
       ctx.fillStyle = '#181412';
       ctx.fillRect(pipe.x - 4, pipe.y - 24, pipe.w + 8, 16);
-      ctx.fillStyle = '#facc15';
+      ctx.fillStyle = '#fbd000';
       ctx.font = 'bold 8px "Press Start 2P", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(pipe.label, pipe.x + pipe.w / 2, pipe.y - 12);
     }
   });
 
-  // 10. Mystery & Story Blocks
+  // 11. Mystery, Story & Winged Blocks
   mysteryBlocks.forEach(blk => {
     const by = blk.y - blk.bounce;
     const locked = typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq;
-    ctx.fillStyle = blk.hit ? '#a8a29e' : locked ? '#64748b' : blk.action === 'star' ? '#f43f5e' : '#facc15';
+
+    // Winged flapping wings for Star Block
+    if (blk.winged && !blk.hit) {
+      const flap = Math.sin(Date.now() / 110) * 6;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#181412';
+      ctx.lineWidth = 2;
+      // Left Wing
+      ctx.beginPath();
+      ctx.moveTo(blk.x, by + 16);
+      ctx.lineTo(blk.x - 16, by + 4 + flap);
+      ctx.lineTo(blk.x - 12, by + 22 + flap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Right Wing
+      ctx.beginPath();
+      ctx.moveTo(blk.x + blk.w, by + 16);
+      ctx.lineTo(blk.x + blk.w + 16, by + 4 + flap);
+      ctx.lineTo(blk.x + blk.w + 12, by + 22 + flap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const shimmer = !blk.hit && !locked && Math.floor(Date.now() / 220) % 2 === 0;
+    ctx.fillStyle = blk.hit
+      ? '#a8a29e'
+      : locked
+      ? '#64748b'
+      : blk.action === 'star'
+      ? '#e52521'
+      : shimmer
+      ? '#fde047'
+      : '#fbd000';
     ctx.fillRect(blk.x, by, blk.w, blk.h);
+
+    // Inner bevel shine
+    if (!blk.hit) {
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.fillRect(blk.x + 3, by + 3, blk.w - 6, 4);
+    }
+
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 3;
     ctx.strokeRect(blk.x, by, blk.w, blk.h);
 
+    // 4 Corner Rivets
     ctx.fillStyle = '#181412';
     ctx.fillRect(blk.x + 4, by + 4, 3, 3);
     ctx.fillRect(blk.x + blk.w - 7, by + 4, 3, 3);
     ctx.fillRect(blk.x + 4, by + blk.h - 7, 3, 3);
     ctx.fillRect(blk.x + blk.w - 7, by + blk.h - 7, 3, 3);
 
-    ctx.fillStyle = blk.hit ? '#ffffff' : '#181412';
+    ctx.fillStyle = blk.hit ? '#ffffff' : blk.action === 'star' ? '#fbd000' : '#181412';
     ctx.font = 'bold 12px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(blk.label, blk.x + blk.w / 2, by + 23);
   });
 
-  // 11. Spinning Star Coins (Acuan Referensi: Koin Emas dengan Bintang di Tengah!)
+  // 12. Spinning Star Coins
   const spinScale = Math.abs(Math.cos(Date.now() / 180));
   goldRings.forEach(ring => {
     if (ring.got) return;
     ctx.save();
     ctx.translate(ring.x, ring.y + Math.sin(Date.now() / 200) * 2.5);
-    ctx.scale(Math.max(0.35, spinScale), 1);
+    ctx.scale(Math.max(0.32, spinScale), 1);
 
-    ctx.fillStyle = '#facc15';
+    ctx.fillStyle = '#fbd000';
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1122,32 +1564,42 @@ function renderGameFrame() {
     ctx.fill();
     ctx.stroke();
 
-    // Inner star icon
     ctx.fillStyle = '#fef08a';
     drawMiniStarShape(0, 0, 6);
     ctx.restore();
   });
 
-  // 12. Power-Up Stars
+  // 13. Power-Up Stars
   powerupStars.forEach(st => {
     drawPixelStar(st.x + 12, st.y + 12, 12);
   });
 
-  // 13. Patrol Enemies
+  // 14. Patrol Enemies (High-Detail Pixel Sprite)
   enemies.forEach(en => {
     if (!en.alive && en.squishTimer <= 0) return;
-    drawPatrolEnemy(en);
+    const spr = !en.alive
+      ? SPRITE_ENEMY_SQUISH
+      : Math.floor(Date.now() / 160) % 2 === 0
+      ? SPRITE_ENEMY_W1
+      : SPRITE_ENEMY_W2;
+    ctx.drawImage(spr, en.x, en.y, en.w, en.h);
   });
 
-  // 14. Finish Flagpole, Bride (Rahmah) & Castle
-  drawCastleAndBride();
+  // 15. Finish Flagpole, Detailed Multi-Tier Brick Castle & Bride Sprite (Rahmah)
+  drawDetailedCastleAndBride();
 
-  // 15. Groom Sprite (Ferry)
+  // 16. Groom Sprite (Ferry - Multi-Frame Chibi Pixel Art / Custom PNG)
   if (gameState.invulnTimer === 0 || Math.floor(gameState.invulnTimer / 4) % 2 === 0) {
-    drawFerrySprite();
+    drawFerryPixelSprite();
   }
 
-  // 16. Particles & Floating Score Text
+  // 17. Celebratory Heart Between Ferry & Rahmah When Stage Clear
+  if (gameState.cleared) {
+    const heartBob = Math.sin(Date.now() / 160) * 4;
+    drawFloatingPixelHeart(3448, GROUND_Y - 62 + heartBob);
+  }
+
+  // 18. Particles & Floating Score Text
   particles.forEach(p => {
     ctx.fillStyle = p.color;
     ctx.fillRect(p.x, p.y, p.size, p.size);
@@ -1177,11 +1629,9 @@ function drawOvalEyedCloud(x, y, isPastel) {
   ctx.fill();
   ctx.stroke();
 
-  // Soft bottom shading inside cloud
   ctx.fillStyle = isPastel ? '#fce7f3' : '#bae6fd';
   ctx.fillRect(x + 12, y + 15, 32, 4);
 
-  // Two vertical oval eyes
   ctx.fillStyle = '#181412';
   ctx.fillRect(x + 24, y + 6, 3, 7);
   ctx.fillRect(x + 31, y + 6, 3, 7);
@@ -1196,10 +1646,8 @@ function drawStripedLimeCapsuleHill(x, gy, w, h) {
   ctx.arc(x + w * 0.5, gy - h + w * 0.5, w * 0.5, Math.PI, 0);
   ctx.lineTo(x + w, gy);
   ctx.closePath();
-
-  ctx.fillStyle = '#a3e635';
+  ctx.fillStyle = '#84cc16';
   ctx.fill();
-
   ctx.save();
   ctx.clip();
   ctx.fillStyle = '#bef264';
@@ -1213,7 +1661,6 @@ function drawStripedLimeCapsuleHill(x, gy, w, h) {
     ctx.fill();
   }
   ctx.restore();
-
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2.5;
   ctx.stroke();
@@ -1228,10 +1675,8 @@ function drawWavyGoldCapsuleHill(x, gy, w, h) {
   ctx.arc(x + w * 0.5, gy - h + w * 0.5, w * 0.5, Math.PI, 0);
   ctx.lineTo(x + w, gy);
   ctx.closePath();
-
-  ctx.fillStyle = '#facc15';
+  ctx.fillStyle = '#fbd000';
   ctx.fill();
-
   ctx.save();
   ctx.clip();
   ctx.strokeStyle = '#eab308';
@@ -1246,10 +1691,48 @@ function drawWavyGoldCapsuleHill(x, gy, w, h) {
     ctx.stroke();
   }
   ctx.restore();
-
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2.5;
   ctx.stroke();
+  ctx.restore();
+}
+
+function drawMarioSpottedHill(x, gy, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, gy);
+  ctx.quadraticCurveTo(x + w * 0.5, gy - h * 1.45, x + w, gy);
+  ctx.closePath();
+  ctx.fillStyle = '#22c55e';
+  ctx.fill();
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Super Mario World hill spots
+  ctx.fillStyle = '#15803d';
+  ctx.beginPath();
+  ctx.ellipse(x + w * 0.38, gy - h * 0.55, 6, 9, 0.2, 0, Math.PI * 2);
+  ctx.ellipse(x + w * 0.62, gy - h * 0.35, 5, 7, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBeanstalk(x, topY, groundY) {
+  ctx.save();
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  for (let y = groundY - 12; y > topY; y -= 14) {
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(x - 3, y, 6, 14);
+    ctx.strokeRect(x - 3, y, 6, 14);
+    const side = (Math.floor(y / 14) % 2 === 0) ? 1 : -1;
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.ellipse(x + side * 9, y + 6, 7, 4, side * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -1271,23 +1754,19 @@ function drawOutlinedBush(x, gy) {
 function drawPiranhaPlant(cx, pipeTopY, emerge) {
   const height = emerge * 36;
   const headY = pipeTopY - height + 10;
-
   ctx.save();
-  // Green Stem
   ctx.fillStyle = '#22c55e';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2;
   ctx.fillRect(cx - 3, headY, 6, height);
   ctx.strokeRect(cx - 3, headY, 6, height);
 
-  // Red Spotted Head with Open White-Toothed Mouth
-  ctx.fillStyle = '#ef4444';
+  ctx.fillStyle = '#e52521';
   ctx.beginPath();
   ctx.arc(cx, headY, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // White Spots
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(cx - 7, headY + 2, 2.5, 0, Math.PI * 2);
@@ -1296,7 +1775,6 @@ function drawPiranhaPlant(cx, pipeTopY, emerge) {
   ctx.arc(cx + 5, headY + 8, 2, 0, Math.PI * 2);
   ctx.fill();
 
-  // V-Shaped White Mouth
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.moveTo(cx - 7, headY - 11);
@@ -1323,160 +1801,152 @@ function drawPixelStar(cx, cy, r) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(Date.now() / 220);
-  ctx.fillStyle = '#facc15';
+  ctx.fillStyle = '#fbd000';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2;
   drawMiniStarShape(0, 0, r);
   ctx.restore();
 }
 
-function drawPatrolEnemy(en) {
+function drawFloatingPixelHeart(cx, cy) {
   ctx.save();
-  if (!en.alive) {
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(en.x, en.y + 16, en.w, 10);
-    ctx.strokeStyle = '#181412';
-    ctx.strokeRect(en.x, en.y + 16, en.w, 10);
-    ctx.restore();
-    return;
-  }
-  const step = Math.sin(Date.now() / 110) * 2;
-  ctx.fillStyle = '#92400e';
+  ctx.fillStyle = '#e52521';
   ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(en.x + 14, en.y + 12, 13, Math.PI, 0);
-  ctx.lineTo(en.x + 27, en.y + 18);
-  ctx.lineTo(en.x + 1, en.y + 18);
-  ctx.closePath();
+  ctx.moveTo(cx, cy + 7);
+  ctx.bezierCurveTo(cx - 12, cy - 2, cx - 10, cy - 13, cx, cy - 5);
+  ctx.bezierCurveTo(cx + 10, cy - 13, cx + 12, cy - 2, cx, cy + 7);
   ctx.fill();
   ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(en.x + 7, en.y + 8, 5, 6);
-  ctx.fillRect(en.x + 16, en.y + 8, 5, 6);
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(en.x + 9, en.y + 10, 2, 4);
-  ctx.fillRect(en.x + 17, en.y + 10, 2, 4);
-
-  ctx.fillRect(en.x + 4, en.y + 18, 8, 7 + step * 0.5);
-  ctx.fillRect(en.x + 16, en.y + 18, 8, 7 - step * 0.5);
   ctx.restore();
 }
 
-function drawFerrySprite() {
+function drawFerryPixelSprite() {
   ctx.save();
+  const breath = player.grounded && player.vx === 0 ? Math.sin(Date.now() / 320) * 0.8 : 0;
   ctx.translate(player.x + player.w * 0.5, player.y + player.h);
   ctx.scale(player.facing * player.squashX, player.squashY);
 
-  const isStar = gameState.starTimer > 0;
-  const suitColor = isStar && Math.floor(Date.now() / 80) % 2 === 0 ? '#facc15' : '#27272a';
-  const legSwing = Math.sin(player.walkTick * 3.2) * 3.5;
-
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(-12, -46, 24, 20);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(-10, -44, 20, 9);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(-7, -42, 6, 3);
-
-  ctx.fillStyle = '#fed7aa';
-  ctx.fillRect(-10, -35, 20, 12);
-  ctx.fillStyle = '#181412';
-  if (player.blinkTimer > 202) {
-    ctx.fillRect(2, -31, 4, 1.5);
-  } else {
-    ctx.fillRect(3, -33, 3, 4);
+  // Rainbow Star Glow Aura
+  if (gameState.starTimer > 0) {
+    ctx.fillStyle = Math.floor(Date.now() / 70) % 2 === 0 ? 'rgba(251, 208, 0, 0.38)' : 'rgba(229, 37, 33, 0.32)';
+    ctx.beginPath();
+    ctx.arc(0, -24, 24, 0, Math.PI * 2);
+    ctx.fill();
   }
-  ctx.fillStyle = '#fda4af';
-  ctx.fillRect(5, -28, 3, 2);
 
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(-12, -23, 24, 15);
-  ctx.fillStyle = suitColor;
-  ctx.fillRect(-10, -22, 20, 13);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-2, -22, 6, 10);
-  ctx.fillStyle = '#e11d48';
-  ctx.fillRect(-2, -21, 6, 3);
-
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(-8, -9, 6, 9 + legSwing * 0.4);
-  ctx.fillRect(2, -9, 6, 9 - legSwing * 0.4);
+  if (customGroomImg) {
+    ctx.drawImage(customGroomImg, -20, -48 + breath, 40, 48);
+  } else {
+    let spr = SPRITE_GROOM_IDLE;
+    if (!player.grounded) {
+      spr = SPRITE_GROOM_JUMP;
+    } else if (Math.abs(player.vx) > 0.2) {
+      spr = Math.floor(player.walkTick * 1.4) % 2 === 0 ? SPRITE_GROOM_WALK1 : SPRITE_GROOM_WALK2;
+    } else if (player.blinkTimer > 202) {
+      spr = SPRITE_GROOM_BLINK;
+    }
+    ctx.drawImage(spr, -18, -44 + breath, 36, 44);
+  }
 
   ctx.restore();
 }
 
-function drawCastleAndBride() {
+function drawDetailedCastleAndBride() {
+  // 1. Flagpole
   ctx.fillStyle = '#181412';
-  ctx.fillRect(3338, GROUND_Y - 156, 8, 156);
+  ctx.fillRect(3338, GROUND_Y - 160, 8, 160);
   ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(3340, GROUND_Y - 154, 4, 154);
-  ctx.fillStyle = '#facc15';
+  ctx.fillRect(3340, GROUND_Y - 158, 4, 158);
+  ctx.fillStyle = '#fbd000';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(3342, GROUND_Y - 158, 7, 0, Math.PI * 2);
+  ctx.arc(3342, GROUND_Y - 162, 8, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
+  // Sliding Red Heart Flag
   const fy = gameState.flagSlideY;
-  ctx.fillStyle = '#e11d48';
-  ctx.fillRect(3344, fy, 36, 24);
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(3344, fy, 36, 24);
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(3344, fy, 38, 24);
+  ctx.strokeRect(3344, fy, 38, 24);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(3358, fy + 8, 8, 8);
+  ctx.fillRect(3359, fy + 8, 8, 8);
 
+  // 2. Multi-Tiered Super Mario Brick Castle
   const cx = 3500;
-  ctx.fillStyle = '#fff1f2';
-  ctx.fillRect(cx, GROUND_Y - 120, 130, 120);
+  // Base Castle Wall
+  ctx.fillStyle = '#d96b27';
+  ctx.fillRect(cx, GROUND_Y - 110, 148, 110);
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 3;
-  ctx.strokeRect(cx, GROUND_Y - 120, 130, 120);
+  ctx.strokeRect(cx, GROUND_Y - 110, 148, 110);
 
-  ctx.fillStyle = '#be123c';
-  ctx.fillRect(cx + 25, GROUND_Y - 165, 80, 45);
-  ctx.strokeRect(cx + 25, GROUND_Y - 165, 80, 45);
+  // Castle Brick Mortar Lines
+  ctx.lineWidth = 1.5;
+  for (let by = GROUND_Y - 92; by < GROUND_Y; by += 18) {
+    ctx.beginPath();
+    ctx.moveTo(cx, by);
+    ctx.lineTo(cx + 148, by);
+    ctx.stroke();
+  }
 
-  ctx.fillStyle = '#4c0519';
-  ctx.beginPath();
-  ctx.arc(cx + 65, GROUND_Y - 36, 22, Math.PI, 0);
-  ctx.lineTo(cx + 87, GROUND_Y);
-  ctx.lineTo(cx + 43, GROUND_Y);
-  ctx.closePath();
-  ctx.fill();
+  // Lower Battlements (Crenellations)
+  ctx.lineWidth = 2.5;
+  for (let b = 0; b < 5; b++) {
+    const bx = cx + b * 31;
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(bx, GROUND_Y - 126, 22, 16);
+    ctx.strokeRect(bx, GROUND_Y - 126, 22, 16);
+  }
 
-  ctx.fillStyle = '#facc15';
-  ctx.font = 'bold 8px "Press Start 2P", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('PELAMINAN', cx + 65, GROUND_Y - 138);
+  // Upper Tower
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillRect(cx + 30, GROUND_Y - 178, 88, 68);
+  ctx.strokeRect(cx + 30, GROUND_Y - 178, 88, 68);
 
-  const bx = 3455;
-  const by = GROUND_Y - 46;
+  // Upper Battlements
+  for (let b = 0; b < 3; b++) {
+    const bx = cx + 32 + b * 30;
+    ctx.fillStyle = '#fbd000';
+    ctx.fillRect(bx, GROUND_Y - 192, 22, 14);
+    ctx.strokeRect(bx, GROUND_Y - 192, 22, 14);
+  }
+
+  // Arched Windows
   ctx.fillStyle = '#181412';
-  ctx.fillRect(bx - 12, by, 24, 24);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(bx - 11, by + 1, 22, 22);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(bx - 9, by + 5, 18, 8);
-  ctx.fillStyle = '#fed7aa';
-  ctx.fillRect(bx - 9, by + 12, 18, 11);
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(bx - 5, by + 15, 3, 3);
-  ctx.fillStyle = '#e11d48';
-  ctx.fillRect(bx + 6, by + 5, 5, 5);
+  ctx.fillRect(cx + 46, GROUND_Y - 160, 14, 22);
+  ctx.fillRect(cx + 88, GROUND_Y - 160, 14, 22);
 
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2;
+  // Main Castle Archway Door
+  ctx.fillStyle = '#0f172a';
   ctx.beginPath();
-  ctx.moveTo(bx - 8, by + 23);
-  ctx.lineTo(bx + 8, by + 23);
-  ctx.lineTo(bx + 14, GROUND_Y);
-  ctx.lineTo(bx - 14, GROUND_Y);
+  ctx.arc(cx + 74, GROUND_Y - 40, 26, Math.PI, 0);
+  ctx.lineTo(cx + 100, GROUND_Y);
+  ctx.lineTo(cx + 48, GROUND_Y);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+
+  // Pelaminan Sign Banner
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(cx + 22, GROUND_Y - 134, 104, 18);
+  ctx.fillStyle = '#fbd000';
+  ctx.font = 'bold 8px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('PELAMINAN', cx + 74, GROUND_Y - 121);
+
+  // 3. Bride Sprite (Rahmah) Waiting in Front of Castle
+  const bx = 3458;
+  const by = GROUND_Y - 44;
+  const brideBob = Math.sin(Date.now() / 300) * 1;
+  if (customBrideImg) {
+    ctx.drawImage(customBrideImg, bx - 20, by - 4 + brideBob, 40, 48);
+  } else {
+    ctx.drawImage(SPRITE_BRIDE_IDLE, bx - 18, by + brideBob, 36, 44);
+  }
 }
 
 function mainGameLoop() {
@@ -1486,7 +1956,7 @@ function mainGameLoop() {
 }
 
 /* ============================================================================
-   4. MODAL DIALOG POS GAME (100% ICON SVG, ZERO EMOJI)
+   5. MODAL DIALOG POS GAME (100% SVG, ZERO EMOJI)
    ============================================================================ */
 function openGameModal(type) {
   gameState.paused = true;
@@ -1500,7 +1970,7 @@ function openGameModal(type) {
   const footerEl = document.getElementById('gmodal-footer');
 
   footerEl.innerHTML =
-    '<button type="button" onclick="closeGameModal()" class="pixel-btn w-full py-3 rounded-xl bg-emerald-500 text-white font-pixel text-[10px] flex items-center justify-center gap-2">' +
+    '<button type="button" onclick="closeGameModal()" class="pixel-btn w-full py-3 rounded-xl bg-[#43b047] text-white font-pixel text-[10px] flex items-center justify-center gap-2">' +
     '<span>LANJUT PETUALANGAN</span>' +
     '<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>' +
     '</button>';
@@ -1510,14 +1980,14 @@ function openGameModal(type) {
     bodyEl.innerHTML =
       '<div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-xl text-xs italic text-stone-700 text-center">"' + escapeHtml(appConfig.QUOTE_TEXT) + '"</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-        '<div class="bg-rose-50 border-2 border-rose-200 p-3 rounded-xl text-center">' +
-          '<img src="' + appConfig.PHOTO_GROOM + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Ferry\')">' +
-          '<div class="font-extrabold text-rose-900 text-sm">' + escapeHtml(appConfig.GROOM_FULL_NAME) + '</div>' +
+        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl text-center">' +
+          '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_GROOM) + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Mempelai Pria\')">' +
+          '<div class="font-extrabold text-stone-950 text-sm">' + escapeHtml(appConfig.GROOM_FULL_NAME) + '</div>' +
           '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.GROOM_PARENTS) + '</div>' +
         '</div>' +
-        '<div class="bg-rose-50 border-2 border-rose-200 p-3 rounded-xl text-center">' +
-          '<img src="' + appConfig.PHOTO_BRIDE + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Rahmah\')">' +
-          '<div class="font-extrabold text-rose-900 text-sm">' + escapeHtml(appConfig.BRIDE_FULL_NAME) + '</div>' +
+        '<div class="bg-rose-50 border-2 border-[#181412] p-3 rounded-xl text-center">' +
+          '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_BRIDE) + '" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-stone-900 mb-2" onerror="handleDriveImgError(this, \'Mempelai Wanita\')">' +
+          '<div class="font-extrabold text-stone-950 text-sm">' + escapeHtml(appConfig.BRIDE_FULL_NAME) + '</div>' +
           '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.BRIDE_PARENTS) + '</div>' +
         '</div>' +
       '</div>';
@@ -1526,13 +1996,13 @@ function openGameModal(type) {
     titleEl.innerText = 'POS II: KISAH CINTA (' + idx + '/3)';
     const stTitle = appConfig['STORY_' + idx + '_TITLE'];
     const stDesc = appConfig['STORY_' + idx + '_DESC'];
-    const galImg = appConfig['GALLERY_' + idx];
+    const galImg = normalizeDriveImageUrl(appConfig['GALLERY_' + idx]);
     bodyEl.innerHTML =
-      '<div class="rounded-xl overflow-hidden border-2 border-stone-900 aspect-video bg-stone-200">' +
+      '<div class="rounded-xl overflow-hidden border-2 border-[#181412] aspect-video bg-stone-200">' +
         '<img src="' + galImg + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Kisah ' + idx + '\')">' +
       '</div>' +
-      '<div class="bg-amber-50 border-l-4 border-rose-700 p-3.5 rounded-r-xl">' +
-        '<div class="font-extrabold text-rose-900 text-sm">' + escapeHtml(stTitle) + '</div>' +
+      '<div class="bg-amber-50 border-l-4 border-[#e52521] p-3.5 rounded-r-xl">' +
+        '<div class="font-extrabold text-[#e52521] text-sm">' + escapeHtml(stTitle) + '</div>' +
         '<p class="text-xs text-stone-700 mt-1.5 leading-relaxed">' + escapeHtml(stDesc) + '</p>' +
       '</div>';
   } else if (type === 'galeri') {
@@ -1540,8 +2010,8 @@ function openGameModal(type) {
     bodyEl.innerHTML =
       '<div class="grid grid-cols-2 gap-2">' +
         [1, 2, 3, 4].map(n =>
-          '<div class="aspect-square rounded-xl overflow-hidden border-2 border-stone-900">' +
-            '<img src="' + appConfig['GALLERY_' + n] + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Foto ' + n + '\')">' +
+          '<div class="aspect-square rounded-xl overflow-hidden border-2 border-[#181412]">' +
+            '<img src="' + normalizeDriveImageUrl(appConfig['GALLERY_' + n]) + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Foto ' + n + '\')">' +
           '</div>'
         ).join('') +
       '</div>';
@@ -1549,42 +2019,42 @@ function openGameModal(type) {
     titleEl.innerText = 'POS IV: JADWAL & LOKASI ACARA';
     bodyEl.innerHTML =
       '<div class="space-y-2.5">' +
-        '<div class="bg-emerald-50 border-2 border-emerald-300 p-3 rounded-xl">' +
-          '<div class="font-extrabold text-emerald-900 text-xs">AKAD NIKAH</div>' +
+        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl">' +
+          '<div class="font-extrabold text-[#049cd8] text-xs">' + escapeHtml(appConfig.AKAD_TITLE) + '</div>' +
           '<div class="text-xs font-bold text-stone-900 mt-0.5">' + escapeHtml(appConfig.AKAD_DATE) + ' (' + escapeHtml(appConfig.AKAD_TIME) + ')</div>' +
         '</div>' +
-        '<div class="bg-sky-50 border-2 border-sky-300 p-3 rounded-xl">' +
-          '<div class="font-extrabold text-sky-900 text-xs">RESEPSI PERNIKAHAN</div>' +
+        '<div class="bg-amber-50 border-2 border-[#181412] p-3 rounded-xl">' +
+          '<div class="font-extrabold text-[#e52521] text-xs">' + escapeHtml(appConfig.RESEPSI_TITLE) + '</div>' +
           '<div class="text-xs font-bold text-stone-900 mt-0.5">' + escapeHtml(appConfig.RESEPSI_DATE) + ' (' + escapeHtml(appConfig.RESEPSI_TIME) + ')</div>' +
         '</div>' +
         '<div class="text-xs text-stone-700 bg-stone-100 p-2.5 rounded-xl">' + escapeHtml(appConfig.VENUE_ADDRESS) + '</div>' +
-        '<a href="' + appConfig.MAPS_URL + '" target="_blank" class="pixel-btn block w-full py-2.5 rounded-xl bg-amber-400 text-stone-950 font-extrabold text-center text-xs">Buka Google Maps</a>' +
+        '<a href="' + appConfig.MAPS_URL + '" target="_blank" class="pixel-btn block w-full py-2.5 rounded-xl bg-[#fbd000] text-stone-950 font-extrabold text-center text-xs">Buka Google Maps</a>' +
       '</div>';
   } else if (type === 'hadiah') {
     titleEl.innerText = 'POS V: AMPLOP DIGITAL';
     bodyEl.innerHTML =
       '<div class="space-y-2.5">' +
-        '<div class="bg-stone-100 border-2 border-stone-300 p-3 rounded-xl flex items-center justify-between">' +
-          '<div><div class="text-[10px] font-extrabold text-blue-800">BANK ' + escapeHtml(appConfig.BANK_1_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_1_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_1_OWNER) + '</div></div>' +
-          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_1_NUMBER) + '\', \'Rekening Ferry\')" class="pixel-btn bg-amber-400 px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
+        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex items-center justify-between">' +
+          '<div><div class="text-[10px] font-extrabold text-[#049cd8]">BANK ' + escapeHtml(appConfig.BANK_1_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_1_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_1_OWNER) + '</div></div>' +
+          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_1_NUMBER) + '\', \'Rekening Bank 1\')" class="pixel-btn bg-[#fbd000] px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
         '</div>' +
-        '<div class="bg-stone-100 border-2 border-stone-300 p-3 rounded-xl flex items-center justify-between">' +
-          '<div><div class="text-[10px] font-extrabold text-blue-800">BANK ' + escapeHtml(appConfig.BANK_2_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_2_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_2_OWNER) + '</div></div>' +
-          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_2_NUMBER) + '\', \'Rekening Rahmah\')" class="pixel-btn bg-amber-400 px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
+        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex items-center justify-between">' +
+          '<div><div class="text-[10px] font-extrabold text-[#049cd8]">BANK ' + escapeHtml(appConfig.BANK_2_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_2_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_2_OWNER) + '</div></div>' +
+          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_2_NUMBER) + '\', \'Rekening Bank 2\')" class="pixel-btn bg-[#fbd000] px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
         '</div>' +
       '</div>';
   } else if (type === 'stage_clear') {
     const totalScore = gameState.ringScore + gameState.bonusScore;
     titleEl.innerText = 'STAGE CLEAR! SAMPAI DI PELAMINAN';
     bodyEl.innerHTML =
-      '<div class="bg-emerald-100 border-2 border-emerald-500 p-4 rounded-xl text-center space-y-1.5">' +
+      '<div class="bg-emerald-100 border-2 border-emerald-600 p-4 rounded-xl text-center space-y-1.5">' +
         '<div class="font-pixel text-xs text-emerald-900">SELAMAT ' + escapeHtml(guestParams.nama.toUpperCase()) + '!</div>' +
-        '<div class="text-xs text-stone-800">Ferry telah berhasil menemui Rahmah di Kastil Pelaminan!</div>' +
-        '<div class="font-pixel text-sm text-rose-700 pt-1">TOTAL SKOR: ' + totalScore + '</div>' +
+        '<div class="text-xs text-stone-800">' + escapeHtml(appConfig.GROOM_SHORT_NAME) + ' berhasil menemui ' + escapeHtml(appConfig.BRIDE_SHORT_NAME) + ' di Kastil Pelaminan!</div>' +
+        '<div class="font-pixel text-sm text-[#e52521] pt-1">TOTAL SKOR: ' + totalScore + '</div>' +
       '</div>' +
-      '<p class="text-xs text-stone-600 text-center">Silakan lanjut ke halaman undangan untuk mengisi <strong>RSVP, Doa Restu</strong>, dan mencatatkan skormu ke <strong>Live Leaderboard</strong>!</p>';
+      '<p class="text-xs text-stone-600 text-center">Silakan lanjut ke halaman undangan untuk mengisi <strong>RSVP, Doa Restu</strong>, dan mencatatkan skormu ke <strong>Hall of Fame</strong>!</p>';
     footerEl.innerHTML =
-      '<button type="button" onclick="finishGameAndOpenRsvp()" class="pixel-btn w-full py-3 rounded-xl bg-rose-600 text-white font-pixel text-[10px]">' +
+      '<button type="button" onclick="finishGameAndOpenRsvp()" class="pixel-btn w-full py-3 rounded-xl bg-[#e52521] text-white font-pixel text-[10px]">' +
       'ISI RSVP &amp; SIMPAN SKOR' +
       '</button>';
   }
@@ -1609,7 +2079,7 @@ function finishGameAndOpenRsvp() {
 }
 
 /* ============================================================================
-   5. NAVIGASI MODE GAME <-> MODE BACA CEPAT (LOCKED VIEWPORT)
+   6. NAVIGASI MODE GAME <-> MODE BACA CEPAT
    ============================================================================ */
 function startGameMode() {
   SoundFX.init();
@@ -1690,8 +2160,42 @@ function returnToGameArena() {
 }
 
 /* ============================================================================
-   6. KONEKSI API GOOGLE APPS SCRIPT, COUNTDOWN, KALENDER .ICS & RSVP
+   7. CONFIG PERSISTENCE (LOCALSTORAGE + GAS API), COUNTDOWN & KALENDER .ICS
    ============================================================================ */
+function loadLocalConfigCache() {
+  try {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') {
+        appConfig = Object.assign({}, DEFAULT_CONFIG, parsed);
+      }
+    }
+  } catch (e) {}
+  hydrateTwibbonTemplates();
+}
+
+function saveLocalConfigCache() {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appConfig));
+  } catch (e) {}
+}
+
+function hydrateTwibbonTemplates() {
+  let list = [];
+  try {
+    const parsed = JSON.parse(appConfig.TWIBBON_LIST_JSON || '[]');
+    if (Array.isArray(parsed)) list = parsed;
+  } catch (e) {
+    list = [];
+  }
+  if (list.length === 0 && appConfig.TWIBBON_URL) {
+    list.push({ id: 'twib-default', name: 'Template Utama', url: appConfig.TWIBBON_URL });
+  }
+  twibbonTemplates = list;
+  selectedTwibbonIdx = 0;
+}
+
 function parseUrlParameters() {
   const params = new URLSearchParams(window.location.search);
   const toVal = params.get('to');
@@ -1724,19 +2228,20 @@ function parseUrlParameters() {
   if (sesiVal === '1') {
     if (cardResepsi) cardResepsi.classList.add('hidden');
     if (badge) {
-      badge.innerText = 'Khusus Sesi 1: Akad Nikah';
+      badge.innerText = 'Khusus Sesi 1: ' + appConfig.AKAD_TITLE;
       badge.classList.remove('hidden');
     }
   } else if (sesiVal === '2') {
     if (cardAkad) cardAkad.classList.add('hidden');
     if (badge) {
-      badge.innerText = 'Khusus Sesi 2: Resepsi';
+      badge.innerText = 'Khusus Sesi 2: ' + appConfig.RESEPSI_TITLE;
       badge.classList.remove('hidden');
     }
   }
 }
 
 async function fetchInitialFromGas() {
+  loadLocalConfigCache();
   if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
     applyConfigToDom();
     renderWishesList();
@@ -1749,6 +2254,7 @@ async function fetchInitialFromGas() {
     if (data && data.success) {
       if (data.config) {
         appConfig = Object.assign({}, appConfig, data.config);
+        hydrateTwibbonTemplates();
       }
       if (Array.isArray(data.ucapan) && data.ucapan.length > 0) {
         allLoadedWishes = data.ucapan;
@@ -1771,6 +2277,7 @@ async function fetchInitialFromGas() {
 function normalizeDriveImageUrl(rawUrl) {
   if (!rawUrl) return '';
   const trimmed = String(rawUrl).trim();
+  if (trimmed.startsWith('data:image/')) return trimmed;
   const fileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (fileMatch && fileMatch[1]) {
     return 'https://lh3.googleusercontent.com/d/' + fileMatch[1] + '=w800';
@@ -1783,7 +2290,7 @@ function normalizeDriveImageUrl(rawUrl) {
 }
 
 function applyWorldThemeToElements(themeName) {
-  const isPastel = (themeName || 'pastel') === 'pastel';
+  const isPastel = (themeName || 'sky') === 'pastel';
   const startScreen = document.getElementById('start-screen');
   const heroBanner = document.getElementById('inv-hero-banner');
   const gameArena = document.getElementById('game-arena');
@@ -1803,11 +2310,28 @@ function applyWorldThemeToElements(themeName) {
 
 function applyConfigToDom() {
   applyWorldThemeToElements(appConfig.WORLD_THEME);
+  preloadCustomCharacterSprites();
 
   const setText = (id, key) => {
     const el = document.getElementById(id);
     if (el && appConfig[key] !== undefined) el.innerText = appConfig[key];
   };
+
+  setText('cover-world-code', 'WORLD_CODE');
+  setText('cover-date-badge', 'HERO_DATE_TEXT');
+  setText('txt-hero-date', 'HERO_DATE_TEXT');
+
+  const cdDateObj = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00');
+  const yearEl = document.getElementById('cover-world-year');
+  if (yearEl && !isNaN(cdDateObj.getTime())) {
+    yearEl.innerText = String(cdDateObj.getFullYear());
+  }
+
+  const coupleTitle = (appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME).toUpperCase();
+  const coverTitle = document.getElementById('cover-couple-title');
+  const footerTrigger = document.getElementById('secret-admin-trigger');
+  if (coverTitle) coverTitle.innerText = coupleTitle;
+  if (footerTrigger) footerTrigger.innerText = coupleTitle;
 
   setText('txt-groom-short', 'GROOM_SHORT_NAME');
   setText('txt-bride-short', 'BRIDE_SHORT_NAME');
@@ -1817,28 +2341,49 @@ function applyConfigToDom() {
   setText('txt-bride-full', 'BRIDE_FULL_NAME');
   setText('txt-bride-parents', 'BRIDE_PARENTS');
   setText('txt-bride-ig', 'BRIDE_IG');
+
+  const gIgLink = document.getElementById('link-groom-ig');
+  const bIgLink = document.getElementById('link-bride-ig');
+  if (gIgLink && appConfig.GROOM_IG) gIgLink.href = 'https://instagram.com/' + appConfig.GROOM_IG.replace(/^@/, '');
+  if (bIgLink && appConfig.BRIDE_IG) bIgLink.href = 'https://instagram.com/' + appConfig.BRIDE_IG.replace(/^@/, '');
+
   setText('txt-quote', 'QUOTE_TEXT');
   setText('txt-ali-quote', 'ALI_QUOTE');
+  setText('txt-creator-title', 'CREATOR_TITLE');
+  setText('txt-creator-message', 'CREATOR_MESSAGE');
+  setText('txt-creator-sign', 'CREATOR_SIGN');
+  setText('txt-rsvp-heading', 'RSVP_HEADING');
+  setText('txt-rsvp-subtitle', 'RSVP_SUBTITLE');
+
   setText('txt-venue-address', 'VENUE_ADDRESS');
+  setText('txt-akad-title', 'AKAD_TITLE');
   setText('txt-akad-date', 'AKAD_DATE');
   setText('txt-akad-time', 'AKAD_TIME');
+  setText('txt-akad-place', 'AKAD_PLACE');
+  setText('txt-resepsi-title', 'RESEPSI_TITLE');
   setText('txt-resepsi-date', 'RESEPSI_DATE');
   setText('txt-resepsi-time', 'RESEPSI_TIME');
+  setText('txt-resepsi-place', 'RESEPSI_PLACE');
+
+  for (let t = 1; t <= 4; t++) {
+    setText('txt-tl' + t + '-time', 'TIMELINE_' + t + '_TIME');
+    setText('txt-tl' + t + '-desc', 'TIMELINE_' + t + '_DESC');
+  }
+
+  setText('txt-dresscode', 'DRESS_CODE');
+  setText('txt-kids-policy', 'KIDS_POLICY');
   setText('txt-story1-title', 'STORY_1_TITLE');
   setText('txt-story1-desc', 'STORY_1_DESC');
   setText('txt-story2-title', 'STORY_2_TITLE');
   setText('txt-story2-desc', 'STORY_2_DESC');
   setText('txt-story3-title', 'STORY_3_TITLE');
   setText('txt-story3-desc', 'STORY_3_DESC');
+
   setText('txt-bank1-num', 'BANK_1_NUMBER');
   setText('txt-bank2-num', 'BANK_2_NUMBER');
   setText('txt-gift-address', 'GIFT_ADDRESS');
   setText('txt-turut-mengundang', 'TURUT_MENGUNDANG');
-
-  const coverTitle = document.getElementById('cover-couple-title');
-  if (coverTitle) {
-    coverTitle.innerText = (appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME).toUpperCase();
-  }
+  setText('txt-aurum-tagline', 'AURUM_TAGLINE');
 
   const b1Name = document.getElementById('txt-bank1-name');
   const b1Owner = document.getElementById('txt-bank1-owner');
@@ -1853,23 +2398,39 @@ function applyConfigToDom() {
   const mapsBtn = document.getElementById('btn-google-maps');
   if (mapsBtn && appConfig.MAPS_URL) mapsBtn.href = appConfig.MAPS_URL;
 
-  const groomImg = document.getElementById('img-groom');
-  const brideImg = document.getElementById('img-bride');
-  if (groomImg && appConfig.PHOTO_GROOM) {
-    groomImg.src = normalizeDriveImageUrl(appConfig.PHOTO_GROOM);
-    groomImg.style.objectPosition = (appConfig.GROOM_POS_X || 50) + '% ' + (appConfig.GROOM_POS_Y || 30) + '%';
-  }
-  if (brideImg && appConfig.PHOTO_BRIDE) {
-    brideImg.src = normalizeDriveImageUrl(appConfig.PHOTO_BRIDE);
-    brideImg.style.objectPosition = (appConfig.BRIDE_POS_X || 50) + '% ' + (appConfig.BRIDE_POS_Y || 30) + '%';
+  const gCalBtn = document.getElementById('btn-google-cal');
+  if (gCalBtn) {
+    gCalBtn.href =
+      'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+      encodeURIComponent('The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME) +
+      '&location=' +
+      encodeURIComponent(appConfig.VENUE_ADDRESS);
   }
 
-  for (let i = 1; i <= 6; i++) {
-    const gEl = document.getElementById('img-gal-' + i);
-    if (gEl && appConfig['GALLERY_' + i]) {
-      gEl.src = normalizeDriveImageUrl(appConfig['GALLERY_' + i]);
-    }
+  // Aurum Ecosystem Links
+  const aurumWebBtn = document.getElementById('btn-aurum-ecosystem');
+  const aurumReqBtn = document.getElementById('btn-aurum-request');
+  if (aurumWebBtn && appConfig.AURUM_WEB_URL) aurumWebBtn.href = appConfig.AURUM_WEB_URL;
+  if (aurumReqBtn && appConfig.AURUM_WA_NUMBER) {
+    const cleanWa = String(appConfig.AURUM_WA_NUMBER).replace(/[^0-9]/g, '');
+    const waText = 'Halo Aurum Project, saya tertarik request bikin undangan digital versi Game Super Mario!';
+    aurumReqBtn.href = 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(waText);
   }
+
+  // Terapkan seluruh 8 Foto + Zoom + Posisi X/Y dari Photo Inspector
+  PHOTO_SLOTS.forEach(slot => {
+    const imgEl = document.getElementById(slot.domId);
+    if (!imgEl) return;
+    const rawUrl = appConfig[slot.key];
+    if (rawUrl) {
+      imgEl.src = normalizeDriveImageUrl(rawUrl);
+    }
+    const px = appConfig[slot.key + '_X'] || '50';
+    const py = appConfig[slot.key + '_Y'] || '50';
+    const zoom = Number(appConfig[slot.key + '_ZOOM'] || '100') / 100;
+    imgEl.style.objectPosition = px + '% ' + py + '%';
+    imgEl.style.transform = 'scale(' + zoom + ')';
+  });
 }
 
 function handleDriveImgError(imgEl, label) {
@@ -1889,9 +2450,9 @@ function handleDriveImgError(imgEl, label) {
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">' +
-        '<rect width="400" height="400" fill="#4a0c14"/>' +
-        '<rect x="16" y="16" width="368" height="368" fill="none" stroke="#facc15" stroke-width="4"/>' +
-        '<text x="200" y="205" fill="#facc15" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">' +
+        '<rect width="400" height="400" fill="#172554"/>' +
+        '<rect x="16" y="16" width="368" height="368" fill="none" stroke="#fbd000" stroke-width="4"/>' +
+        '<text x="200" y="205" fill="#fbd000" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">' +
         escapeHtml(label || 'Ferry & Rahmah') +
         '</text>' +
       '</svg>'
@@ -1902,7 +2463,7 @@ function handleDriveImgError(imgEl, label) {
 function startCountdownTimer() {
   function tick() {
     const target = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00').getTime();
-    const diff = Math.max(0, target - Date.now());
+    const diff = Math.max(0, (isNaN(target) ? Date.now() : target) - Date.now());
     const d = Math.floor(diff / 86400000);
     const h = Math.floor((diff % 86400000) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
@@ -1922,15 +2483,30 @@ function startCountdownTimer() {
 }
 
 function downloadIcsCalendar() {
+  const dt = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00');
+  const pad2 = n => String(n).padStart(2, '0');
+  const fmtUtc = d =>
+    d.getUTCFullYear() +
+    pad2(d.getUTCMonth() + 1) +
+    pad2(d.getUTCDate()) +
+    'T' +
+    pad2(d.getUTCHours()) +
+    pad2(d.getUTCMinutes()) +
+    '00Z';
+
+  const startStr = isNaN(dt.getTime()) ? '20261219T010000Z' : fmtUtc(dt);
+  const endDt = isNaN(dt.getTime()) ? new Date('2026-12-20T08:00:00Z') : new Date(dt.getTime() + 4 * 3600000);
+  const endStr = fmtUtc(endDt);
+
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Super Wedding Bros//Ferry & Rahmah//ID',
+    'PRODID:-//Super Wedding Bros//Aurum Project//ID',
     'BEGIN:VEVENT',
-    'UID:ferry-rahmah-2026@superweddingbros',
-    'DTSTAMP:20260101T000000Z',
-    'DTSTART:20261219T010000Z',
-    'DTEND:20261220T080000Z',
+    'UID:wedding-' + Date.now() + '@aurumproject',
+    'DTSTAMP:' + fmtUtc(new Date()),
+    'DTSTART:' + startStr,
+    'DTEND:' + endStr,
     'SUMMARY:The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
     'DESCRIPTION:Pernikahan ' + appConfig.GROOM_FULL_NAME + ' & ' + appConfig.BRIDE_FULL_NAME,
     'LOCATION:' + appConfig.VENUE_ADDRESS,
@@ -1941,7 +2517,7 @@ function downloadIcsCalendar() {
   const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'Wedding-Ferry-Rahmah.ics';
+  link.download = 'Wedding-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -1949,8 +2525,10 @@ function downloadIcsCalendar() {
 }
 
 /* ============================================================================
-   7. RSVP (OPTIMISTIC UI), FILTER UCAPAN & LIVE LEADERBOARD
+   8. PIXEL DIALOGUE GUESTBOOK (RSVP RAPI & CUSTOM) & HALL OF FAME LEADERBOARD
    ============================================================================ */
+const AVATAR_COLORS = ['#e52521', '#049cd8', '#43b047', '#d97706', '#4f46e5'];
+
 function renderWishesList() {
   const container = document.getElementById('ucapan-list-container');
   const countEl = document.getElementById('ucapan-total-count');
@@ -1973,30 +2551,43 @@ function renderWishesList() {
     return matchStatus && matchText;
   });
 
-  if (!container) return;
-  if (filtered.length === 0) {
-    container.innerHTML = '<div class="text-center text-xs text-amber-200/70 py-4">Belum ada ucapan yang sesuai filter.</div>';
-    return;
+  if (container) {
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="text-center text-xs text-stone-500 py-5 font-semibold">Belum ada ucapan yang sesuai pencarian.</div>';
+    } else {
+      container.innerHTML = filtered
+        .map((w, idx) => {
+          const initial = (String(w.nama || 'T').trim().charAt(0) || 'T').toUpperCase();
+          const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+          const isHadir = w.kehadiran === 'Hadir';
+          const badgeCls = isHadir
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-500'
+            : 'bg-rose-100 text-rose-800 border-rose-500';
+          return (
+            '<div class="wish-dialogue-card">' +
+              '<div class="flex items-start gap-3">' +
+                '<div class="wish-avatar-badge" style="background-color:' + avatarBg + ';">' + escapeHtml(initial) + '</div>' +
+                '<div class="flex-1 min-w-0">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                    '<span class="font-extrabold text-xs text-stone-950 truncate">' + escapeHtml(w.nama) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ' + badgeCls + '">' +
+                      escapeHtml(w.kehadiran) + (w.pax && isHadir ? ' (' + escapeHtml(w.pax) + ' Pax)' : '') +
+                    '</span>' +
+                  '</div>' +
+                  '<p class="text-xs text-stone-700 mt-1.5 leading-relaxed bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">' +
+                    escapeHtml(w.ucapan) +
+                  '</p>' +
+                  '<div class="text-[10px] text-stone-400 font-semibold mt-1.5">' + escapeHtml(w.timestamp || 'Baru saja') + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
   }
 
-  container.innerHTML = filtered
-    .map(w => {
-      const badgeCls =
-        w.kehadiran === 'Hadir'
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-          : 'bg-rose-500/20 text-rose-300 border-rose-400/40';
-      return (
-        '<div class="bg-[#2b060c] border border-amber-400/30 rounded-xl p-3 text-xs">' +
-          '<div class="flex items-center justify-between gap-2">' +
-            '<span class="font-extrabold text-amber-200">' + escapeHtml(w.nama) + '</span>' +
-            '<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + badgeCls + '">' + escapeHtml(w.kehadiran) + '</span>' +
-          '</div>' +
-          '<p class="text-amber-100/85 mt-1.5 leading-relaxed">' + escapeHtml(w.ucapan) + '</p>' +
-          '<div class="text-[10px] text-amber-100/40 mt-1.5">' + escapeHtml(w.timestamp || 'Baru saja') + '</div>' +
-        '</div>'
-      );
-    })
-    .join('');
+  renderAdminWishesModeration();
 }
 
 function filterPublicWishes() {
@@ -2031,7 +2622,7 @@ async function handleRsvpSubmit(e) {
 
   allLoadedWishes.unshift({
     timestamp: 'Baru saja',
-    id: 'RSVP-NEW',
+    id: 'RSVP-' + String(Date.now()).slice(-4),
     nama,
     kehadiran,
     pax,
@@ -2115,7 +2706,7 @@ async function refreshLeaderboard() {
     } catch (e) {}
   }
   renderLeaderboardList();
-  showToast('Papan skor diperbarui!');
+  showToast('Hall of Fame diperbarui!');
 }
 
 function renderLeaderboardList() {
@@ -2125,24 +2716,28 @@ function renderLeaderboardList() {
     pillSkor.innerText = leaderboardItems[0].totalSkor;
   }
   if (!listEl) return;
+  if (leaderboardItems.length === 0) {
+    listEl.innerHTML = '<div class="text-center text-stone-500 py-3">Belum ada skor tercatat. Jadilah juara pertama!</div>';
+    return;
+  }
   listEl.innerHTML = leaderboardItems
     .slice(0, 8)
     .map((item, idx) => {
       const rankBg =
         idx === 0
-          ? 'bg-amber-400 text-stone-950'
+          ? 'bg-[#fbd000] text-stone-950'
           : idx === 1
           ? 'bg-slate-300 text-stone-950'
           : idx === 2
-          ? 'bg-amber-700 text-white'
-          : 'bg-stone-800 text-amber-200';
+          ? 'bg-amber-600 text-white'
+          : 'bg-[#1e3a8a] text-white';
       return (
-        '<div class="bg-[#2b060c] border border-amber-400/25 rounded-xl px-3 py-2 flex items-center justify-between">' +
+        '<div class="bg-sky-50 border-2 border-[#181412] rounded-xl px-3 py-2 flex items-center justify-between">' +
           '<div class="flex items-center gap-2.5">' +
-            '<span class="w-6 h-6 rounded-lg font-pixel text-[9px] flex items-center justify-center ' + rankBg + '">' + (idx + 1) + '</span>' +
-            '<span class="font-bold text-white">' + escapeHtml(item.nama) + '</span>' +
+            '<span class="w-6 h-6 rounded-lg border-2 border-[#181412] font-pixel text-[9px] flex items-center justify-center ' + rankBg + '">' + (idx + 1) + '</span>' +
+            '<span class="font-extrabold text-stone-950">' + escapeHtml(item.nama) + '</span>' +
           '</div>' +
-          '<span class="font-pixel text-[10px] text-amber-300">' + item.totalSkor + ' PTS</span>' +
+          '<span class="font-pixel text-[10px] text-[#e52521]">' + item.totalSkor + ' PTS</span>' +
         '</div>'
       );
     })
@@ -2150,7 +2745,7 @@ function renderLeaderboardList() {
 }
 
 /* ============================================================================
-   8. LIGHTBOX GALERI, SHARE LINK & CLIPBOARD HELPER
+   9. LIGHTBOX GALERI, SHARE LINK & CLIPBOARD HELPER
    ============================================================================ */
 function openPhotoLightbox(idx) {
   currentLightboxIdx = idx;
@@ -2224,7 +2819,7 @@ function scrollToRsvpForm() {
 }
 
 /* ============================================================================
-   9. PHOTO BOOTH TWIBBON 9:16 (KAMERA DEPAN/BELAKANG + LIVE OVERLAY + TRANSFORM)
+   10. PHOTO BOOTH TWIBBON 9:16 (MULTI-TEMPLATE + KAMERA DEPAN/BELAKANG + LIVE OVERLAY)
    ============================================================================ */
 let twibbonStream = null;
 let twibbonFacing = 'user';
@@ -2238,7 +2833,8 @@ function openTwibbonModal() {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
   }
-  preloadCustomTwibbonFrame();
+  renderTwibbonGuestSelector();
+  selectGuestTwibbonTemplate(selectedTwibbonIdx);
   renderTwibbonLoop();
 }
 
@@ -2252,14 +2848,41 @@ function closeTwibbonModal() {
   }
 }
 
-function preloadCustomTwibbonFrame() {
+function renderTwibbonGuestSelector() {
+  const wrap = document.getElementById('twibbon-template-selector');
+  if (!wrap) return;
+  if (twibbonTemplates.length === 0) {
+    wrap.innerHTML = '<div class="text-[11px] text-amber-200/80 w-full text-center">Bingkai Super Mario Gold aktif (Tambahkan PNG kustom di Admin Tab 3)</div>';
+    return;
+  }
+  wrap.innerHTML = twibbonTemplates
+    .map((tpl, idx) => {
+      const activeCls = idx === selectedTwibbonIdx
+        ? 'bg-[#fbd000] text-stone-950 border-white'
+        : 'bg-slate-800 text-slate-200 border-slate-600';
+      return (
+        '<button type="button" onclick="selectGuestTwibbonTemplate(' + idx + ')" class="shrink-0 px-3 py-1.5 rounded-lg border-2 text-[11px] font-extrabold ' + activeCls + '">' +
+          escapeHtml(tpl.name) +
+        '</button>'
+      );
+    })
+    .join('');
+}
+
+function selectGuestTwibbonTemplate(idx) {
+  selectedTwibbonIdx = idx;
+  renderTwibbonGuestSelector();
+
   const overlayEl = document.getElementById('twibbon-live-overlay');
-  const url = normalizeDriveImageUrl(appConfig.TWIBBON_URL || '');
+  const tpl = twibbonTemplates[idx];
+  const url = tpl ? normalizeDriveImageUrl(tpl.url) : normalizeDriveImageUrl(appConfig.TWIBBON_URL || '');
+
   if (!url) {
     twibbonFrameImg = null;
     if (overlayEl) overlayEl.classList.add('hidden');
     return;
   }
+
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
@@ -2271,6 +2894,7 @@ function preloadCustomTwibbonFrame() {
   };
   img.onerror = () => {
     twibbonFrameImg = null;
+    if (overlayEl) overlayEl.classList.add('hidden');
   };
   img.src = url;
 }
@@ -2368,7 +2992,7 @@ function renderTwibbonLoop() {
   const H = tCanvas.height;
 
   tCtx.clearRect(0, 0, W, H);
-  tCtx.fillStyle = '#181412';
+  tCtx.fillStyle = '#0f172a';
   tCtx.fillRect(0, 0, W, H);
 
   const zoom = (Number(document.getElementById('twib-zoom')?.value) || 100) / 100;
@@ -2395,28 +3019,29 @@ function renderTwibbonLoop() {
     const dh = video.videoHeight * ratio;
     tCtx.drawImage(video, -dw / 2, -dh / 2, dw, dh);
   } else {
-    tCtx.fillStyle = '#facc15';
+    tCtx.fillStyle = '#fbd000';
     tCtx.font = 'bold 20px sans-serif';
     tCtx.textAlign = 'center';
     tCtx.fillText('Nyalakan Kamera / Pilih Foto', 0, 0);
   }
   tCtx.restore();
 
+  // Jika template PNG kustom ada, render murni tanpa ketumpuk bingkai bawaan!
   if (twibbonFrameImg) {
     tCtx.drawImage(twibbonFrameImg, 0, 0, W, H);
-  } else {
-    tCtx.strokeStyle = '#facc15';
+  } else if (twibbonTemplates.length === 0) {
+    tCtx.strokeStyle = '#fbd000';
     tCtx.lineWidth = 14;
     tCtx.strokeRect(14, 14, W - 28, H - 28);
-    tCtx.fillStyle = 'rgba(74, 12, 20, 0.88)';
+    tCtx.fillStyle = 'rgba(23, 37, 84, 0.9)';
     tCtx.fillRect(14, H - 126, W - 28, 112);
-    tCtx.fillStyle = '#facc15';
-    tCtx.font = 'bold 26px Cinzel, serif';
+    tCtx.fillStyle = '#fbd000';
+    tCtx.font = 'bold 24px Cinzel, serif';
     tCtx.textAlign = 'center';
     tCtx.fillText('THE WEDDING OF ' + appConfig.GROOM_SHORT_NAME.toUpperCase() + ' & ' + appConfig.BRIDE_SHORT_NAME.toUpperCase(), W / 2, H - 72);
     tCtx.fillStyle = '#ffffff';
     tCtx.font = '18px sans-serif';
-    tCtx.fillText(appConfig.AKAD_DATE, W / 2, H - 36);
+    tCtx.fillText(appConfig.HERO_DATE_TEXT, W / 2, H - 36);
   }
 
   twibbonAnimId = requestAnimationFrame(renderTwibbonLoop);
@@ -2436,7 +3061,7 @@ function downloadTwibbonResult() {
 }
 
 /* ============================================================================
-   10. WEDDING STUDIO ADMIN (THUMBNAIL PREVIEW, FLOATING VISUAL EDIT, WA, QR, PDF)
+   11. EXECUTIVE WEDDING STUDIO ADMIN (6 TAB LENGKAP)
    ============================================================================ */
 function handleSecretFooterTap() {
   secretTapCount++;
@@ -2519,24 +3144,25 @@ function showAdminDashboard() {
   dash.classList.add('flex');
 
   populateAdminConfigFields();
+  renderPhotoInspectorCards();
+  renderAdminTwibbonList();
   fetchAdminGuests();
+  renderAdminWishesModeration();
   updateAdminStatsSummary();
 }
 
 function switchAdminTab(tabName) {
-  const tabs = ['cms', 'media', 'guests', 'scanner', 'data'];
+  const tabs = ['cms', 'media', 'twibbon', 'guests', 'scanner', 'data'];
   tabs.forEach(t => {
     const btn = document.getElementById('atab-' + t);
     const panel = document.getElementById('apanel-' + t);
-    if (btn) {
-      btn.className =
-        t === tabName
-          ? 'px-3 py-1.5 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs'
-          : 'px-3 py-1.5 rounded-lg bg-stone-800 text-white font-extrabold text-xs';
-    }
+    if (btn) btn.classList.toggle('active', t === tabName);
     if (panel) panel.classList.toggle('hidden', t !== tabName);
   });
   if (tabName !== 'scanner') stopQrScanner();
+  if (tabName === 'media') renderPhotoInspectorCards();
+  if (tabName === 'twibbon') renderAdminTwibbonList();
+  if (tabName === 'scanner') renderAdminWishesModeration();
   if (tabName === 'data') updateAdminStatsSummary();
 }
 
@@ -2547,40 +3173,24 @@ function populateAdminConfigFields() {
       el.value = appConfig[key];
     }
   });
-  refreshAllMediaThumbnails();
-}
 
-function refreshAllMediaThumbnails() {
-  const mediaKeys = [
-    'PHOTO_GROOM',
-    'PHOTO_BRIDE',
-    'GALLERY_1',
-    'GALLERY_2',
-    'GALLERY_3',
-    'GALLERY_4',
-    'GALLERY_5',
-    'GALLERY_6',
-    'TWIBBON_URL'
-  ];
-  mediaKeys.forEach(key => {
-    const thumbEl = document.getElementById('thumb-' + key);
-    if (thumbEl) {
-      const converted = normalizeDriveImageUrl(appConfig[key] || '');
-      thumbEl.src = converted || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="%232b060c"/><text x="30" y="34" fill="%23facc15" font-size="9" font-family="sans-serif" text-anchor="middle">Kosong</text></svg>';
-    }
-  });
-}
-
-function handleAdminMediaInput(key) {
-  const inp = document.getElementById('cfg-' + key);
-  if (!inp) return;
-  const converted = normalizeDriveImageUrl(inp.value);
-  if (converted !== inp.value && converted.startsWith('https://lh3.googleusercontent.com/d/')) {
-    inp.value = converted;
+  // Sinkronkan Date-Time Picker Countdown dari COUNTDOWN_ISO
+  const picker = document.getElementById('cfg-COUNTDOWN_PICKER');
+  if (picker && appConfig.COUNTDOWN_ISO) {
+    const m = String(appConfig.COUNTDOWN_ISO).match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
+    if (m) picker.value = m[1];
   }
-  appConfig[key] = inp.value;
-  refreshAllMediaThumbnails();
-  applyConfigToDom();
+}
+
+function syncCountdownFromPicker() {
+  const picker = document.getElementById('cfg-COUNTDOWN_PICKER');
+  const isoInput = document.getElementById('cfg-COUNTDOWN_ISO');
+  if (picker && picker.value) {
+    const isoVal = picker.value + ':00+07:00';
+    if (isoInput) isoInput.value = isoVal;
+    appConfig.COUNTDOWN_ISO = isoVal;
+    applyConfigToDom();
+  }
 }
 
 function applyWorldThemePreview() {
@@ -2590,31 +3200,282 @@ function applyWorldThemePreview() {
   applyWorldThemeToElements(sel.value);
 }
 
-function applyPhotoFocusPreview() {
-  const gx = document.getElementById('cfg-GROOM_POS_X')?.value || 50;
-  const gy = document.getElementById('cfg-GROOM_POS_Y')?.value || 30;
-  const bx = document.getElementById('cfg-BRIDE_POS_X')?.value || 50;
-  const by = document.getElementById('cfg-BRIDE_POS_Y')?.value || 30;
+/* --- TAB 2: PHOTO INSPECTOR (UPLOAD FILE MANUAL + KOMPRESI + ZOOM + X/Y) --- */
+function compressImageFile(file, maxDim, preservePng, callback) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const cctx = c.getContext('2d');
+      cctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = preservePng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.78);
+      callback(dataUrl);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
-  appConfig.GROOM_POS_X = gx;
-  appConfig.GROOM_POS_Y = gy;
-  appConfig.BRIDE_POS_X = bx;
-  appConfig.BRIDE_POS_Y = by;
+function renderPhotoInspectorCards() {
+  const container = document.getElementById('photo-inspector-container');
+  if (!container) return;
+
+  container.innerHTML = PHOTO_SLOTS.map(slot => {
+    const curUrl = appConfig[slot.key] || '';
+    const curZoom = appConfig[slot.key + '_ZOOM'] || '100';
+    const curX = appConfig[slot.key + '_X'] || '50';
+    const curY = appConfig[slot.key + '_Y'] || '50';
+    const previewSrc = normalizeDriveImageUrl(curUrl);
+    const scaleVal = (Number(curZoom) || 100) / 100;
+
+    return (
+      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 space-y-3">' +
+        '<div class="flex items-start gap-3">' +
+          '<div class="photo-inspector-frame">' +
+            '<img id="pi-prev-' + slot.key + '" src="' + previewSrc + '" style="object-position:' + curX + '% ' + curY + '%; transform:scale(' + scaleVal + ');" onerror="handleDriveImgError(this, \'' + slot.label + '\')">' +
+          '</div>' +
+          '<div class="flex-1 min-w-0 space-y-2">' +
+            '<div class="text-xs font-extrabold text-white">' + slot.label + '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              '<label class="admin-btn admin-btn-primary py-1.5 px-2.5 text-[11px] cursor-pointer">' +
+                '<span>Upload Foto</span>' +
+                '<input type="file" accept="image/*" onchange="handlePhotoInspectorUpload(event, \'' + slot.key + '\')" class="hidden">' +
+              '</label>' +
+              '<button type="button" onclick="resetPhotoSlotTransform(\'' + slot.key + '\')" class="admin-btn admin-btn-ghost py-1.5 px-2.5 text-[11px]">Reset Ukuran</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div>' +
+          '<label class="admin-label">URL Foto / Link Google Drive</label>' +
+          '<input type="text" id="pi-url-' + slot.key + '" value="' + escapeHtml(curUrl) + '" oninput="handlePhotoInspectorUrlChange(\'' + slot.key + '\')" placeholder="Tempel link Google Drive atau Upload Foto di atas" class="admin-input">' +
+        '</div>' +
+
+        '<div class="grid grid-cols-3 gap-2 text-[10px]">' +
+          '<div>' +
+            '<label class="block text-sky-300 font-bold mb-0.5">Ukuran: <span id="pi-zval-' + slot.key + '">' + curZoom + '%</span></label>' +
+            '<input type="range" id="pi-zoom-' + slot.key + '" min="80" max="220" value="' + curZoom + '" oninput="handlePhotoInspectorTransform(\'' + slot.key + '\')" class="w-full accent-sky-400">' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-sky-300 font-bold mb-0.5">Posisi X: <span id="pi-xval-' + slot.key + '">' + curX + '%</span></label>' +
+            '<input type="range" id="pi-x-' + slot.key + '" min="0" max="100" value="' + curX + '" oninput="handlePhotoInspectorTransform(\'' + slot.key + '\')" class="w-full accent-sky-400">' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-sky-300 font-bold mb-0.5">Posisi Y: <span id="pi-yval-' + slot.key + '">' + curY + '%</span></label>' +
+            '<input type="range" id="pi-y-' + slot.key + '" min="0" max="100" value="' + curY + '" oninput="handlePhotoInspectorTransform(\'' + slot.key + '\')" class="w-full accent-sky-400">' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function handlePhotoInspectorUpload(e, key) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  showToast('Mengompresi & memuat foto...');
+  compressImageFile(file, 720, false, dataUrl => {
+    appConfig[key] = dataUrl;
+    const urlInp = document.getElementById('pi-url-' + key);
+    const prevImg = document.getElementById('pi-prev-' + key);
+    if (urlInp) urlInp.value = dataUrl;
+    if (prevImg) prevImg.src = dataUrl;
+    applyConfigToDom();
+    saveLocalConfigCache();
+    showToast('Foto berhasil diganti! Klik Simpan untuk sinkron ke database.');
+  });
+}
+
+function handlePhotoInspectorUrlChange(key) {
+  const inp = document.getElementById('pi-url-' + key);
+  if (!inp) return;
+  const converted = normalizeDriveImageUrl(inp.value);
+  if (converted !== inp.value && converted.startsWith('https://lh3.googleusercontent.com/d/')) {
+    inp.value = converted;
+  }
+  appConfig[key] = inp.value;
+  const prevImg = document.getElementById('pi-prev-' + key);
+  if (prevImg) prevImg.src = normalizeDriveImageUrl(inp.value);
   applyConfigToDom();
 }
 
+function handlePhotoInspectorTransform(key) {
+  const z = document.getElementById('pi-zoom-' + key)?.value || '100';
+  const x = document.getElementById('pi-x-' + key)?.value || '50';
+  const y = document.getElementById('pi-y-' + key)?.value || '50';
+
+  appConfig[key + '_ZOOM'] = z;
+  appConfig[key + '_X'] = x;
+  appConfig[key + '_Y'] = y;
+
+  const zv = document.getElementById('pi-zval-' + key);
+  const xv = document.getElementById('pi-xval-' + key);
+  const yv = document.getElementById('pi-yval-' + key);
+  if (zv) zv.innerText = z + '%';
+  if (xv) xv.innerText = x + '%';
+  if (yv) yv.innerText = y + '%';
+
+  const prevImg = document.getElementById('pi-prev-' + key);
+  if (prevImg) {
+    prevImg.style.objectPosition = x + '% ' + y + '%';
+    prevImg.style.transform = 'scale(' + Number(z) / 100 + ')';
+  }
+  applyConfigToDom();
+}
+
+function resetPhotoSlotTransform(key) {
+  appConfig[key + '_ZOOM'] = '100';
+  appConfig[key + '_X'] = '50';
+  appConfig[key + '_Y'] = '50';
+  renderPhotoInspectorCards();
+  applyConfigToDom();
+  showToast('Ukuran & posisi foto direset ke normal');
+}
+
+function handleSingleFileToConfig(e, key, maxDim) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  compressImageFile(file, maxDim || 180, true, dataUrl => {
+    appConfig[key] = dataUrl;
+    const inp = document.getElementById('cfg-' + key);
+    if (inp) inp.value = dataUrl;
+    preloadCustomCharacterSprites();
+    saveLocalConfigCache();
+    showToast('Sprite karakter PNG berhasil dimuat!');
+  });
+}
+
+/* --- TAB 3: MANAJEMEN MULTI-TWIBBON (TAMBAH UPLOAD / URL, SET DEFAULT, HAPUS) --- */
+function handleNewTwibbonFileSelect(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const lbl = document.getElementById('new-twibbon-file-label');
+  if (lbl) lbl.innerText = 'Memproses ' + file.name + '...';
+  compressImageFile(file, 960, true, dataUrl => {
+    pendingNewTwibbonDataUrl = dataUrl;
+    const urlInp = document.getElementById('new-twibbon-url');
+    if (urlInp) urlInp.value = '[File PNG Siap Ditambahkan: ' + file.name + ']';
+    if (lbl) lbl.innerText = 'Siap: ' + file.name;
+    showToast('File PNG Twibbon siap ditambahkan! Klik + Tambahkan Template.');
+  });
+}
+
+function addNewTwibbonTemplate() {
+  const nameInp = document.getElementById('new-twibbon-name');
+  const urlInp = document.getElementById('new-twibbon-url');
+  const name = (nameInp?.value || '').trim() || 'Twibbon #' + (twibbonTemplates.length + 1);
+  let url = pendingNewTwibbonDataUrl || (urlInp?.value || '').trim();
+
+  if (!url || url.startsWith('[File PNG')) {
+    showToast('Pilih file PNG atau tempel URL Twibbon terlebih dahulu');
+    return;
+  }
+
+  url = normalizeDriveImageUrl(url);
+  // Template baru otomatis masuk di urutan paling atas (Index 0 -> Default)
+  twibbonTemplates.unshift({
+    id: 'twib-' + Date.now(),
+    name,
+    url
+  });
+
+  syncTwibbonListToConfig();
+  pendingNewTwibbonDataUrl = '';
+  if (nameInp) nameInp.value = '';
+  if (urlInp) urlInp.value = '';
+  const lbl = document.getElementById('new-twibbon-file-label');
+  if (lbl) lbl.innerText = 'Pilih File PNG dari Perangkat';
+
+  renderAdminTwibbonList();
+  saveAdminConfig();
+  showToast('Template Twibbon "' + name + '" ditambahkan sebagai bingkai utama!');
+}
+
+function setDefaultTwibbonTemplate(idx) {
+  if (idx <= 0 || idx >= twibbonTemplates.length) return;
+  const chosen = twibbonTemplates.splice(idx, 1)[0];
+  twibbonTemplates.unshift(chosen);
+  syncTwibbonListToConfig();
+  renderAdminTwibbonList();
+  saveAdminConfig();
+  showToast('"' + chosen.name + '" dijadikan template Twibbon utama!');
+}
+
+function deleteTwibbonTemplate(idx) {
+  if (idx < 0 || idx >= twibbonTemplates.length) return;
+  const removed = twibbonTemplates.splice(idx, 1)[0];
+  syncTwibbonListToConfig();
+  renderAdminTwibbonList();
+  saveAdminConfig();
+  showToast('Template "' + removed.name + '" dihapus.');
+}
+
+function syncTwibbonListToConfig() {
+  appConfig.TWIBBON_LIST_JSON = JSON.stringify(twibbonTemplates);
+  appConfig.TWIBBON_URL = twibbonTemplates.length > 0 ? twibbonTemplates[0].url : '';
+  selectedTwibbonIdx = 0;
+  saveLocalConfigCache();
+}
+
+function renderAdminTwibbonList() {
+  const listEl = document.getElementById('admin-twibbon-list');
+  if (!listEl) return;
+  if (twibbonTemplates.length === 0) {
+    listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-900 rounded-xl border border-slate-700">Belum ada template Twibbon PNG kustom. Tambahkan di atas!</div>';
+    return;
+  }
+  listEl.innerHTML = twibbonTemplates
+    .map((tpl, idx) => {
+      const isDef = idx === 0;
+      return (
+        '<div class="twibbon-tpl-card ' + (isDef ? 'is-default' : '') + '">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            '<div class="twibbon-mini-thumb"><img src="' + normalizeDriveImageUrl(tpl.url) + '" alt="Twibbon"></div>' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-extrabold text-white truncate">' + escapeHtml(tpl.name) + '</div>' +
+              '<div class="text-[10px] ' + (isDef ? 'text-emerald-400 font-bold' : 'text-slate-400') + '">' +
+                (isDef ? 'Template Utama (Aktif Pertama Kali)' : 'Template Pilihan #' + (idx + 1)) +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            (!isDef ? '<button type="button" onclick="setDefaultTwibbonTemplate(' + idx + ')" class="admin-btn admin-btn-primary py-1.5 px-2.5 text-[11px]">Jadikan Utama</button>' : '') +
+            '<button type="button" onclick="deleteTwibbonTemplate(' + idx + ')" class="admin-btn admin-btn-danger py-1.5 px-2.5 text-[11px]">Hapus</button>' +
+          '</div>' +
+        '</div>'
+      );
+    })
+    .join('');
+}
+
+/* --- SIMPAN SELURUH PENGATURAN ADMIN (LOCAL + GOOGLE SHEETS) --- */
 async function saveAdminConfig() {
   const updates = {};
   Object.keys(DEFAULT_CONFIG).forEach(key => {
     const el = document.getElementById('cfg-' + key);
     if (el) {
-      updates[key] = el.value;
       appConfig[key] = el.value;
     }
+    updates[key] = appConfig[key];
   });
 
+  saveLocalConfigCache();
   applyConfigToDom();
-  showToast('Menyimpan pengaturan...');
+  showToast('Menyimpan seluruh pengaturan...');
 
   if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
     try {
@@ -2624,19 +3485,19 @@ async function saveAdminConfig() {
       });
       const data = await res.json();
       if (data && data.success) {
-        showToast('Seluruh pengaturan berhasil disimpan ke Google Sheets!');
+        showToast('Seluruh perubahan tersimpan permanen di Google Sheets!');
       } else {
-        showToast(data.message || 'Tersimpan secara lokal');
+        showToast(data.message || 'Tersimpan di browser lokal');
       }
     } catch (e) {
-      showToast('Tersimpan di tampilan lokal');
+      showToast('Tersimpan di browser lokal');
     }
   } else {
-    showToast('Pengaturan diperbarui di tampilan!');
+    showToast('Pengaturan berhasil diperbarui & tersimpan!');
   }
 }
 
-// Live Inline Visual Editor dengan Floating Toolbar
+/* --- LIVE INLINE VISUAL EDITOR + FLOATING TOOLBAR --- */
 function toggleInlineVisualEditor() {
   isInlineEditMode = true;
   inlineEditSnapshot = Object.assign({}, appConfig);
@@ -2692,7 +3553,7 @@ async function saveAndExitInlineEditor() {
   openAdminGate();
 }
 
-// Manajemen Daftar Tamu, Deteksi Duplikat WA & WhatsApp Blast
+/* --- TAB 4: TAMU SATUAN, MASSAL, DUPLIKAT WA, WA BLAST & SALIN LINK --- */
 async function fetchAdminGuests() {
   if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
     try {
@@ -2714,31 +3575,93 @@ async function fetchAdminGuests() {
   renderAdminGuestsList();
 }
 
+async function addSingleGuest() {
+  const nama = (document.getElementById('single-guest-name')?.value || '').trim();
+  const wa = (document.getElementById('single-guest-wa')?.value || '').replace(/[^0-9]/g, '');
+  const sesi = document.getElementById('single-guest-sesi')?.value || 'all';
+  if (!nama) {
+    showToast('Nama tamu wajib diisi');
+    return;
+  }
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'importGuests', pin: adminPinVerified, guests: [{ nama, wa, sesi }] })
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        adminGuestsCache = data.guests || adminGuestsCache;
+        document.getElementById('single-guest-name').value = '';
+        document.getElementById('single-guest-wa').value = '';
+        renderAdminGuestsList();
+        showToast('Tamu "' + nama + '" ditambahkan!');
+        return;
+      }
+    } catch (e) {}
+  }
+
+  const id = 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0');
+  adminGuestsCache.push({ id, nama, wa, sesi, status: 'Belum Hadir', waktu: '-' });
+  document.getElementById('single-guest-name').value = '';
+  document.getElementById('single-guest-wa').value = '';
+  renderAdminGuestsList();
+  showToast('Tamu "' + nama + '" ditambahkan!');
+}
+
+function buildGuestInviteUrl(g) {
+  const baseUrl = window.location.origin + window.location.pathname;
+  return (
+    baseUrl +
+    '?to=' +
+    encodeURIComponent(g.nama) +
+    '&guest=' +
+    encodeURIComponent(g.id) +
+    '&sesi=' +
+    encodeURIComponent(g.sesi || 'all')
+  );
+}
+
 function renderAdminGuestsList() {
   const listEl = document.getElementById('admin-guests-list');
   if (!listEl) return;
   const q = (document.getElementById('admin-guest-search')?.value || '').toLowerCase().trim();
-  const filtered = adminGuestsCache.filter(
-    g => !q || g.nama.toLowerCase().includes(q) || g.id.toLowerCase().includes(q)
-  );
+  const filtered = adminGuestsCache
+    .map((g, realIdx) => ({ g, realIdx }))
+    .filter(({ g }) => !q || g.nama.toLowerCase().includes(q) || g.id.toLowerCase().includes(q) || String(g.wa).includes(q));
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada data tamu.</div>';
+    return;
+  }
 
   listEl.innerHTML = filtered
-    .map((g, idx) => {
+    .map(({ g, realIdx }) => {
       const statusBadge =
         g.status === 'Hadir'
           ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Hadir (' + escapeHtml(g.waktu) + ')</span>'
-          : '<span class="px-2 py-0.5 rounded bg-stone-700 text-stone-300 text-[10px]">Belum Hadir</span>';
+          : '<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-[10px]">Belum Hadir</span>';
       return (
-        '<div class="bg-[#180307] border border-amber-400/20 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">' +
-          '<div>' +
-            '<div class="font-bold text-amber-200">' + escapeHtml(g.nama) + ' <span class="text-[10px] text-stone-400">(' + escapeHtml(g.id) + ' • Sesi: ' + escapeHtml(g.sesi) + ')</span></div>' +
-            '<div class="text-[11px] text-stone-400 mt-0.5">WA: ' + escapeHtml(g.wa || '-') + ' • ' + statusBadge + '</div>' +
+        '<div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="min-w-0">' +
+            '<div class="font-bold text-white text-xs">' + escapeHtml(g.nama) + ' <span class="text-[10px] text-sky-400">(' + escapeHtml(g.id) + ' • Sesi: ' + escapeHtml(g.sesi) + ')</span></div>' +
+            '<div class="text-[11px] text-slate-400 mt-0.5">WA: ' + escapeHtml(g.wa || '-') + ' • ' + statusBadge + '</div>' +
           '</div>' +
-          '<button type="button" onclick="sendWaInvite(' + idx + ')" class="pixel-btn bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-[11px] font-extrabold">Kirim WA</button>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button type="button" onclick="copyGuestInviteLink(' + realIdx + ')" class="admin-btn admin-btn-ghost py-1.5 px-2.5 text-[11px]">Salin Link</button>' +
+            '<button type="button" onclick="sendWaInvite(' + realIdx + ')" class="admin-btn admin-btn-success py-1.5 px-3 text-[11px]">Kirim WA</button>' +
+          '</div>' +
         '</div>'
       );
     })
     .join('');
+}
+
+function copyGuestInviteLink(idx) {
+  const g = adminGuestsCache[idx];
+  if (!g) return;
+  copyRawText(buildGuestInviteUrl(g), 'Link undangan ' + g.nama);
 }
 
 function filterAdminGuests() {
@@ -2788,7 +3711,7 @@ async function importBulkGuests() {
   });
   document.getElementById('bulk-guest-textarea').value = '';
   renderAdminGuestsList();
-  showToast(parsed.length + ' tamu ditambahkan!');
+  showToast(parsed.length + ' tamu berhasil diimpor!');
 }
 
 function detectDuplicateWa() {
@@ -2800,7 +3723,7 @@ function detectDuplicateWa() {
     else seen[g.wa] = true;
   });
   if (dups.length === 0) {
-    showToast('Tidak ditemukan nomor WA ganda!');
+    showToast('Aman! Tidak ditemukan nomor WA ganda.');
   } else {
     showToast('Nomor WA ganda terdeteksi: ' + dups.join(', '));
   }
@@ -2809,16 +3732,7 @@ function detectDuplicateWa() {
 function sendWaInvite(idx) {
   const g = adminGuestsCache[idx];
   if (!g) return;
-  const baseUrl = window.location.origin + window.location.pathname;
-  const inviteLink =
-    baseUrl +
-    '?to=' +
-    encodeURIComponent(g.nama) +
-    '&guest=' +
-    encodeURIComponent(g.id) +
-    '&sesi=' +
-    encodeURIComponent(g.sesi || 'all');
-
+  const inviteLink = buildGuestInviteUrl(g);
   const tpl = document.getElementById('wa-template-text')?.value || 'Undangan untuk {nama_tamu}: {link_undangan}';
   const msg = tpl.replace(/\{nama_tamu\}/g, g.nama).replace(/\{link_undangan\}/g, inviteLink);
   const waNumber = (g.wa || '').replace(/[^0-9]/g, '');
@@ -2828,7 +3742,7 @@ function sendWaInvite(idx) {
   window.open(waUrl, '_blank');
 }
 
-// QR Scanner Resepsionis
+/* --- TAB 5: QR SCANNER RESEPSIONIS + UNDO & MODERASI UCAPAN --- */
 let qrScannerStream = null;
 let qrScannerTimer = null;
 
@@ -2931,8 +3845,8 @@ function renderCheckinLiveLog() {
   logEl.innerHTML = checkinLogHistory
     .map(
       item =>
-        '<div class="bg-[#180307] border border-amber-400/20 rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">' +
-          '<span><strong>' + escapeHtml(item.nama) + '</strong> (' + escapeHtml(item.id) + ') - ' + escapeHtml(item.waktu) + '</span>' +
+        '<div class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">' +
+          '<span><strong class="text-white">' + escapeHtml(item.nama) + '</strong> (' + escapeHtml(item.id) + ') - ' + escapeHtml(item.waktu) + '</span>' +
           '<button type="button" onclick="undoGuestCheckIn(\'' + escapeHtml(item.id) + '\')" class="text-rose-400 underline font-bold">Undo</button>' +
         '</div>'
     )
@@ -2961,6 +3875,44 @@ async function undoGuestCheckIn(guestId) {
   showToast('Status check-in ' + guestId + ' dibatalkan');
 }
 
+function renderAdminWishesModeration() {
+  const wrap = document.getElementById('admin-wishes-list');
+  if (!wrap) return;
+  if (allLoadedWishes.length === 0) {
+    wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada ucapan masuk.</div>';
+    return;
+  }
+  wrap.innerHTML = allLoadedWishes
+    .map(
+      (w, idx) =>
+        '<div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex items-start justify-between gap-2 text-xs">' +
+          '<div class="min-w-0">' +
+            '<div class="font-bold text-white">' + escapeHtml(w.nama) + ' <span class="text-[10px] text-emerald-400">(' + escapeHtml(w.kehadiran) + ')</span></div>' +
+            '<p class="text-slate-300 mt-1">' + escapeHtml(w.ucapan) + '</p>' +
+          '</div>' +
+          '<button type="button" onclick="deleteWishModeration(' + idx + ', \'' + escapeHtml(w.id) + '\')" class="admin-btn admin-btn-danger py-1 px-2.5 text-[11px] shrink-0">Hapus</button>' +
+        '</div>'
+    )
+    .join('');
+}
+
+async function deleteWishModeration(idx, wishId) {
+  allLoadedWishes.splice(idx, 1);
+  totalWishesCount = Math.max(0, totalWishesCount - 1);
+  renderWishesList();
+  showToast('Ucapan dihapus.');
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL') && wishId) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteWish', pin: adminPinVerified, wishId })
+      });
+    } catch (e) {}
+  }
+}
+
+/* --- TAB 6: LAPORAN EXCEL/PDF, HAPUS DATA DEMO & RESET DATABASE (HAPUS) --- */
 function updateAdminStatsSummary() {
   const totalGuests = adminGuestsCache.length;
   const rsvpHadir = allLoadedWishes.filter(w => w.kehadiran === 'Hadir').length;
@@ -3001,7 +3953,7 @@ function exportReportExcel() {
   const blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'Laporan-Tamu-Ferry-Rahmah.xls';
+  link.download = 'Laporan-Tamu-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.xls';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -3026,13 +3978,17 @@ function exportReportPdf() {
       body: rows
     });
   }
-  doc.save('Laporan-Tamu-Ferry-Rahmah.pdf');
+  doc.save('Laporan-Tamu-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.pdf');
   showToast('Laporan PDF Landscape berhasil diunduh!');
 }
 
 async function clearDemoRows() {
   if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    showToast('Sambungkan GAS_WEB_APP_URL untuk membersihkan data demo di Google Sheets');
+    allLoadedWishes = allLoadedWishes.filter(w => !String(w.id).startsWith('RSVP-000'));
+    totalWishesCount = allLoadedWishes.length;
+    renderWishesList();
+    updateAdminStatsSummary();
+    showToast('Data contoh lokal dibersihkan! (Hubungkan GAS URL untuk sinkron Sheets)');
     return;
   }
   try {
@@ -3049,8 +4005,44 @@ async function clearDemoRows() {
   }
 }
 
+async function executeFullDatabaseReset() {
+  const inp = document.getElementById('reset-confirm-input');
+  const val = (inp?.value || '').trim().toUpperCase();
+  if (val !== 'HAPUS') {
+    showToast('Ketik kata HAPUS dengan benar untuk konfirmasi reset');
+    return;
+  }
+
+  allLoadedWishes = [];
+  totalWishesCount = 0;
+  leaderboardItems = [];
+  adminGuestsCache = [];
+  checkinLogHistory = [];
+  if (inp) inp.value = '';
+
+  renderWishesList();
+  renderLeaderboardList();
+  renderAdminGuestsList();
+  renderCheckinLiveLog();
+  updateAdminStatsSummary();
+
+  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'resetDatabase', pin: adminPinVerified })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Database berhasil direset total!');
+      return;
+    } catch (e) {}
+  }
+
+  showToast('Seluruh data RSVP, Tamu & Leaderboard lokal telah direset!');
+}
+
 /* ============================================================================
-   11. UTILITAS UMUM & BINDING KONTROL SENTUH + KEYBOARD
+   12. UTILITAS UMUM & BINDING KONTROL SENTUH + KEYBOARD
    ============================================================================ */
 function showToast(msg) {
   const toast = document.getElementById('toast-banner');
@@ -3094,6 +4086,9 @@ function bindTouchAndMouseControl(btnId, keyProp) {
 }
 
 window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
+    return;
+  }
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = true;
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = true;
