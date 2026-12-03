@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Super Wedding Bros: Ferry &amp; Rahmah</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Arcade Pixel + Clean Readable Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <!-- jsQR Library untuk QR Scanner Resepsionis di Admin Studio -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & PALET WARNA (5 REFERENSI GAMBAR)
+       - Overworld Sky Blue (#1D9BF0 / #38BDF8)
+       - Underground Royal Burgundy (#4A0C14 / #2B060C)
+       - Arcade Gold (#FACC15 / #F59E0B) & Heart Pink (#F43F5E)
+       ========================================================================== */
+    :root {
+      --sky-top: #1d9bf0;
+      --sky-mid: #38bdf8;
+      --grass-green: #22c55e;
+      --grass-dark: #15803d;
+      --soil-orange: #ea580c;
+      --burgundy-dark: #2b060c;
+      --burgundy-main: #4a0c14;
+      --burgundy-card: #5e111c;
+      --arcade-yellow: #facc15;
+      --arcade-amber: #f59e0b;
+      --heart-pink: #f43f5e;
+      --pixel-border: #181412;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: #160407;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.55;
+    }
+
+    .font-serif-royal {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* ==========================================================================
+       2. PIXEL ART BORDERS, CARDS & GLOSSY PILL BUTTONS (REFERENSI GAMBAR 1 & 2)
+       ========================================================================== */
+    .pixel-frame {
+      border: 4px solid var(--pixel-border);
+      box-shadow: 0 6px 0 var(--pixel-border);
+      border-radius: 16px;
+    }
+
+    .pixel-btn {
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 5px 0 var(--pixel-border);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pixel-btn:active, .pixel-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--pixel-border);
+    }
+
+    /* Glossy Pixel Pill Menu Buttons (Referensi Gambar 2) */
+    .glossy-pill {
+      position: relative;
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 5px 0 var(--pixel-border), inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .glossy-pill:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--pixel-border);
+    }
+
+    /* Stacked Arcade Title Text (Referensi Gambar 1: Kuning-Putih-Oranye-Pink) */
+    .arcade-title-gradient {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 42%, #ffffff 48%, #fb923c 55%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #181412) drop-shadow(0 -1px 0 #181412) drop-shadow(2px 0 0 #181412) drop-shadow(-2px 0 0 #181412);
+    }
+
+    /* Brick Pattern Divider (Referensi Gambar 5) */
+    .brick-bar {
+      height: 28px;
+      width: 100%;
+      background-color: #b45309;
+      background-image:
+        linear-gradient(335deg, #92400e 23px, transparent 23px),
+        linear-gradient(155deg, #78350f 23px, transparent 23px),
+        linear-gradient(335deg, #92400e 23px, transparent 23px),
+        linear-gradient(155deg, #78350f 23px, transparent 23px);
+      background-size: 58px 28px;
+      background-position: 0px 2px, 4px 16px, 29px 15px, 34px 2px;
+      border-top: 3px solid #181412;
+      border-bottom: 3px solid #181412;
+    }
+
+    .grass-soil-divider {
+      width: 100%;
+      height: 26px;
+      background: linear-gradient(180deg, #22c55e 0%, #22c55e 45%, #15803d 45%, #15803d 62%, #ea580c 62%, #ea580c 100%);
+      border-top: 3px solid #181412;
+      border-bottom: 3px solid #181412;
+    }
+
+    /* Question Block Countdown Box (Referensi Gambar 5) */
+    .q-block-box {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 3px solid #181412;
+      box-shadow: 0 4px 0 #181412, inset 0 2px 0 #fef08a;
+      border-radius: 10px;
+      position: relative;
+    }
+
+    .q-block-box::before, .q-block-box::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #78350f;
+      top: 4px;
+    }
+    .q-block-box::before { left: 4px; }
+    .q-block-box::after { right: 4px; }
+
+    /* Game Canvas */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Floating Animations */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-bob {
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin-disc {
+      animation: spinDisc 4s linear infinite;
+    }
+
+    /* Custom Retro Scrollbar */
+    .retro-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .retro-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+    }
+    .retro-scroll::-webkit-scrollbar-thumb {
+      background: #f59e0b;
+      border-radius: 8px;
+    }
+
+    /* Kunci Layar 100% Saat Mode Game Aktif (Anti-Scroll Tidak Sengaja) */
+    body.mode-game-locked {
+      overflow: hidden !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      touch-action: manipulation;
+    }
+
+    /* Animasi Kilau Halus pada Tombol Baca Cepat di Header Game */
+    @keyframes pulseGlowBtn {
+      0%, 100% { box-shadow: 0 4px 0 #181412, 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 4px 0 #181412, 0 0 0 6px rgba(250, 204, 21, 0); }
+    }
+    .btn-fast-attention {
+      animation: pulseGlowBtn 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-white selection:bg-amber-400 selection:text-stone-900">
+
+  <!-- Audio Pengiring Latar Belakang (URL bisa diubah lewat Admin Studio) -->
+  <audio id="bg-audio" loop preload="none"></audio>
+
+  <!-- ========================================================================
+       1. START SCREEN / COVER OVERWORLD SKY (REFERENSI GAMBAR 1, 2, 4, 5)
+       ======================================================================== -->
+  <section id="start-screen" class="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-gradient-to-b from-[#1d9bf0] via-[#38bdf8] to-[#7dd3fc]">
+    
+    <!-- Top Arcade HUD Bar (Referensi Gambar 1: 5 Hati Nyawa & World) -->
+    <div class="w-full max-w-lg mx-auto px-4 pt-3 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-1 text-base sm:text-lg drop-shadow-[0_2px_0_#181412]" title="5 Nyawa Cinta">
+        <span class="text-rose-500">♥</span>
+        <span class="text-rose-500">♥</span>
+        <span class="text-rose-500">♥</span>
+        <span class="text-rose-500">♥</span>
+        <span class="text-rose-500">♥</span>
+      </div>
+      <div class="text-right font-pixel text-[10px] sm:text-xs">
+        <div class="text-white drop-shadow-[0_2px_0_#181412]">WORLD 19-12</div>
+        <div class="text-amber-300 drop-shadow-[0_2px_0_#181412]">2026</div>
+      </div>
+    </div>
+
+    <!-- Main Cover Container -->
+    <div class="w-full max-w-md mx-auto px-4 my-auto py-2 flex flex-col items-center text-center">
+      
+      <!-- Judul Arcade Bertingkat (Referensi Gambar 1 & 5) -->
+      <div class="mb-2 animate-bob">
+        <div class="font-pixel text-[10px] sm:text-xs text-white tracking-widest drop-shadow-[0_2px_0_#181412] mb-1">
+          THE WEDDING OF
+        </div>
+        <h1 id="cover-couple-title" class="font-pixel text-xl sm:text-2xl arcade-title-gradient leading-snug">
+          FERRY &amp; RAHMAH
+        </h1>
+        <div id="cover-date-badge" class="inline-block mt-2 bg-amber-300 text-stone-950 font-pixel text-[9px] px-3 py-1.5 rounded-full border-2 border-stone-950 shadow-[0_3px_0_#181412]">
+          19 - 20 DESEMBER 2026 • BANDUNG
+        </div>
+      </div>
+
+      <!-- Chibi Pixel Wedding Couple SVG dengan Outline Hitam Crisp (Referensi Gambar 4) -->
+      <div class="my-2 relative flex items-center justify-center">
+        <svg class="w-48 h-36 sm:w-52 sm:h-40 drop-shadow-[0_5px_0_rgba(24,20,18,0.35)]" viewBox="0 0 160 125" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- Floating Heart Above -->
+          <path d="M74 6 h4 v4 h4 v-4 h4 v4 h4 v8 h-4 v4 h-4 v4 h-4 v-4 h-4 v-4 h-4 v-8 h4 z" fill="#181412"/>
+          <path d="M75 8 h2 v4 h4 v-4 h2 v2 h4 v6 h-4 v4 h-4 v4 h-4 v-4 h-4 v-4 h-4 v-6 h4 z" fill="#f43f5e"/>
+          <rect x="74" y="10" width="2" height="2" fill="#fda4af"/>
+
+          <!-- GROOM (Left - Ferry) with Crisp Dark Outline -->
+          <rect x="26" y="22" width="36" height="42" fill="#181412"/>
+          <rect x="22" y="30" width="44" height="28" fill="#181412"/>
+          <!-- Hair -->
+          <rect x="28" y="24" width="32" height="8" fill="#451a03"/>
+          <rect x="24" y="32" width="40" height="12" fill="#451a03"/>
+          <rect x="32" y="27" width="8" height="3" fill="#78350f"/>
+          <!-- Face -->
+          <rect x="28" y="44" width="32" height="20" fill="#fed7aa"/>
+          <rect x="24" y="48" width="4" height="8" fill="#fed7aa"/>
+          <!-- Eyes & Blush -->
+          <rect x="36" y="49" width="4" height="6" fill="#181412"/>
+          <rect x="37" y="50" width="1" height="2" fill="#ffffff"/>
+          <rect x="50" y="49" width="4" height="6" fill="#181412"/>
+          <rect x="51" y="50" width="1" height="2" fill="#ffffff"/>
+          <rect x="31" y="56" width="5" height="3" fill="#fda4af"/>
+          <rect x="53" y="56" width="5" height="3" fill="#fda4af"/>
+          <!-- Smile -->
+          <rect x="43" y="57" width="6" height="4" fill="#e11d48"/>
+          <!-- Suit Outline & Body -->
+          <rect x="26" y="64" width="36" height="44" fill="#181412"/>
+          <rect x="28" y="64" width="32" height="28" fill="#27272a"/>
+          <rect x="40" y="64" width="8" height="20" fill="#ffffff"/>
+          <rect x="39" y="65" width="10" height="5" fill="#e11d48"/>
+          <!-- Pants & Shoes -->
+          <rect x="30" y="92" width="12" height="14" fill="#18181b"/>
+          <rect x="46" y="92" width="12" height="14" fill="#18181b"/>
+          <rect x="26" y="106" width="16" height="7" fill="#181412"/>
+          <rect x="44" y="106" width="16" height="7" fill="#181412"/>
+          <rect x="28" y="106" width="12" height="5" fill="#78350f"/>
+          <rect x="46" y="106" width="12" height="5" fill="#78350f"/>
+
+          <!-- BRIDE (Right - Rahmah) with Crisp Dark Outline -->
+          <rect x="94" y="20" width="40" height="68" fill="#181412"/>
+          <rect x="90" y="28" width="50" height="60" fill="#181412"/>
+          <!-- Veil & Hair -->
+          <rect x="96" y="22" width="36" height="8" fill="#ffffff"/>
+          <rect x="92" y="30" width="46" height="56" fill="#f8fafc"/>
+          <rect x="96" y="30" width="32" height="16" fill="#451a03"/>
+          <!-- Flower Hairpin -->
+          <rect x="121" y="31" width="10" height="10" fill="#181412"/>
+          <rect x="122" y="32" width="8" height="8" fill="#e11d48"/>
+          <rect x="125" y="35" width="2" height="2" fill="#fef08a"/>
+          <!-- Face -->
+          <rect x="96" y="46" width="32" height="18" fill="#fed7aa"/>
+          <!-- Happy Eyes & Blush -->
+          <rect x="102" y="51" width="5" height="2" fill="#181412"/>
+          <rect x="116" y="51" width="5" height="2" fill="#181412"/>
+          <rect x="99" y="56" width="5" height="3" fill="#fda4af"/>
+          <rect x="120" y="56" width="5" height="3" fill="#fda4af"/>
+          <rect x="109" y="57" width="6" height="4" fill="#e11d48"/>
+          <!-- Wedding Dress with Outline -->
+          <rect x="94" y="64" width="36" height="14" fill="#181412"/>
+          <rect x="88" y="78" width="48" height="16" fill="#181412"/>
+          <rect x="84" y="94" width="56" height="14" fill="#181412"/>
+          <rect x="96" y="64" width="32" height="14" fill="#ffffff"/>
+          <rect x="90" y="78" width="44" height="26" fill="#ffffff"/>
+          <rect x="86" y="94" width="52" height="12" fill="#f1f5f9"/>
+          <rect x="96" y="76" width="32" height="2" fill="#fda4af"/>
+
+          <!-- Center Pixel Heart Held Together with Dark Outline -->
+          <path d="M66 66 h8 v4 h4 v-4 h8 v4 h4 v12 h-4 v4 h-4 v4 h-4 v4 h-4 v-4 h-4 v-4 h-4 v-4 h-4 v-12 h4 z" fill="#181412"/>
+          <path d="M68 68 h6 v4 h4 v-4 h6 v4 h4 v10 h-4 v4 h-4 v4 h-4 v4 h-4 v-4 h-4 v-4 h-4 v-4 h-4 v-10 h4 z" fill="#ef4444"/>
+          <rect x="69" y="70" width="3" height="3" fill="#fecaca"/>
+        </svg>
+      </div>
+
+      <!-- Guest Name Card (Parameter ?to=Nama+Tamu) -->
+      <div class="pixel-frame bg-[#fffdf7] text-stone-900 w-full p-3.5 mb-3.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500">Kepada Yth. Bapak/Ibu/Saudara/i:</div>
+        <div id="cover-guest-name" class="text-base sm:text-lg font-extrabold text-[#7f1d1d] mt-0.5">Tamu Undangan</div>
+        <div id="cover-session-badge" class="hidden mt-1 inline-block bg-amber-200 text-stone-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-stone-900">
+          Semua Sesi Acara
+        </div>
+      </div>
+
+      <!-- Primary Start Buttons -->
+      <div class="w-full space-y-2.5 mb-3">
+        <button id="btn-press-start" class="glossy-pill w-full py-3.5 px-4 bg-[#16a34a] hover:bg-[#15803d] text-white font-pixel text-xs sm:text-sm flex items-center justify-center gap-2.5">
+          <span>▶ PRESS START (MAIN GAME)</span>
+        </button>
+
+        <button id="btn-fast-mode" class="glossy-pill w-full py-3 px-4 bg-[#f59e0b] hover:bg-[#d97706] text-stone-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+          <span>📜 Mode Baca Cepat (Tanpa Game)</span>
+        </button>
+      </div>
+
+      <!-- Glossy Pixel Pill Menu (Referensi Gambar 2) -->
+      <div class="w-full grid grid-cols-2 gap-2 text-left">
+        <button onclick="enterDirectUndangan('section-ucapan')" class="glossy-pill bg-[#f59e0b] px-3 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412]">💬 Ucapan</span>
+          <span id="pill-badge-ucapan" class="bg-[#b45309] border-2 border-[#181412] px-1.5 py-0.5 rounded text-[10px] font-extrabold">3</span>
+        </button>
+
+        <button onclick="enterDirectUndangan('section-jadwal')" class="glossy-pill bg-[#0284c7] px-3 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412]">📅 Jadwal</span>
+          <span class="bg-[#0369a1] border-2 border-[#181412] px-1.5 py-0.5 rounded text-[10px] font-extrabold">2</span>
+        </button>
+
+        <button onclick="enterDirectUndangan('section-leaderboard')" class="glossy-pill bg-[#dc2626] px-3 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412]">🏆 Top Skor</span>
+          <span id="pill-badge-skor" class="bg-[#991b1b] border-2 border-[#181412] px-1.5 py-0.5 rounded text-[10px] font-extrabold">★</span>
+        </button>
+
+        <button onclick="openAdminGate()" class="glossy-pill bg-[#334155] px-3 py-2 flex items-center justify-between text-white">
+          <span class="font-pixel text-[9px] drop-shadow-[0_1px_0_#181412]">⚙ Admin</span>
+          <span class="w-3.5 h-3.5 rounded-sm bg-rose-500 border-2 border-[#181412]"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Overworld Grass & Soil Strip (Referensi Gambar 1 & 3) -->
+    <div class="w-full mt-3">
+      <div class="grass-soil-divider"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       2. ARENA GAME PLATFORMER (SUPER MARIO WORLD 16-BIT + LOCKED VIEWPORT)
+       ======================================================================== -->
+  <section id="game-arena" class="hidden fixed inset-0 z-40 flex-col w-full h-screen h-[100dvh] overflow-hidden bg-[#38bdf8]">
+    
+    <!-- Top Arcade HUD (Referensi Gambar 1: 5 Hearts + Score + Tombol Baca Cepat Jelas) -->
+    <header class="w-full bg-[#181412] text-white px-2.5 sm:px-3 py-2 border-b-2 border-stone-800 flex items-center justify-between gap-2 z-20 shrink-0">
+      <!-- Hearts & Score -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div id="hud-hearts" class="flex items-center gap-0.5 text-sm sm:text-base shrink-0" title="Nyawa Pemain">
+          <span class="text-rose-500">♥</span>
+          <span class="text-rose-500">♥</span>
+          <span class="text-rose-500">♥</span>
+          <span class="text-rose-500">♥</span>
+          <span class="text-rose-500">♥</span>
+        </div>
+        <div class="font-pixel text-[8px] sm:text-[10px] truncate">
+          <span class="text-stone-400 hidden sm:inline">SCORE:</span>
+          <span id="hud-score" class="text-amber-300">000</span>
+        </div>
+        <div id="hud-star-badge" class="hidden bg-amber-300 text-stone-950 font-pixel text-[7px] px-1.5 py-0.5 rounded border border-black animate-pulse">
+          ★ SUPER
+        </div>
+      </div>
+
+      <!-- Quick Controls + Prominent Tombol Baca Cepat -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-game-sound" class="pixel-btn bg-sky-500 text-white px-2 py-1.5 rounded-lg text-xs font-bold" title="Suara">
+          🔊
+        </button>
+        <button id="btn-game-pause" class="pixel-btn bg-stone-600 text-white px-2 py-1.5 rounded-lg text-xs font-extrabold" title="Menu Jeda">
+          ⏸
+        </button>
+        <button onclick="switchToFastMode('underground-invitation')" class="pixel-btn btn-fast-attention bg-amber-400 hover:bg-amber-300 text-stone-950 px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold flex items-center gap-1">
+          <span>📜</span>
+          <span>Baca Cepat</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mini World Progress Map Bar (Selalu Terlihat di Mobile & Desktop) -->
+    <div class="w-full bg-[#241c18] border-b-4 border-black px-3 py-1.5 z-20 shrink-0">
+      <div class="max-w-2xl mx-auto">
+        <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-extrabold text-stone-400 mb-1">
+          <span id="mprog-1" class="text-amber-300">👤 Profil</span>
+          <span id="mprog-2">📖 Kisah (0/3)</span>
+          <span id="mprog-3">📅 Jadwal</span>
+          <span id="mprog-4">🎁 Hadiah</span>
+          <span id="mprog-5">🏰 Kastil</span>
+        </div>
+        <div class="relative w-full h-2 bg-stone-800 rounded-full border border-black overflow-hidden">
+          <div id="world-progress-fill" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-150" style="width: 3%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Dunia Game -->
+    <div id="canvas-container" class="relative flex-1 w-full overflow-hidden">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Floating Hint Banner Dinamis -->
+      <div id="game-hint-banner" class="absolute top-2.5 left-1/2 -translate-x-1/2 bg-stone-950/85 text-amber-200 border border-amber-400/60 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold pointer-events-none whitespace-nowrap shadow-md">
+        ▶ Jalan ke kanan &amp; sundul Blok [?] pertama di depanmu!
+      </div>
+
+      <!-- MISSION BRIEFING OVERLAY (PANDUAN SINGKAT AGAR TAMU TIDAK BINGUNG) -->
+      <div id="mission-briefing-overlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-stone-950/80 backdrop-blur-sm p-4">
+        <div class="pixel-frame bg-[#fffdf7] text-stone-900 w-full max-w-sm p-4 sm:p-5 text-center space-y-3">
+          <div class="inline-block bg-rose-600 text-white font-pixel text-[8px] px-2.5 py-1 rounded-full border-2 border-stone-950">
+            MISI UNDANGAN GAME
+          </div>
+          <h3 class="font-pixel text-xs sm:text-sm text-stone-950 leading-relaxed">
+            BANTU FERRY MENEMUI RAHMAH DI KASTIL!
+          </h3>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-3 text-left space-y-2 text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="bg-stone-800 text-white font-pixel text-[9px] px-2 py-1 rounded shrink-0">◀ ▶</span>
+              <span>Gerakkan Ferry jalan ke kanan &amp; kiri.</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="bg-rose-600 text-white font-pixel text-[9px] px-2 py-1 rounded shrink-0">▲</span>
+              <span>Lompati jurang, injak musuh, &amp; sundul blok <strong>[?] [1] [2] [3]</strong> untuk membuka info undangan!</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="bg-amber-400 text-stone-950 font-pixel text-[9px] px-2 py-1 rounded shrink-0">★</span>
+              <span>Ambil <strong>Bintang Cinta</strong> agar Ferry bersinar kebal &amp; cepat!</span>
+            </div>
+          </div>
+
+          <button onclick="startMissionPlay()" class="glossy-pill w-full py-3 bg-[#16a34a] hover:bg-[#15803d] text-white font-pixel text-[10px] sm:text-xs">
+            ▶ SIAP MAIN SEKARANG!
+          </button>
+
+          <button onclick="switchToFastMode('underground-invitation')" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-stone-900 font-extrabold text-[11px]">
+            📜 Mau Langsung Baca Info Saja? Klik Baca Cepat
+          </button>
+        </div>
+      </div>
+
+      <!-- LAYAR GAME OVER ARCADE (PERSIS REFERENSI GAMBAR 1: 1000799216.jpg) -->
+      <div id="game-over-overlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-[#1d9bf0]/95 backdrop-blur-sm p-4 text-center">
+        <div class="w-full max-w-sm flex flex-col items-center">
+          <div class="font-pixel text-xs text-white drop-shadow-[0_2px_0_#181412] mb-2">
+            NYAWA HABIS!
+          </div>
+          <div class="font-pixel text-3xl sm:text-4xl arcade-title-gradient leading-tight mb-4">
+            GAME<br>OVER
+          </div>
+          <div class="font-pixel text-xs sm:text-sm text-amber-300 drop-shadow-[0_2px_0_#181412] mb-4">
+            TRY AGAIN ?
+          </div>
+          <div class="flex flex-col gap-2.5 w-52 font-pixel text-xs">
+            <button onclick="restartGameLevel()" class="pixel-btn bg-amber-300 hover:bg-amber-200 text-stone-950 py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+              <span>▶ YES</span>
+            </button>
+            <button onclick="switchToFastMode('underground-invitation')" class="pixel-btn bg-white hover:bg-stone-100 text-stone-950 py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+              <span>NO (BACA CEPAT)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kontrol Sentuh Mobile (D-Pad + Lompat + Masuk Pipa) -->
+    <footer class="w-full bg-[#181412] border-t-4 border-black px-3 py-2.5 flex items-center justify-between gap-2 z-20 shrink-0">
+      <!-- D-Pad Kiri, Bawah (Pipa), Kanan -->
+      <div class="flex items-center gap-2">
+        <button id="btn-left" class="pixel-btn w-14 h-13 sm:w-16 sm:h-14 py-3 rounded-xl bg-stone-700 text-white font-pixel text-sm flex items-center justify-center">
+          ◀
+        </button>
+        <button id="btn-down" class="pixel-btn w-13 h-13 sm:w-14 sm:h-14 py-3 px-3 rounded-xl bg-emerald-700 text-white font-pixel text-xs flex items-center justify-center" title="Masuk Pipa Rahasia">
+          ▼
+        </button>
+        <button id="btn-right" class="pixel-btn w-14 h-13 sm:w-16 sm:h-14 py-3 rounded-xl bg-stone-700 text-white font-pixel text-sm flex items-center justify-center">
+          ▶
+        </button>
+      </div>
+
+      <!-- Status Pos Aktif -->
+      <div id="hud-pos-badge" class="hidden sm:inline-block bg-amber-400 text-stone-950 font-pixel text-[8px] px-2.5 py-1.5 rounded-lg border-2 border-black">
+        STAGE 1: AWAL PETUALANGAN
+      </div>
+
+      <!-- Tombol Lompat -->
+      <button id="btn-jump" class="pixel-btn px-5 sm:px-7 py-3.5 rounded-xl bg-rose-600 text-white font-pixel text-xs sm:text-sm flex items-center justify-center gap-1.5">
+        <span>▲ LOMPAT</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ========================================================================
+       3. UNDANGAN VERTIKAL OVERWORLD-TO-UNDERGROUND (REFERENSI GAMBAR 5)
+       Nuansa Royal Burgundy (#4A0C14) + Bata Terakota + Blok [?] + VIP QR Pass
+       ======================================================================== -->
+  <main id="underground-invitation" class="hidden w-full bg-[#2b060c] pb-24">
+    
+    <!-- Top Banner Kembali ke Game -->
+    <div class="sticky top-0 z-30 bg-[#181412]/95 backdrop-blur-md border-b-2 border-amber-400/40 px-4 py-2.5 flex items-center justify-between max-w-xl mx-auto">
+      <button onclick="returnToGameArena()" class="pixel-btn bg-emerald-500 text-white font-pixel text-[9px] px-3 py-2 rounded-lg flex items-center gap-1.5">
+        <span>🎮 MAIN GAME</span>
+      </button>
+      <div class="font-pixel text-[9px] text-amber-300">
+        SKOR KAMU: <span id="inv-score-display">000</span>
+      </div>
+      <button onclick="openTwibbonModal()" class="pixel-btn bg-amber-400 text-stone-950 font-extrabold text-xs px-3 py-1.5 rounded-lg">
+        📸 Twibbon
+      </button>
+    </div>
+
+    <!-- Container Tengah Maksimal 540px agar Proporsional di HP & Desktop -->
+    <div class="max-w-xl mx-auto shadow-2xl border-x-4 border-[#181412]">
+
+      <!-- BAGIAN ATAS: OVERWORLD SKY PROFIL MEMPELAI (REFERENSI GAMBAR 5 KIRI) -->
+      <div class="bg-gradient-to-b from-[#38bdf8] to-[#7dd3fc] px-5 pt-8 pb-6 text-center text-stone-950 relative overflow-hidden">
+        <div class="font-pixel text-[10px] text-white drop-shadow-[0_2px_0_#181412] mb-1">WALIMATUL 'URSY</div>
+        <h2 class="font-pixel text-xl sm:text-2xl arcade-title-gradient mb-4">THE WEDDING</h2>
+
+        <!-- Framed Portraits Mempelai dengan Hati Pixel di Tengah (Foto Google Drive) -->
+        <div class="flex items-center justify-center gap-3 sm:gap-5 my-4">
+          <!-- Foto Mempelai Pria (Drive ID: 14UG0A83377SSCJpsuS69999OjMA0rCFN) -->
+          <div class="flex flex-col items-center w-36 sm:w-40">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border-4 border-[#181412] shadow-[0_5px_0_#181412] overflow-hidden bg-amber-100">
+              <img id="img-groom" src="https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800" data-drive-id="14UG0A83377SSCJpsuS69999OjMA0rCFN" alt="Ferry" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Ferry')">
+            </div>
+            <div id="txt-groom-short" class="font-pixel text-[10px] text-white drop-shadow-[0_2px_0_#181412] mt-2.5">FERRY</div>
+          </div>
+
+          <!-- Pixel Heart Center -->
+          <div class="text-2xl sm:text-3xl text-rose-500 drop-shadow-[0_3px_0_#181412] animate-bob">
+            ❤️
+          </div>
+
+          <!-- Foto Mempelai Wanita (Drive ID: 12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol) -->
+          <div class="flex flex-col items-center w-36 sm:w-40">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border-4 border-[#181412] shadow-[0_5px_0_#181412] overflow-hidden bg-amber-100">
+              <img id="img-bride" src="https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800" data-drive-id="12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol" alt="Rahmah" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Rahmah')">
+            </div>
+            <div id="txt-bride-short" class="font-pixel text-[10px] text-white drop-shadow-[0_2px_0_#181412] mt-2.5">RAHMAH</div>
+          </div>
+        </div>
+
+        <div class="font-pixel text-[9px] text-white drop-shadow-[0_2px_0_#181412] mt-2">LET'S CELEBRATE LOVE</div>
+        <div id="txt-hero-date" class="font-pixel text-[10px] text-amber-200 drop-shadow-[0_2px_0_#181412] mt-1">19 - 20 DESEMBER 2026</div>
+
+        <!-- Detail Nama Lengkap & Orang Tua -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div class="pixel-frame bg-[#fffdf7] p-3.5">
+            <div class="text-[10px] font-extrabold uppercase text-rose-800">Mempelai Pria</div>
+            <div id="txt-groom-full" class="font-extrabold text-sm text-stone-900 mt-0.5">Ferry Pratama, S.Kom.</div>
+            <div id="txt-groom-parents" class="text-xs text-stone-600 mt-1">Putra Pertama Bpk. Hendra Wijaya &amp; Ibu Ratna Dewi</div>
+            <a id="link-groom-ig" href="https://instagram.com/ferrypratama" target="_blank" class="inline-block mt-2 text-[11px] font-bold text-rose-700 underline">@ferrypratama</a>
+          </div>
+
+          <div class="pixel-frame bg-[#fffdf7] p-3.5">
+            <div class="text-[10px] font-extrabold uppercase text-rose-800">Mempelai Wanita</div>
+            <div id="txt-bride-full" class="font-extrabold text-sm text-stone-900 mt-0.5">Rahmah Aulia Putri, S.Pd.</div>
+            <div id="txt-bride-parents" class="text-xs text-stone-600 mt-1">Putri Bungsu Bpk. Ahmad Fauzi &amp; Ibu Siti Aminah</div>
+            <a id="link-bride-ig" href="https://instagram.com/rahmaahaulia" target="_blank" class="inline-block mt-2 text-[11px] font-bold text-rose-700 underline">@rahmaahaulia</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transisi Bata Terakota Overworld -> Underground (Referensi Gambar 5) -->
+      <div class="brick-bar"></div>
+
+      <!-- BAGIAN BAWAH TANAH: ROYAL BURGUNDY UNDERGROUND (REFERENSI GAMBAR 5) -->
+      <div class="bg-gradient-to-b from-[#4a0c14] via-[#3b0710] to-[#260409] px-5 py-8 space-y-8 text-amber-50">
+
+        <!-- Kutipan Suci & Mutiara Kata -->
+        <div class="bg-[#5e111c]/80 border-2 border-amber-400/40 rounded-2xl p-5 text-center shadow-lg">
+          <p id="txt-quote" class="text-xs sm:text-sm italic text-amber-100/90 leading-relaxed">
+            "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya... (QS. Ar-Rum: 21)"
+          </p>
+          <div class="my-3 border-t border-amber-400/20"></div>
+          <p id="txt-ali-quote" class="text-xs text-amber-300 font-semibold">
+            "Apa yang menjadi takdirmu, akan menemukan jalannya untuk menemukanmu." — Ali Bin Abu Thalib
+          </p>
+        </div>
+
+        <!-- 4 Kotak Countdown Blok [?] (Referensi Gambar 5 Kanan) -->
+        <div class="text-center">
+          <div class="font-pixel text-[10px] text-amber-300 mb-3">COUNTDOWN MENUJU HARI-H</div>
+          <div class="grid grid-cols-4 gap-2.5 max-w-sm mx-auto">
+            <div class="q-block-box py-3 px-1 text-stone-950">
+              <div id="cd-day" class="font-pixel text-base sm:text-lg">00</div>
+              <div class="font-pixel text-[8px] mt-1">DAY</div>
+            </div>
+            <div class="q-block-box py-3 px-1 text-stone-950">
+              <div id="cd-hour" class="font-pixel text-base sm:text-lg">00</div>
+              <div class="font-pixel text-[8px] mt-1">HOUR</div>
+            </div>
+            <div class="q-block-box py-3 px-1 text-stone-950">
+              <div id="cd-min" class="font-pixel text-base sm:text-lg">00</div>
+              <div class="font-pixel text-[8px] mt-1">MIN</div>
+            </div>
+            <div class="q-block-box py-3 px-1 text-stone-950">
+              <div id="cd-sec" class="font-pixel text-base sm:text-lg">00</div>
+              <div class="font-pixel text-[8px] mt-1">SEC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jadwal Acara & Vertical Event Timeline (Referensi Gambar 5) -->
+        <div id="section-jadwal" class="space-y-4">
+          <div class="text-center">
+            <div class="font-pixel text-xs text-amber-300">DATE &amp; VENUE</div>
+            <p id="txt-venue-address" class="text-xs text-amber-100/80 mt-1">
+              Grand Ballroom Taman Kencana, Jl. Merdeka No. 88, Bandung
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Kartu Akad Nikah -->
+            <div id="card-akad" class="bg-[#5e111c] border-2 border-amber-400/50 rounded-2xl p-4">
+              <div class="font-pixel text-[10px] text-amber-300 mb-1.5">🕌 AKAD NIKAH</div>
+              <div id="txt-akad-date" class="font-extrabold text-sm text-white">Sabtu, 19 Desember 2026</div>
+              <div id="txt-akad-time" class="text-xs text-amber-200 font-semibold mt-0.5">08.00 WIB - Selesai</div>
+              <p class="text-[11px] text-amber-100/75 mt-2">Grand Ballroom Taman Kencana, Bandung</p>
+            </div>
+
+            <!-- Kartu Resepsi -->
+            <div id="card-resepsi" class="bg-[#5e111c] border-2 border-amber-400/50 rounded-2xl p-4">
+              <div class="font-pixel text-[10px] text-amber-300 mb-1.5">🎉 RESEPSI</div>
+              <div id="txt-resepsi-date" class="font-extrabold text-sm text-white">Minggu, 20 Desember 2026</div>
+              <div id="txt-resepsi-time" class="text-xs text-amber-200 font-semibold mt-0.5">10.00 WIB - Selesai</div>
+              <p class="text-[11px] text-amber-100/75 mt-2">Grand Ballroom Taman Kencana, Bandung</p>
+            </div>
+          </div>
+
+          <!-- Vertical Timeline (Referensi Gambar 5 Kiri) -->
+          <div class="bg-[#38070e] border-2 border-amber-400/30 rounded-2xl p-4">
+            <div class="font-pixel text-[10px] text-center text-amber-300 mb-4">TIMELINE RANGKAIAN</div>
+            <div class="space-y-3 max-w-xs mx-auto text-xs">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">💍</span>
+                <div class="border-l-2 border-amber-400/50 pl-3">
+                  <div class="font-bold text-amber-200">19 Des • 08.00 WIB</div>
+                  <div class="text-amber-100/80">Prosesi Akad Nikah</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-lg">📸</span>
+                <div class="border-l-2 border-amber-400/50 pl-3">
+                  <div class="font-bold text-amber-200">19 Des • 10.00 WIB</div>
+                  <div class="text-amber-100/80">Sesi Foto Keluarga &amp; Sahabat</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🍽️</span>
+                <div class="border-l-2 border-amber-400/50 pl-3">
+                  <div class="font-bold text-amber-200">20 Des • 10.00 WIB</div>
+                  <div class="text-amber-100/80">Resepsi &amp; Jamuan Tamu</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🎸</span>
+                <div class="border-l-2 border-amber-400/50 pl-3">
+                  <div class="font-bold text-amber-200">Sabtu &amp; Minggu</div>
+                  <div class="text-amber-100/80">Hiburan Pentas Live Music</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Navigasi Pipa Maps & Kalender -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <a id="btn-google-maps" href="https://maps.google.com/?q=Grand+Ballroom+Taman+Kencana+Bandung" target="_blank" class="glossy-pill bg-[#16a34a] py-3 px-4 text-center font-extrabold text-xs text-white flex items-center justify-center gap-2">
+              <span>📍 Buka Google Maps</span>
+            </a>
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=The+Wedding+of+Ferry+%26+Rahmah&dates=20261219T010000Z/20261220T080000Z&details=Pernikahan+Ferry+Pratama+%26+Rahmah+Aulia+Putri&location=Grand+Ballroom+Taman+Kencana+Bandung" target="_blank" class="glossy-pill bg-[#0284c7] py-3 px-4 text-center font-extrabold text-xs text-white flex items-center justify-center gap-2">
+              <span>🗓️ Simpan ke Kalender</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kisah Cinta 3 Babak -->
+        <div class="space-y-3">
+          <div class="font-pixel text-xs text-center text-amber-300">LOVE STORY (3 BABAK)</div>
+          <div class="bg-[#5e111c] border-2 border-amber-400/40 rounded-2xl p-4 space-y-3">
+            <div class="border-l-4 border-amber-400 pl-3">
+              <div id="txt-story1-title" class="font-extrabold text-xs text-amber-300">Babak I: Pertemuan Tak Terduga (2022)</div>
+              <p id="txt-story1-desc" class="text-xs text-amber-100/85 mt-1">Berawal dari proyek kolaborasi yang mempertemukan dua insan berbeda karakter, obrolan ringan berubah menjadi diskusi hangat tentang mimpi dan masa depan.</p>
+            </div>
+            <div class="border-l-4 border-amber-400 pl-3">
+              <div id="txt-story2-title" class="font-extrabold text-xs text-amber-300">Babak II: Janji &amp; Lamaran (Oktober 2025)</div>
+              <p id="txt-story2-desc" class="text-xs text-amber-100/85 mt-1">Setelah melewati jarak, kesibukan, dan saling menguatkan dalam suka maupun duka, pada Oktober 2025 Ferry meminang Rahmah di hadapan kedua keluarga.</p>
+            </div>
+            <div class="border-l-4 border-amber-400 pl-3">
+              <div id="txt-story3-title" class="font-extrabold text-xs text-amber-300">Babak III: Menuju Pelaminan (Desember 2026)</div>
+              <p id="txt-story3-desc" class="text-xs text-amber-100/85 mt-1">Dengan memohon ridho Allah SWT, kedua keluarga bersatu mengiringi langkah kami menuju ikrar suci pernikahan pada 19 - 20 Desember 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Galeri Foto Prewedding (6 Foto Google Drive dalam Bingkai Emas Retro - Referensi Gambar 5) -->
+        <div class="space-y-3">
+          <div class="font-pixel text-xs text-center text-amber-300">GALLERY MEMORIES</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="aspect-square rounded-xl border-4 border-amber-400 shadow-[0_4px_0_#181412] overflow-hidden bg-stone-900">
+              <img id="img-gal-1" src="https://lh3.googleusercontent.com/d/1T4gKx7nAWixdKkkrkZQCC4tR48UpU2Fq=w800" data-drive-id="1T4gKx7nAWixdKkkrkZQCC4tR48UpU2Fq" alt="Galeri 1" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Foto 1')">
+            </div>
+            <div class="aspect-square rounded-xl border-4 border-amber-400 shadow-[0_4px_0_#181412] overflow-hidden bg-stone-900">
+              <img id="img-gal-2" src="https://lh3.googleusercontent.com/d/1uQ6JB_dnqdCC4gWFtNzRx08QPYal7Agn=w800" data-drive-id="1uQ6JB_dnqdCC4gWFtNzRx08QPYal7Agn" alt="Galeri 2" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Foto 2')">
+            </div>
+            <div class="aspect-square rounded-xl border-4 border-amber-400 shadow-[0_4px_0_#181412] overflow-hidden bg-stone-900">
+              <img id="img-gal-3" src="https://lh3.googleusercontent.com/d/1kPgS0OubixHFyzNE10Vohqapa3aSSUeK=w800" data-drive-id="1kPgS0OubixHFyzNE10Vohqapa3aSSUeK" alt="Galeri 3" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Foto 3')">
+            </div>
+            <div class="aspect-square rounded-xl border-4 border-amber-400 shadow-[0_4px_0_#181412] overflow-hidden bg-stone-900">
+              <img id="img-gal-4" src="https://lh3.googleusercontent.com/d/1PsTxh2CWQBhOg05xpmxOyBG2AM5TEP3n=w800" data-drive-id="1PsTxh2CWQBhOg05xpmxOyBG2AM5TEP3n" alt="Galeri 4" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Foto 4')">
+            </div>
+            <div class="aspect-square rounded-xl border-4 border-amber-400 shadow-[0_4px_0_#181412] overflow-hidden bg-stone-900">
+              <img id="img-gal-5" src="https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800" data-drive-id="14UG0A83377SSCJpsuS69999OjMA0rCFN" alt="Galeri 5" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Foto 5')">
+            </div>
+            <div class="aspect-square rounded-xl border-4 border-amber-400 shadow-[0_4px_0_#181412] overflow-hidden bg-stone-900">
+              <img id="img-gal-6" src="https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800" data-drive-id="12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol" alt="Galeri 6" class="w-full h-full object-cover" onerror="handleDriveImgError(this, 'Foto 6')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Amplop Digital & Kado Fisik -->
+        <div class="space-y-3">
+          <div class="font-pixel text-xs text-center text-amber-300">AMPLOP DIGITAL</div>
+          <div class="bg-[#5e111c] border-2 border-amber-400/40 rounded-2xl p-4 space-y-3">
+            <p class="text-xs text-amber-100/80 text-center">
+              Doa restu Anda adalah karunia terindah bagi kami. Jika ingin mengirimkan tanda kasih:
+            </p>
+
+            <!-- Rekening 1 -->
+            <div class="bg-[#2b060c] border border-amber-400/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div id="txt-bank1-name" class="text-[11px] font-extrabold text-amber-300">BANK BCA</div>
+                <div id="txt-bank1-num" class="text-base font-extrabold text-white tracking-wider">7740192834</div>
+                <div id="txt-bank1-owner" class="text-xs text-amber-100/75">a.n. Ferry Pratama</div>
+              </div>
+              <button onclick="copyTextFromEl('txt-bank1-num', 'Rekening BCA Ferry')" class="pixel-btn bg-amber-400 text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold">
+                Salin
+              </button>
+            </div>
+
+            <!-- Rekening 2 -->
+            <div class="bg-[#2b060c] border border-amber-400/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div id="txt-bank2-name" class="text-[11px] font-extrabold text-amber-300">BANK MANDIRI</div>
+                <div id="txt-bank2-num" class="text-base font-extrabold text-white tracking-wider">1300084920112</div>
+                <div id="txt-bank2-owner" class="text-xs text-amber-100/75">a.n. Rahmah Aulia Putri</div>
+              </div>
+              <button onclick="copyTextFromEl('txt-bank2-num', 'Rekening Mandiri Rahmah')" class="pixel-btn bg-amber-400 text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold">
+                Salin
+              </button>
+            </div>
+
+            <!-- Kado Fisik -->
+            <div class="bg-[#2b060c] border border-amber-400/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-extrabold text-amber-300">📦 KIRIM KADO FISIK</div>
+                <div id="txt-gift-address" class="text-xs text-amber-100/80 mt-0.5">Jl. Merdeka No. 88, Kec. Sumur Bandung, Kota Bandung</div>
+              </div>
+              <button onclick="copyTextFromEl('txt-gift-address', 'Alamat kirim kado')" class="pixel-btn bg-amber-400 text-stone-950 px-3 py-2 rounded-lg text-xs font-extrabold shrink-0">
+                Salin
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIP Pixel Guest Pass + QR Code Check-In -->
+        <div class="bg-[#5e111c] border-4 border-amber-400 rounded-2xl p-5 text-center shadow-xl">
+          <div class="font-pixel text-[10px] text-amber-300 mb-1">🎟️ VIP PIXEL GUEST PASS</div>
+          <p class="text-xs text-amber-100/80 mb-3">Tunjukkan QR Code ini di meja penerima tamu saat hari acara:</p>
+          <div class="bg-white p-3 rounded-xl inline-block border-4 border-[#181412] shadow-[0_4px_0_#181412]">
+            <img id="vip-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=GUEST-0001" alt="VIP QR Code" class="w-36 h-36 block">
+          </div>
+          <div id="vip-guest-id" class="font-pixel text-[10px] text-amber-300 mt-2.5">ID: GUEST-0001</div>
+          <div id="vip-guest-name" class="text-sm font-extrabold text-white mt-0.5">Tamu Undangan</div>
+        </div>
+
+        <!-- Live Leaderboard Top Skor Game -->
+        <div id="section-leaderboard" class="bg-[#38070e] border-2 border-amber-400/50 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div class="font-pixel text-[10px] text-amber-300">🏆 LIVE LEADERBOARD</div>
+            <button onclick="refreshLeaderboard()" class="text-[11px] font-bold text-amber-300 underline">↻ Refresh</button>
+          </div>
+          <div id="leaderboard-list" class="space-y-2 text-xs">
+            <!-- Diisi otomatis dari Google Sheets / Default -->
+          </div>
+        </div>
+
+        <!-- Castle Archway & Formulir RSVP + Buku Ucapan (Referensi Gambar 5 Kanan Bawah) -->
+        <div id="section-ucapan" class="space-y-4 pt-2">
+          <!-- Castle Stone Archway Decoration -->
+          <div class="flex flex-col items-center">
+            <div class="w-36 h-24 bg-slate-700 border-4 border-[#181412] rounded-t-full flex flex-col items-center justify-end p-2 relative">
+              <span class="text-rose-500 text-xs absolute top-2 animate-bob">❤️</span>
+              <span class="text-2xl">🤵👰</span>
+            </div>
+            <div class="w-full h-4 bg-slate-500 border-2 border-[#181412]"></div>
+          </div>
+
+          <!-- Form RSVP -->
+          <div class="bg-[#5e111c] border-2 border-amber-400/50 rounded-2xl p-5">
+            <div class="font-pixel text-xs text-center text-amber-300 mb-4">KONFIRMASI RSVP &amp; DOA</div>
+            <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-amber-200 mb-1">Nama Anda</label>
+                <input type="text" id="rsvp-input-name" required placeholder="Masukkan nama lengkap..." class="w-full bg-[#2b060c] border-2 border-amber-400/40 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-amber-400 outline-none">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-amber-200 mb-1">Kehadiran</label>
+                  <select id="rsvp-input-status" class="w-full bg-[#2b060c] border-2 border-amber-400/40 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                    <option value="Hadir">Hadir</option>
+                    <option value="Tidak Hadir">Berhalangan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-200 mb-1">Jumlah Tamu</label>
+                  <select id="rsvp-input-pax" class="w-full bg-[#2b060c] border-2 border-amber-400/40 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                    <option value="1">1 Orang</option>
+                    <option value="2">2 Orang</option>
+                    <option value="3">3 Orang</option>
+                    <option value="4">4 Orang</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-amber-200 mb-1">Ucapan &amp; Doa Restu</label>
+                <textarea id="rsvp-input-wish" rows="3" required placeholder="Tuliskan doa restu untuk Ferry &amp; Rahmah..." class="w-full bg-[#2b060c] border-2 border-amber-400/40 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-amber-400 outline-none"></textarea>
+              </div>
+
+              <!-- Pill Button RSVP (Referensi Gambar 5 Kanan Bawah) -->
+              <button type="submit" id="btn-submit-rsvp" class="glossy-pill w-full py-3.5 rounded-full bg-[#e11d48] hover:bg-[#be123c] text-white font-pixel text-xs">
+                💌 KIRIM RSVP
+              </button>
+            </form>
+
+            <!-- Daftar Ucapan Tamu -->
+            <div class="mt-6 pt-4 border-t border-amber-400/20">
+              <div class="text-xs font-extrabold text-amber-300 mb-3">
+                Doa Restu Sahabat &amp; Keluarga (<span id="ucapan-total-count">3</span>)
+              </div>
+              <div id="ucapan-list-container" class="space-y-2.5 max-h-80 overflow-y-auto retro-scroll pr-1">
+                <!-- Di-render via JS -->
+              </div>
+              <button id="btn-load-more-ucapan" onclick="loadMoreUcapan()" class="hidden mt-3 w-full py-2 rounded-xl border border-amber-400/50 text-xs font-bold text-amber-300 hover:bg-amber-400/10">
+                Muat Lebih Banyak Ucapan...
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Penutup (Ketuk 3x untuk Masuk Admin Studio) -->
+        <footer class="text-center pt-4 pb-6 space-y-2">
+          <div class="text-xs text-amber-100/75">
+            Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+          </div>
+          <div id="secret-admin-trigger" onclick="handleSecretFooterTap()" class="font-pixel text-sm text-amber-300 pt-2 cursor-pointer select-none">
+            FERRY &amp; RAHMAH
+          </div>
+          <div class="text-[11px] text-amber-100/50">
+            Super Wedding Bros Edition • 2026
+          </div>
+        </footer>
+
+      </div>
+    </div>
+
+    <!-- Floating Bottom 4 Circular Icons (Referensi Gambar 5: Music, Photo, Share, RSVP) -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-4 bg-[#181412]/90 backdrop-blur-md px-5 py-2.5 rounded-full border-2 border-amber-400/50 shadow-2xl">
+      <button onclick="toggleMusicPlayback()" class="flex flex-col items-center text-amber-200 hover:text-white">
+        <span id="nav-music-icon" class="w-9 h-9 rounded-full border-2 border-amber-300 flex items-center justify-center text-sm">🎵</span>
+        <span class="text-[9px] mt-0.5 font-semibold">music</span>
+      </button>
+
+      <button onclick="openTwibbonModal()" class="flex flex-col items-center text-amber-200 hover:text-white">
+        <span class="w-9 h-9 rounded-full border-2 border-amber-300 flex items-center justify-center text-sm">📷</span>
+        <span class="text-[9px] mt-0.5 font-semibold">photo</span>
+      </button>
+
+      <button onclick="shareInvitationLink()" class="flex flex-col items-center text-amber-200 hover:text-white">
+        <span class="w-9 h-9 rounded-full border-2 border-amber-300 flex items-center justify-center text-sm">📤</span>
+        <span class="text-[9px] mt-0.5 font-semibold">share</span>
+      </button>
+
+      <button onclick="scrollToRsvpForm()" class="flex flex-col items-center text-amber-200 hover:text-white">
+        <span class="w-9 h-9 rounded-full border-2 border-amber-300 flex items-center justify-center text-sm">💌</span>
+        <span class="text-[9px] mt-0.5 font-semibold">RSVP</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- ========================================================================
+       4. MODAL DIALOG GAME (POS CERITA BERURUTAN, KUIS KASTIL & STAGE CLEAR)
+       ======================================================================== -->
+  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="pixel-frame bg-[#fffdf7] text-stone-900 w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-[#7f1d1d] text-white px-4 py-3 border-b-4 border-[#181412] flex items-center justify-between">
+        <span id="gmodal-title" class="font-pixel text-[10px] text-amber-300">POS INFORMASI</span>
+        <button onclick="closeGameModal()" class="bg-[#181412] text-white w-7 h-7 rounded-lg font-bold text-xs">✕</button>
+      </div>
+      <div id="gmodal-body" class="p-4 overflow-y-auto retro-scroll text-xs sm:text-sm space-y-3">
+        <!-- Konten modal dinamis -->
+      </div>
+      <div id="gmodal-footer" class="p-3 bg-amber-100 border-t-2 border-stone-300">
+        <button onclick="closeGameModal()" class="pixel-btn w-full py-3 rounded-xl bg-emerald-500 text-white font-pixel text-[10px]">
+          LANJUT PETUALANGAN ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       5. MODAL PHOTO BOOTH TWIBBON 9:16 (KAMERA DEPAN/BELAKANG + LIVE FRAME)
+       ======================================================================== -->
+  <div id="twibbon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/85 backdrop-blur-sm">
+    <div class="pixel-frame bg-[#2b060c] text-white w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden border-amber-400">
+      <div class="bg-[#4a0c14] px-4 py-3 border-b-2 border-amber-400/40 flex items-center justify-between">
+        <span class="font-pixel text-[10px] text-amber-300">📸 PHOTO BOOTH TWIBBON 9:16</span>
+        <button onclick="closeTwibbonModal()" class="bg-stone-900 text-white w-7 h-7 rounded-lg font-bold text-xs">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto retro-scroll flex flex-col items-center space-y-3">
+        <!-- Area Kanvas Twibbon 9:16 dengan Live Frame Overlay -->
+        <div class="relative w-56 aspect-[9/16] bg-stone-950 rounded-2xl border-4 border-amber-400 overflow-hidden shadow-xl">
+          <video id="twibbon-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          <canvas id="twibbon-canvas" width="540" height="960" class="w-full h-full object-cover"></canvas>
+          <img id="twibbon-live-overlay" src="" alt="" class="absolute inset-0 w-full h-full object-fill pointer-events-none hidden">
+        </div>
+
+        <!-- Kontrol Kamera Depan/Belakang & Jepret -->
+        <div class="grid grid-cols-2 gap-2 w-full">
+          <button onclick="startTwibbonCamera()" class="pixel-btn bg-emerald-600 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold">
+            📷 Nyalakan Kamera
+          </button>
+          <button onclick="switchTwibbonCamera()" class="pixel-btn bg-sky-600 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold">
+            🔄 Depan / Belakang
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 w-full">
+          <button onclick="captureTwibbonPhoto()" class="pixel-btn bg-rose-600 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold">
+            ✨ Jepret Foto
+          </button>
+          <label class="pixel-btn bg-amber-400 text-stone-950 py-2.5 px-3 rounded-xl text-xs font-extrabold text-center cursor-pointer">
+            🖼️ Pilih Galeri
+            <input type="file" accept="image/*" onchange="handleTwibbonUpload(event)" class="hidden">
+          </label>
+        </div>
+
+        <button onclick="downloadTwibbonResult()" class="glossy-pill w-full py-3 bg-[#16a34a] text-white font-pixel text-[10px]">
+          ⬇️ UNDUH FOTO TWIBBON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       6. WEDDING STUDIO ADMIN MODAL (PIN, CMS CONFIG, TAMU WA & QR SCANNER)
+       ======================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden flex-col bg-[#160407] text-white overflow-hidden">
+    <!-- Admin Header -->
+    <div class="bg-[#4a0c14] border-b-4 border-[#181412] px-4 py-3 flex items-center justify-between">
+      <div class="font-pixel text-[10px] sm:text-xs text-amber-300">⚙️ WEDDING STUDIO ADMIN</div>
+      <button onclick="closeAdminModal()" class="pixel-btn bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold">
+        Keluar ✕
+      </button>
+    </div>
+
+    <!-- Layar Login PIN Admin -->
+    <div id="admin-pin-screen" class="flex-1 flex flex-col items-center justify-center p-6 max-w-sm mx-auto w-full text-center">
+      <div class="text-3xl mb-3">🔐</div>
+      <div class="font-pixel text-xs text-amber-300 mb-2">VERIFIKASI PIN ADMIN</div>
+      <p class="text-xs text-amber-100/75 mb-4">Masukkan PIN pengelola untuk mengubah undangan, mengelola tamu, atau membuka QR Scanner.</p>
+      <input type="password" id="admin-pin-input" placeholder="Masukkan PIN..." class="w-full bg-[#2b060c] border-2 border-amber-400 rounded-xl px-4 py-3 text-center font-pixel text-sm text-white mb-3 outline-none">
+      <button onclick="verifyAdminLogin()" class="glossy-pill w-full py-3 bg-[#16a34a] text-white font-pixel text-xs">
+        MASUK STUDIO ▶
+      </button>
+    </div>
+
+    <!-- Dashboard Admin Terbuka -->
+    <div id="admin-dashboard" class="hidden flex-1 flex-col overflow-hidden">
+      <!-- Admin Tabs -->
+      <div class="bg-[#2b060c] px-3 py-2 border-b border-amber-400/30 flex flex-wrap gap-2">
+        <button onclick="switchAdminTab('cms')" id="atab-cms" class="px-3 py-1.5 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs">1. Edit Undangan</button>
+        <button onclick="switchAdminTab('guests')" id="atab-guests" class="px-3 py-1.5 rounded-lg bg-stone-800 text-white font-extrabold text-xs">2. Tamu &amp; Link WA</button>
+        <button onclick="switchAdminTab('scanner')" id="atab-scanner" class="px-3 py-1.5 rounded-lg bg-stone-800 text-white font-extrabold text-xs">3. QR Scanner</button>
+        <button onclick="switchAdminTab('data')" id="atab-data" class="px-3 py-1.5 rounded-lg bg-stone-800 text-white font-extrabold text-xs">4. Skor &amp; Data</button>
+      </div>
+
+      <!-- Tab Content Scrollable -->
+      <div class="flex-1 overflow-y-auto retro-scroll p-4 max-w-3xl mx-auto w-full space-y-4">
+        
+        <!-- TAB 1: CMS EDIT KONFIGURASI -->
+        <div id="apanel-cms" class="space-y-3">
+          <div class="bg-[#2b060c] border border-amber-400/40 rounded-2xl p-4 space-y-3">
+            <div class="font-extrabold text-sm text-amber-300">Data Mempelai &amp; Acara</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-amber-200 mb-1">Nama Lengkap Pria</label>
+                <input type="text" id="cfg-GROOM_FULL_NAME" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">Nama Panggilan Pria</label>
+                <input type="text" id="cfg-GROOM_SHORT_NAME" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">Nama Lengkap Wanita</label>
+                <input type="text" id="cfg-BRIDE_FULL_NAME" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">Nama Panggilan Wanita</label>
+                <input type="text" id="cfg-BRIDE_SHORT_NAME" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">Tanggal &amp; Jam Akad</label>
+                <input type="text" id="cfg-AKAD_DATE" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">Tanggal &amp; Jam Resepsi</label>
+                <input type="text" id="cfg-RESEPSI_DATE" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-amber-200 mb-1">Alamat Lokasi &amp; Link Google Maps</label>
+                <input type="text" id="cfg-MAPS_URL" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">URL Foto Pria</label>
+                <input type="text" id="cfg-PHOTO_GROOM" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">URL Foto Wanita</label>
+                <input type="text" id="cfg-PHOTO_BRIDE" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">URL Audio MP3 Pengiring</label>
+                <input type="text" id="cfg-AUDIO_URL" placeholder="https://.../lagu-pernikahan.mp3" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-amber-200 mb-1">URL Bingkai Twibbon PNG (Transparan)</label>
+                <input type="text" id="cfg-TWIBBON_URL" placeholder="https://.../twibbon.png" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white">
+              </div>
+            </div>
+            <button onclick="saveAdminConfig()" class="glossy-pill w-full py-3 bg-[#16a34a] text-white font-pixel text-xs mt-2">
+              💾 SIMPAN PERUBAHAN KE GOOGLE SHEETS
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: IMPOR TAMU & GENERATOR LINK WA -->
+        <div id="apanel-guests" class="hidden space-y-3">
+          <div class="bg-[#2b060c] border border-amber-400/40 rounded-2xl p-4 space-y-3 text-xs">
+            <div class="font-extrabold text-sm text-amber-300">Tambah / Impor Daftar Tamu</div>
+            <p class="text-amber-100/75">Format per baris: <strong>Nama Tamu, No WA (628...), Sesi (all/1/2)</strong></p>
+            <textarea id="bulk-guest-textarea" rows="3" placeholder="Budi Santoso, 6281234567890, all&#10;Keluarga Bpk. Ahmad, 6281298765432, 2" class="w-full bg-stone-900 border border-stone-700 rounded-xl p-3 text-white"></textarea>
+            <button onclick="importBulkGuests()" class="pixel-btn bg-amber-400 text-stone-950 px-4 py-2.5 rounded-xl font-extrabold">
+              ➕ Tambahkan ke Daftar Tamu
+            </button>
+          </div>
+
+          <div class="bg-[#2b060c] border border-amber-400/40 rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sm text-amber-300">Daftar Tamu &amp; Kirim WA</span>
+              <button onclick="fetchAdminGuests()" class="text-amber-300 underline">↻ Muat Ulang</button>
+            </div>
+            <div id="admin-guests-list" class="space-y-2 max-h-72 overflow-y-auto">
+              <!-- Diisi daftar tamu -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: QR SCANNER RESEPSIONIS -->
+        <div id="apanel-scanner" class="hidden space-y-3">
+          <div class="bg-[#2b060c] border border-amber-400/40 rounded-2xl p-4 text-center space-y-3 text-xs">
+            <div class="font-extrabold text-sm text-amber-300">Pemindai QR Code Meja Penerima Tamu</div>
+            <div class="w-60 h-60 mx-auto bg-black rounded-2xl border-4 border-amber-400 overflow-hidden relative">
+              <video id="qr-scanner-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+              <canvas id="qr-scanner-canvas" class="hidden"></canvas>
+            </div>
+            <div class="flex justify-center gap-2">
+              <button onclick="startQrScanner()" class="pixel-btn bg-emerald-600 text-white px-4 py-2 rounded-xl font-extrabold">📷 Mulai Scan</button>
+              <button onclick="stopQrScanner()" class="pixel-btn bg-stone-700 text-white px-4 py-2 rounded-xl font-extrabold">⏹ Stop</button>
+            </div>
+            <div class="flex gap-2 max-w-sm mx-auto pt-2">
+              <input type="text" id="manual-guest-id" placeholder="Ketik ID Tamu (misal GUEST-0001)" class="flex-1 bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-white uppercase">
+              <button onclick="processGuestCheckIn(document.getElementById('manual-guest-id').value)" class="pixel-btn bg-amber-400 text-stone-950 px-4 py-2 rounded-xl font-extrabold">Check-In</button>
+            </div>
+            <div id="qr-scan-result" class="p-3 rounded-xl bg-stone-900 text-amber-300 font-bold hidden"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SKOR & PENGELOLAAN DATA -->
+        <div id="apanel-data" class="hidden space-y-3 text-xs">
+          <div class="bg-[#2b060c] border border-amber-400/40 rounded-2xl p-4 space-y-3">
+            <div class="font-extrabold text-sm text-amber-300">Bersihkan Data Demo Bawaan</div>
+            <p class="text-amber-100/75">Menghapus baris contoh bawaan (`Is_Demo = TRUE`) di Google Sheets tanpa menghapus data asli tamu.</p>
+            <button onclick="clearDemoRows()" class="pixel-btn bg-rose-600 text-white px-4 py-2.5 rounded-xl font-extrabold">
+              🧹 Bersihkan Data Demo
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       7. TOAST NOTIFICATION (PENGGANTI ALERT)
+       ======================================================================== -->
+  <div id="toast-banner" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 hidden bg-[#181412] text-amber-300 border-2 border-amber-400 px-4 py-2.5 rounded-full text-xs font-bold shadow-2xl whitespace-nowrap">
+    Notifikasi
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT ENGINE: PIXEL-ART SPRITES + OBSTACLE GAME + DRIVE PHOTOS + API
+       ======================================================================== -->
+  <script>
+    /**
+     * ========================================================================
+     * 1. KONFIGURASI API GOOGLE APPS SCRIPT & DATA MEMPELAI FERRY & RAHMAH
+     * Tempelkan URL Web App (/exec) dari Google Apps Script di bawah ini!
+     * ========================================================================
+     */
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfB3QLSLDCZbhokWYrrbqnLDl6KyB4FAxiGvBiFceyWDudxI65n1wAKTwq9dlPLas8/exec';
+
+    function isBackendConfigured() {
+      return Boolean(
+        GAS_WEB_APP_URL &&
+        GAS_WEB_APP_URL.startsWith('https://script.google.com/') &&
+        !GAS_WEB_APP_URL.includes('PASTE_URL_WEB_APP')
+      );
+    }
+
+    const DRIVE_PHOTOS = {
+      groom: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
+      bride: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
+      gal1: 'https://lh3.googleusercontent.com/d/1T4gKx7nAWixdKkkrkZQCC4tR48UpU2Fq=w800',
+      gal2: 'https://lh3.googleusercontent.com/d/1uQ6JB_dnqdCC4gWFtNzRx08QPYal7Agn=w800',
+      gal3: 'https://lh3.googleusercontent.com/d/1kPgS0OubixHFyzNE10Vohqapa3aSSUeK=w800',
+      gal4: 'https://lh3.googleusercontent.com/d/1PsTxh2CWQBhOg05xpmxOyBG2AM5TEP3n=w800'
+    };
+
+    const CONFIG = {
+      GAME_TITLE: 'SUPER WEDDING BROS.',
+      GROOM_FULL_NAME: 'Ferry Pratama, S.Kom.',
+      GROOM_SHORT_NAME: 'Ferry',
+      GROOM_PARENTS: 'Putra Pertama Bpk. Hendra Wijaya & Ibu Ratna Dewi',
+      GROOM_IG: '@ferrypratama',
+      BRIDE_FULL_NAME: 'Rahmah Aulia Putri, S.Pd.',
+      BRIDE_SHORT_NAME: 'Rahmah',
+      BRIDE_PARENTS: 'Putri Bungsu Bpk. Ahmad Fauzi & Ibu Siti Aminah',
+      BRIDE_IG: '@rahmaahaulia',
+      QUOTE_TEXT: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya... (QS. Ar-Rum: 21)',
+      ALI_QUOTE: 'Apa yang menjadi takdirmu, akan menemukan jalannya untuk menemukanmu. — Ali Bin Abu Thalib',
+      AKAD_DATE: 'Sabtu, 19 Desember 2026',
+      AKAD_TIME: '08.00 WIB - Selesai',
+      RESEPSI_DATE: 'Minggu, 20 Desember 2026',
+      RESEPSI_TIME: '10.00 WIB - Selesai',
+      COUNTDOWN_ISO: '2026-12-19T08:00:00+07:00',
+      VENUE_ADDRESS: 'Grand Ballroom Taman Kencana, Jl. Merdeka No. 88, Bandung',
+      MAPS_URL: 'https://maps.google.com/?q=Grand+Ballroom+Taman+Kencana+Bandung',
+      STORY_1_TITLE: 'Babak I: Pertemuan Tak Terduga (2022)',
+      STORY_1_DESC: 'Berawal dari proyek kolaborasi yang mempertemukan dua insan berbeda karakter, obrolan ringan berubah menjadi diskusi hangat tentang mimpi dan masa depan.',
+      STORY_2_TITLE: 'Babak II: Janji & Lamaran (Oktober 2025)',
+      STORY_2_DESC: 'Setelah melewati jarak, kesibukan, dan saling menguatkan dalam suka maupun duka, pada Oktober 2025 Ferry meminang Rahmah di hadapan kedua keluarga.',
+      STORY_3_TITLE: 'Babak III: Menuju Pelaminan (Desember 2026)',
+      STORY_3_DESC: 'Dengan memohon ridho Allah SWT, kedua keluarga bersatu mengiringi langkah kami menuju ikrar suci pernikahan pada 19 - 20 Desember 2026.',
+      BANK_1_NAME: 'BCA',
+      BANK_1_NUMBER: '7740192834',
+      BANK_1_OWNER: 'Ferry Pratama',
+      BANK_2_NAME: 'MANDIRI',
+      BANK_2_NUMBER: '1300084920112',
+      BANK_2_OWNER: 'Rahmah Aulia Putri',
+      GIFT_ADDRESS: 'Jl. Merdeka No. 88, Kec. Sumur Bandung, Kota Bandung',
+      PHOTO_GROOM: DRIVE_PHOTOS.groom,
+      PHOTO_BRIDE: DRIVE_PHOTOS.bride,
+      GALLERY_1: DRIVE_PHOTOS.gal1,
+      GALLERY_2: DRIVE_PHOTOS.gal2,
+      GALLERY_3: DRIVE_PHOTOS.gal3,
+      GALLERY_4: DRIVE_PHOTOS.gal4,
+      GALLERY_5: DRIVE_PHOTOS.groom,
+      GALLERY_6: DRIVE_PHOTOS.bride,
+      AUDIO_URL: '',
+      TWIBBON_URL: ''
+    };
+
+    const guestInfo = {
+      name: 'Tamu Undangan',
+      id: 'GUEST-0001',
+      sesi: 'all'
+    };
+
+    let ucapanItems = [
+      {
+        timestamp: '19/12/2026 08:30',
+        nama: 'Bpk. Ahmad Fauzi & Keluarga',
+        kehadiran: 'Hadir',
+        pax: '2',
+        ucapan: 'Barakallahu lakuma wa baraka alaika wa jamaa bainakuma fii khoir. Semoga menjadi keluarga sakinah mawaddah warahmah untuk Ferry & Rahmah.'
+      },
+      {
+        timestamp: '19/12/2026 09:15',
+        nama: 'Dimas Pratama',
+        kehadiran: 'Hadir',
+        pax: '1',
+        ucapan: 'Keren parah undangannya versi game Super Mario! Selamat menempuh hidup baru Ferry & Rahmah!'
+      },
+      {
+        timestamp: '19/12/2026 10:05',
+        nama: 'Nadia & Partner',
+        kehadiran: 'Hadir',
+        pax: '2',
+        ucapan: 'Akhirnya sah juga! Doa terbaik untuk kalian berdua, sampai ketemu di pelaminan!'
+      }
+    ];
+    let ucapanOffset = 0;
+
+    let leaderboardItems = [
+      { nama: 'Dimas Pratama', totalSkor: 390 },
+      { nama: 'Nadia Putri', totalSkor: 340 },
+      { nama: 'Raka Wijaya', totalSkor: 280 }
+    ];
+
+    /**
+     * Fallback bertingkat untuk foto Google Drive agar tidak pernah pecah
+     */
+    function handleDriveImgError(imgEl, label) {
+      const driveId = imgEl.getAttribute('data-drive-id');
+      const stage = imgEl.getAttribute('data-fallback-stage') || '0';
+      if (driveId && stage === '0') {
+        imgEl.setAttribute('data-fallback-stage', '1');
+        imgEl.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w800';
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = 'https://placehold.co/400x400/4a0c14/facc15?text=' + encodeURIComponent(label || 'Foto');
+      }
+    }
+
+    /**
+     * ========================================================================
+     * 2. RETRO 8-BIT AUDIO SYNTHESIZER & PEMUTAR MUSIK LATAR
+     * ========================================================================
+     */
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, type, duration, delay = 0, vol = 0.09) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (err) {}
+      },
+      jump() {
+        this.playTone(300, 'square', 0.11, 0, 0.07);
+        this.playTone(540, 'square', 0.14, 0.06, 0.07);
+      },
+      coin() {
+        this.playTone(987.77, 'square', 0.08, 0, 0.08);
+        this.playTone(1318.51, 'square', 0.22, 0.08, 0.08);
+      },
+      stomp() {
+        this.playTone(190, 'triangle', 0.09, 0, 0.1);
+        this.playTone(110, 'triangle', 0.12, 0.06, 0.1);
+      },
+      pipe() {
+        this.playTone(440, 'square', 0.08, 0, 0.07);
+        this.playTone(330, 'square', 0.08, 0.08, 0.07);
+        this.playTone(220, 'square', 0.14, 0.16, 0.07);
+      },
+      hurt() {
+        this.playTone(240, 'sawtooth', 0.12, 0, 0.08);
+        this.playTone(160, 'sawtooth', 0.18, 0.1, 0.08);
+      },
+      gameOver() {
+        const notes = [392.0, 369.99, 349.23, 329.63, 261.63];
+        notes.forEach((n, i) => this.playTone(n, 'sawtooth', 0.2, i * 0.16, 0.08));
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.33, 0.48, 0.62];
+        notes.forEach((n, i) => this.playTone(n, 'square', 0.18, times[i], 0.08));
+      }
+    };
+
+    let isMusicPlaying = false;
+
+    function startAudioExperience() {
+      SoundEngine.init();
+      const audioEl = document.getElementById('bg-audio');
+      if (CONFIG.AUDIO_URL && audioEl) {
+        if (audioEl.src !== CONFIG.AUDIO_URL) {
+          audioEl.src = CONFIG.AUDIO_URL;
+        }
+        audioEl.play().then(() => {
+          isMusicPlaying = true;
+          updateSoundUiIcons();
+        }).catch(() => {});
+      } else {
+        isMusicPlaying = !SoundEngine.muted;
+        updateSoundUiIcons();
+      }
+    }
+
+    function toggleMusicPlayback() {
+      SoundEngine.init();
+      const audioEl = document.getElementById('bg-audio');
+      if (CONFIG.AUDIO_URL && audioEl) {
+        if (isMusicPlaying) {
+          audioEl.pause();
+          isMusicPlaying = false;
+          SoundEngine.muted = true;
+        } else {
+          if (audioEl.src !== CONFIG.AUDIO_URL) audioEl.src = CONFIG.AUDIO_URL;
+          audioEl.play().catch(() => {});
+          isMusicPlaying = true;
+          SoundEngine.muted = false;
+        }
+      } else {
+        SoundEngine.muted = !SoundEngine.muted;
+        isMusicPlaying = !SoundEngine.muted;
+      }
+      updateSoundUiIcons();
+    }
+
+    function updateSoundUiIcons() {
+      const gameBtn = document.getElementById('btn-game-sound');
+      const navIcon = document.getElementById('nav-music-icon');
+      if (gameBtn) gameBtn.innerText = SoundEngine.muted ? '🔇' : '🔊';
+      if (navIcon) {
+        navIcon.classList.toggle('spin-disc', isMusicPlaying && !SoundEngine.muted);
+      }
+    }
+
+    /**
+     * Membaca parameter URL (?to=Nama+Tamu&guest=GUEST-0001&sesi=all&admin=1)
+     */
+    function parseUrlParameters() {
+      const params = new URLSearchParams(window.location.search);
+      const toParam = params.get('to');
+      const guestParam = params.get('guest');
+      const sesiParam = params.get('sesi');
+      const adminParam = params.get('admin');
+
+      if (toParam) {
+        guestInfo.name = decodeURIComponent(toParam.replace(/\+/g, ' '));
+      }
+      if (guestParam) {
+        guestInfo.id = guestParam.trim().toUpperCase();
+      }
+      if (sesiParam) {
+        guestInfo.sesi = sesiParam.trim();
+      }
+
+      document.getElementById('cover-guest-name').innerText = guestInfo.name;
+      document.getElementById('vip-guest-name').innerText = guestInfo.name;
+      document.getElementById('vip-guest-id').innerText = 'ID: ' + guestInfo.id;
+      document.getElementById('vip-qr-img').src =
+        'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(guestInfo.id);
+
+      const rsvpName = document.getElementById('rsvp-input-name');
+      if (rsvpName && guestInfo.name !== 'Tamu Undangan') {
+        rsvpName.value = guestInfo.name;
+      }
+
+      const badge = document.getElementById('cover-session-badge');
+      const cardAkad = document.getElementById('card-akad');
+      const cardResepsi = document.getElementById('card-resepsi');
+      if (guestInfo.sesi === '1') {
+        if (badge) {
+          badge.innerText = 'Sesi 1 • Akad Nikah';
+          badge.classList.remove('hidden');
+        }
+        if (cardResepsi) cardResepsi.classList.add('hidden');
+      } else if (guestInfo.sesi === '2') {
+        if (badge) {
+          badge.innerText = 'Sesi 2 • Resepsi Pernikahan';
+          badge.classList.remove('hidden');
+        }
+        if (cardAkad) cardAkad.classList.add('hidden');
+      }
+
+      if (adminParam === '1') {
+        setTimeout(() => openAdminGate(), 350);
+      }
+    }
+
+    /**
+     * Menerapkan nilai CONFIG ke seluruh elemen DOM undangan
+     */
+    function applyConfigToDom() {
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined) el.innerText = val;
+      };
+      const setSrc = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val) el.src = val;
+      };
+
+      const coupleShort = `${CONFIG.GROOM_SHORT_NAME.toUpperCase()} & ${CONFIG.BRIDE_SHORT_NAME.toUpperCase()}`;
+      setText('cover-couple-title', coupleShort);
+      setText('secret-admin-trigger', coupleShort);
+      setText('txt-groom-short', CONFIG.GROOM_SHORT_NAME.toUpperCase());
+      setText('txt-bride-short', CONFIG.BRIDE_SHORT_NAME.toUpperCase());
+      setText('txt-groom-full', CONFIG.GROOM_FULL_NAME);
+      setText('txt-bride-full', CONFIG.BRIDE_FULL_NAME);
+      setText('txt-groom-parents', CONFIG.GROOM_PARENTS);
+      setText('txt-bride-parents', CONFIG.BRIDE_PARENTS);
+
+      const gIg = document.getElementById('link-groom-ig');
+      if (gIg) {
+        gIg.innerText = CONFIG.GROOM_IG;
+        gIg.href = 'https://instagram.com/' + CONFIG.GROOM_IG.replace('@', '');
+      }
+      const bIg = document.getElementById('link-bride-ig');
+      if (bIg) {
+        bIg.innerText = CONFIG.BRIDE_IG;
+        bIg.href = 'https://instagram.com/' + CONFIG.BRIDE_IG.replace('@', '');
+      }
+
+      setText('txt-quote', `"${CONFIG.QUOTE_TEXT}"`);
+      setText('txt-ali-quote', CONFIG.ALI_QUOTE);
+      setText('txt-venue-address', CONFIG.VENUE_ADDRESS);
+      setText('txt-akad-date', CONFIG.AKAD_DATE);
+      setText('txt-akad-time', CONFIG.AKAD_TIME);
+      setText('txt-resepsi-date', CONFIG.RESEPSI_DATE);
+      setText('txt-resepsi-time', CONFIG.RESEPSI_TIME);
+
+      const mapsBtn = document.getElementById('btn-google-maps');
+      if (mapsBtn && CONFIG.MAPS_URL) mapsBtn.href = CONFIG.MAPS_URL;
+
+      setText('txt-story1-title', CONFIG.STORY_1_TITLE);
+      setText('txt-story1-desc', CONFIG.STORY_1_DESC);
+      setText('txt-story2-title', CONFIG.STORY_2_TITLE);
+      setText('txt-story2-desc', CONFIG.STORY_2_DESC);
+      setText('txt-story3-title', CONFIG.STORY_3_TITLE);
+      setText('txt-story3-desc', CONFIG.STORY_3_DESC);
+
+      setText('txt-bank1-name', 'BANK ' + CONFIG.BANK_1_NAME);
+      setText('txt-bank1-num', CONFIG.BANK_1_NUMBER);
+      setText('txt-bank1-owner', 'a.n. ' + CONFIG.BANK_1_OWNER);
+      setText('txt-bank2-name', 'BANK ' + CONFIG.BANK_2_NAME);
+      setText('txt-bank2-num', CONFIG.BANK_2_NUMBER);
+      setText('txt-bank2-owner', 'a.n. ' + CONFIG.BANK_2_OWNER);
+      setText('txt-gift-address', CONFIG.GIFT_ADDRESS);
+
+      setSrc('img-groom', CONFIG.PHOTO_GROOM);
+      setSrc('img-bride', CONFIG.PHOTO_BRIDE);
+      setSrc('img-gal-1', CONFIG.GALLERY_1);
+      setSrc('img-gal-2', CONFIG.GALLERY_2);
+      setSrc('img-gal-3', CONFIG.GALLERY_3);
+      setSrc('img-gal-4', CONFIG.GALLERY_4);
+      setSrc('img-gal-5', CONFIG.GALLERY_5 || CONFIG.PHOTO_GROOM);
+      setSrc('img-gal-6', CONFIG.GALLERY_6 || CONFIG.PHOTO_BRIDE);
+    }
+
+    /**
+     * Memuat konfigurasi, ucapan, leaderboard & foto folder Google Drive dari Apps Script
+     */
+    async function loadInitialServerData() {
+      applyConfigToDom();
+      renderUcapanList(ucapanItems, false);
+      renderLeaderboardList(leaderboardItems);
+      document.getElementById('ucapan-total-count').innerText = ucapanItems.length;
+      document.getElementById('pill-badge-ucapan').innerText = ucapanItems.length;
+
+      if (!isBackendConfigured()) return;
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL + '?action=init');
+        const data = await res.json();
+        if (data && data.success) {
+          if (data.config) {
+            Object.assign(CONFIG, data.config);
+          }
+          // Jika folder Google Drive mengembalikan foto terbaru, isi slot galeri yang masih kosong
+          if (Array.isArray(data.drivePhotos) && data.drivePhotos.length > 0) {
+            if (!CONFIG.PHOTO_GROOM && data.drivePhotos[0]) CONFIG.PHOTO_GROOM = data.drivePhotos[0].url;
+            if (!CONFIG.PHOTO_BRIDE && data.drivePhotos[1]) CONFIG.PHOTO_BRIDE = data.drivePhotos[1].url;
+            for (let i = 0; i < 6; i++) {
+              const key = 'GALLERY_' + (i + 1);
+              if (!CONFIG[key] && data.drivePhotos[i]) {
+                CONFIG[key] = data.drivePhotos[i].url;
+              }
+            }
+          }
+          applyConfigToDom();
+
+          if (Array.isArray(data.ucapan)) {
+            ucapanItems = data.ucapan;
+            ucapanOffset = data.ucapan.length;
+            renderUcapanList(ucapanItems, false);
+            const totalU = data.totalUcapan || ucapanItems.length;
+            document.getElementById('ucapan-total-count').innerText = totalU;
+            document.getElementById('pill-badge-ucapan').innerText = totalU;
+            if (data.hasMoreUcapan) {
+              document.getElementById('btn-load-more-ucapan').classList.remove('hidden');
+            }
+          }
+
+          if (Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
+            leaderboardItems = data.leaderboard;
+            renderLeaderboardList(leaderboardItems);
+          }
+        }
+      } catch (err) {
+        console.warn('Mode lokal aktif (server belum tersambung):', err);
+      }
+    }
+
+    /**
+     * ========================================================================
+     * 3. HIGH-RES 16-BIT PIXEL SPRITE BANK (SUPER MARIO WORLD QUALITY)
+// ... existing code ... -->
+    function returnToGameArena() {
+      enterGameMode(false);
+    }
+
+    /**
+     * ========================================================================
+     * 8. COUNTDOWN TIMER, RSVP OPTIMISTIC UI & LEADERBOARD API
+// ... existing code ... -->
+    document.getElementById('btn-fast-mode').addEventListener('click', () => {
+      switchToFastMode('underground-invitation');
+    });
+
+    document.getElementById('btn-game-sound').addEventListener('click', toggleMusicPlayback);
+    document.getElementById('btn-game-pause').addEventListener('click', () => openGameModal('pause'));
+
+    bindTouchButton('btn-left', 'left');
+    bindTouchButton('btn-right', 'right');
+    bindTouchButton('btn-down', 'down');
+    bindTouchButton('btn-jump', 'up');
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') controls.down = true;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') controls.up = true;
+    });
+
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') controls.down = false;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') controls.up = false;
+    });
+
+    window.onload = function() {
+      initPixelSprites();
+      parseUrlParameters();
+      loadInitialServerData();
+      startCountdownTimer();
+      resizeGameCanvas();
+      mainGameLoop();
+    };
+  </script>
+</body>
+</html>
