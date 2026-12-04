@@ -8,24 +8,46 @@
    - Offscreen Pixel-Art Sprite Engine Multi-Frame (Ferry: diam/lari/lompat
      tangan ke atas khas Mario/selebrasi, Rahmah, Goomba, Piranha Plant,
      Blok Bersayap, Beanstalk, Bukit Kapsul, & Kastil Bata Bertingkat).
-   - Sinkronisasi Ukuran (Zoom) & Posisi X/Y Photo Inspector ke Halaman
-     Undangan maupun Seluruh Pop-Up di Dalam Game.
+   - Sinkronisasi Penuh Foto, Ukuran (Zoom) & Posisi X/Y Photo Inspector ke
+     Halaman Undangan maupun Seluruh Pop-Up di Dalam Game.
+   - Photo Booth Twibbon Presisi 9:16 + Smart Portrait Fit + Identitas Aurum.
    - Generator Template Excel Asli (.xlsx) & Impor File Excel (.xlsx/.xls)
-     Per Kolom/Sel di Admin Studio Tab 4.
+     Per Kolom/Sel di Admin Studio Tab 4 + Format Pesan WA Formal.
    ============================================================================ */
 
 /**
  * URL WEB APP (/exec) GOOGLE APPS SCRIPT AKTIF:
  */
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfB3QLSLDCZbhokWYrrbqnLDl6KyB4FAxiGvBiFceyWDudxI65n1wAKTwq9dlPLas8/exec';
-const LOCAL_STORAGE_KEY = 'super_wedding_bros_pro_config_v4';
+const LOCAL_STORAGE_KEY = 'super_wedding_bros_pro_config_v6';
+
+/**
+ * TEMPLATE PESAN UNDANGAN WHATSAPP FORMAL & RAPI
+ */
+const DEFAULT_WA_TEMPLATE = `Assalamu'alaikum Warahmatullahi Wabarakatuh.
+
+Kepada Yth. Bapak/Ibu/Saudara/i:
+*{nama_tamu}*
+
+Dengan memohon rahmat dan ridho Allah SWT, tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:
+
+*{nama_mempelai}*
+
+Informasi lengkap mengenai waktu, lokasi acara, serta akses undangan digital interaktif dapat dibuka melalui tautan berikut:
+{link_undangan}
+
+Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+Hormat kami,
+*{nama_mempelai} beserta Keluarga*`;
 
 /**
  * KONFIGURASI DEFAULT LENGKAP (100% DINAMIS & BISA DI-CUSTOM LEWAT ADMIN)
  */
 const DEFAULT_CONFIG = {
   GAME_TITLE: 'SUPER WEDDING BROS.',
-  WORLD_THEME: 'sky', // 'sky' (Classic Super Mario Sky Blue) | 'pastel' (Pastel Pink Romance)
+  WORLD_THEME: 'sky',
   WORLD_CODE: 'WORLD 19-12',
   ADMIN_PIN: '191226',
 
@@ -95,42 +117,42 @@ const DEFAULT_CONFIG = {
   PHOTO_GROOM: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
   PHOTO_GROOM_ZOOM: '100',
   PHOTO_GROOM_X: '50',
-  PHOTO_GROOM_Y: '30',
+  PHOTO_GROOM_Y: '25',
 
   PHOTO_BRIDE: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
   PHOTO_BRIDE_ZOOM: '100',
   PHOTO_BRIDE_X: '50',
-  PHOTO_BRIDE_Y: '30',
+  PHOTO_BRIDE_Y: '25',
 
   GALLERY_1: 'https://lh3.googleusercontent.com/d/1T4gKx7nAWixdKkkrkZQCC4tR48UpU2Fq=w800',
   GALLERY_1_ZOOM: '100',
   GALLERY_1_X: '50',
-  GALLERY_1_Y: '50',
+  GALLERY_1_Y: '30',
 
   GALLERY_2: 'https://lh3.googleusercontent.com/d/1uQ6JB_dnqdCC4gWFtNzRx08QPYal7Agn=w800',
   GALLERY_2_ZOOM: '100',
   GALLERY_2_X: '50',
-  GALLERY_2_Y: '50',
+  GALLERY_2_Y: '30',
 
   GALLERY_3: 'https://lh3.googleusercontent.com/d/1kPgS0OubixHFyzNE10Vohqapa3aSSUeK=w800',
   GALLERY_3_ZOOM: '100',
   GALLERY_3_X: '50',
-  GALLERY_3_Y: '50',
+  GALLERY_3_Y: '30',
 
   GALLERY_4: 'https://lh3.googleusercontent.com/d/1PsTxh2CWQBhOg05xpmxOyBG2AM5TEP3n=w800',
   GALLERY_4_ZOOM: '100',
   GALLERY_4_X: '50',
-  GALLERY_4_Y: '50',
+  GALLERY_4_Y: '35',
 
   GALLERY_5: 'https://lh3.googleusercontent.com/d/14UG0A83377SSCJpsuS69999OjMA0rCFN=w800',
   GALLERY_5_ZOOM: '100',
   GALLERY_5_X: '50',
-  GALLERY_5_Y: '50',
+  GALLERY_5_Y: '35',
 
   GALLERY_6: 'https://lh3.googleusercontent.com/d/12PdzgPoT_62umBe-q9mEjeLsOQoO_0Ol=w800',
   GALLERY_6_ZOOM: '100',
   GALLERY_6_X: '50',
-  GALLERY_6_Y: '50',
+  GALLERY_6_Y: '35',
 
   // Sprite Karakter Kustom (Opsional), Audio & Multi-Twibbon
   CUSTOM_GROOM_SPRITE: '',
@@ -140,20 +162,20 @@ const DEFAULT_CONFIG = {
   TWIBBON_LIST_JSON: '[]'
 };
 
-// Daftar Slot untuk Photo Inspector Tab 2
+// Daftar Slot untuk Photo Inspector Tab 2 (Sinkron dengan Halaman & Pop-Up Game)
 const PHOTO_SLOTS = [
-  { key: 'PHOTO_GROOM', domId: 'img-groom', label: 'Foto Mempelai Pria' },
-  { key: 'PHOTO_BRIDE', domId: 'img-bride', label: 'Foto Mempelai Wanita' },
-  { key: 'GALLERY_1', domId: 'img-gal-1', label: 'Galeri Foto 1 (Kisah Babak 1)' },
-  { key: 'GALLERY_2', domId: 'img-gal-2', label: 'Galeri Foto 2 (Kisah Babak 2)' },
-  { key: 'GALLERY_3', domId: 'img-gal-3', label: 'Galeri Foto 3 (Kisah Babak 3)' },
-  { key: 'GALLERY_4', domId: 'img-gal-4', label: 'Galeri Foto 4' },
-  { key: 'GALLERY_5', domId: 'img-gal-5', label: 'Galeri Foto 5' },
-  { key: 'GALLERY_6', domId: 'img-gal-6', label: 'Galeri Foto 6' }
+  { key: 'PHOTO_GROOM', domId: 'img-groom', label: 'Foto Mempelai Pria (Cover & Game)', previewShape: 'circle' },
+  { key: 'PHOTO_BRIDE', domId: 'img-bride', label: 'Foto Mempelai Wanita (Cover & Game)', previewShape: 'circle' },
+  { key: 'GALLERY_1', domId: 'img-gal-1', label: 'Galeri 1 / Kisah Babak 1 di Game', previewShape: 'wide' },
+  { key: 'GALLERY_2', domId: 'img-gal-2', label: 'Galeri 2 / Kisah Babak 2 di Game', previewShape: 'wide' },
+  { key: 'GALLERY_3', domId: 'img-gal-3', label: 'Galeri 3 / Kisah Babak 3 di Game', previewShape: 'wide' },
+  { key: 'GALLERY_4', domId: 'img-gal-4', label: 'Galeri 4 (Bonus Pipa Game)', previewShape: 'square' },
+  { key: 'GALLERY_5', domId: 'img-gal-5', label: 'Galeri Foto 5', previewShape: 'square' },
+  { key: 'GALLERY_6', domId: 'img-gal-6', label: 'Galeri Foto 6', previewShape: 'square' }
 ];
 
 let appConfig = Object.assign({}, DEFAULT_CONFIG);
-let twibbonTemplates = []; // [{ id, name, url }]
+let twibbonTemplates = [];
 let pendingNewTwibbonDataUrl = '';
 let selectedTwibbonIdx = 0;
 
@@ -419,22 +441,22 @@ function syncSoundButtons() {
    ============================================================================ */
 const PIXEL_PALETTE = {
   '.': null,
-  'K': '#181412', // Crisp Dark Outline
-  'H': '#451a03', // Dark Hair
-  'h': '#78350f', // Hair Highlight
-  'S': '#fed7aa', // Skin Tone
-  's': '#fdba74', // Skin Shadow
-  'P': '#fda4af', // Cheek Blush
-  'W': '#ffffff', // Pure White
-  'w': '#e2e8f0', // Soft White Shading
-  'B': '#27272a', // Suit Charcoal
-  'b': '#3f3f46', // Suit Highlight
-  'R': '#e52521', // Mario Red / Bow Tie / Flower
-  'r': '#991b1b', // Red Shadow
-  'G': '#fbd000', // Gold
-  'M': '#92400e', // Enemy Brown
-  'm': '#b45309', // Enemy Light Brown
-  'E': '#fef08a'  // Flower Center
+  'K': '#181412',
+  'H': '#451a03',
+  'h': '#78350f',
+  'S': '#fed7aa',
+  's': '#fdba74',
+  'P': '#fda4af',
+  'W': '#ffffff',
+  'w': '#e2e8f0',
+  'B': '#27272a',
+  'b': '#3f3f46',
+  'R': '#e52521',
+  'r': '#991b1b',
+  'G': '#fbd000',
+  'M': '#92400e',
+  'm': '#b45309',
+  'E': '#fef08a'
 };
 
 function bakePixelSprite(rows, pixelSize = 2) {
@@ -457,7 +479,6 @@ function bakePixelSprite(rows, pixelSize = 2) {
   return off;
 }
 
-// Chibi Groom (Ferry) - 18x22 High-Detail Pixel Matrix (Idle, Blink, Walk1, Walk2, Jump)
 const SPRITE_GROOM_IDLE = bakePixelSprite([
   '.....KKKKKKKK.....',
   '...KKHHHHHHHHKK...',
@@ -558,7 +579,6 @@ const SPRITE_GROOM_WALK2 = bakePixelSprite([
   '..................'
 ], 2);
 
-// Classic Mario Jump Pose (One Hand Raised Up High!)
 const SPRITE_GROOM_JUMP = bakePixelSprite([
   '.............KKK..',
   '.....KKKKKKK.KSK..',
@@ -584,7 +604,6 @@ const SPRITE_GROOM_JUMP = bakePixelSprite([
   '..................'
 ], 2);
 
-// Chibi Bride (Rahmah) - 18x22 High-Detail Pixel Matrix (Veil, Red Flower, White Gown)
 const SPRITE_BRIDE_IDLE = bakePixelSprite([
   '....KKKKKKKKKK....',
   '..KKWWWWWWWWWWKK..',
@@ -610,7 +629,6 @@ const SPRITE_BRIDE_IDLE = bakePixelSprite([
   '..................'
 ], 2);
 
-// Goomba-style Patrol Enemy (16x15 Pixel Matrix, 2 Walk Frames + Squished)
 const SPRITE_ENEMY_W1 = bakePixelSprite([
   '.....KKKKKK.....',
   '...KKMMMMMMKK...',
@@ -665,7 +683,6 @@ const SPRITE_ENEMY_SQUISH = bakePixelSprite([
   '................'
 ], 2);
 
-// Optional Custom PNG Character Images (Uploaded via Admin)
 let customGroomImg = null;
 let customBrideImg = null;
 
@@ -786,7 +803,6 @@ function initLevelEntities() {
     { x: 2820, w: 100 }
   ];
 
-  // Dekorasi Tanaman Merambat (Beanstalk ala Super Mario World)
   beanstalks = [
     { x: 830, topY: 130 },
     { x: 1985, topY: 115 },
@@ -799,7 +815,6 @@ function initLevelEntities() {
     { x: 1650, y: 230, w: 150, h: 20, style: 'brick' },
     { x: 2230, y: 232, w: 150, h: 20, style: 'brick' },
     { x: 2790, y: 230, w: 155, h: 20, style: 'brick' },
-    // Tangga Blok Batu Menuju Tiang Bendera Finis
     { x: 3140, y: GROUND_Y - 32, w: 32, h: 32, style: 'stone' },
     { x: 3172, y: GROUND_Y - 64, w: 32, h: 64, style: 'stone' },
     { x: 3204, y: GROUND_Y - 96, w: 32, h: 96, style: 'stone' },
@@ -930,7 +945,6 @@ function updateGameTick() {
   player.squashY += (1 - player.squashY) * 0.18;
   player.blinkTimer = (player.blinkTimer + 1) % 210;
 
-  // Animasi naik-turun blok bersayap
   mysteryBlocks.forEach(blk => {
     if (blk.winged && !blk.hit) {
       blk.y = blk.baseY + Math.sin(Date.now() / 240) * 6;
@@ -949,7 +963,6 @@ function updateGameTick() {
     }
   }
 
-  // Animasi Selesai Level (Turun Tiang Bendera -> Berjalan ke Rahmah -> Kembang Api 8-Bit)
   if (gameState.flagSliding) {
     if (gameState.flagSlideY < GROUND_Y - 38) {
       gameState.flagSlideY += 3.2;
@@ -1045,7 +1058,6 @@ function updateGameTick() {
     }
   });
 
-  // Pipa Hijau & Piranha Plant
   warpPipes.forEach(pipe => {
     if (pipe.hasPiranha) {
       const emerge = getPiranhaEmergence(pipe);
@@ -1094,7 +1106,6 @@ function updateGameTick() {
     }
   });
 
-  // Blok Misteri & Kisah Berurutan [1] -> [2] -> [3]
   mysteryBlocks.forEach(blk => {
     if (blk.bounce > 0) blk.bounce -= 1;
 
@@ -1120,26 +1131,17 @@ function updateGameTick() {
           gameState.bonusScore += 50;
           spawnParticles(blk.x + 17, blk.y, '#fbd000', 10);
           spawnFloatingText(blk.x + 17, blk.y - 8, '+50');
+          if (blk.action === 'story1') gameState.unlockedStoryStep = Math.max(gameState.unlockedStoryStep, 1);
+          if (blk.action === 'story2') gameState.unlockedStoryStep = Math.max(gameState.unlockedStoryStep, 2);
+          if (blk.action === 'story3') gameState.unlockedStoryStep = Math.max(gameState.unlockedStoryStep, 3);
+          updateHudDisplay();
         }
 
         if (blk.action === 'star') {
           SoundFX.powerup();
-          powerupStars.push({
-            x: blk.x + 4,
-            y: blk.y - 26,
-            w: 24,
-            h: 24,
-            vx: 2.1,
-            vy: -4.6
-          });
-          showToast('Bintang Cinta muncul! Ambil untuk mode kebal!');
+          powerupStars.push({ x: blk.x + 4, y: blk.y - 26, vx: 1.8, vy: -4.2, got: false });
         } else {
           SoundFX.popup();
-          if (blk.action === 'story1' && gameState.unlockedStoryStep === 0) gameState.unlockedStoryStep = 1;
-          if (blk.action === 'story2' && gameState.unlockedStoryStep === 1) gameState.unlockedStoryStep = 2;
-          if (blk.action === 'story3' && gameState.unlockedStoryStep === 2) gameState.unlockedStoryStep = 3;
-          gameState.visitedPos[blk.action] = true;
-          updateHudDisplay();
           openGameModal(blk.action);
         }
       } else if (player.vy >= 0 && player.y + player.h - player.vy <= blk.y + 10) {
@@ -1150,72 +1152,50 @@ function updateGameTick() {
     }
   });
 
-  // Power-Up Bintang Cinta
-  for (let i = powerupStars.length - 1; i >= 0; i--) {
-    const st = powerupStars[i];
-    st.vy += 0.35;
-    st.x += st.vx;
-    st.y += st.vy;
-    if (st.y + st.h >= GROUND_Y && !isOverPit(st.x, st.w)) {
-      st.y = GROUND_Y - st.h;
-      st.vy = -6.2;
+  powerupStars.forEach(star => {
+    if (star.got) return;
+    star.vy += 0.35;
+    star.x += star.vx;
+    star.y += star.vy;
+    if (star.y + 24 >= GROUND_Y) {
+      star.y = GROUND_Y - 24;
+      star.vy = -5.5;
     }
-    if (
-      player.x + player.w > st.x &&
-      player.x < st.x + st.w &&
-      player.y + player.h > st.y &&
-      player.y < st.y + st.h
-    ) {
-      powerupStars.splice(i, 1);
-      gameState.starTimer = 420;
+    if (Math.hypot((player.x + 16) - (star.x + 12), (player.y + 22) - (star.y + 12)) < 28) {
+      star.got = true;
+      gameState.starTimer = 540;
       gameState.bonusScore += 100;
       SoundFX.powerup();
-      spawnParticles(player.x + 16, player.y + 20, '#fbd000', 16);
-      spawnFloatingText(player.x + 16, player.y - 12, 'SUPER LOVE +100!');
+      spawnParticles(star.x + 12, star.y + 12, '#fbd000', 14);
+      spawnFloatingText(star.x + 12, star.y - 8, 'SUPER LOVE!');
       const sb = document.getElementById('hud-star-badge');
       if (sb) sb.classList.remove('hidden');
       updateHudDisplay();
     }
-  }
-
-  // Koin Bintang Emas
-  goldRings.forEach(ring => {
-    if (!ring.got) {
-      const dist = Math.hypot((player.x + 16) - ring.x, (player.y + 22) - ring.y);
-      if (dist < 28) {
-        ring.got = true;
-        gameState.ringScore += 15;
-        SoundFX.coin();
-        spawnParticles(ring.x, ring.y, '#fbd000', 7);
-        spawnFloatingText(ring.x, ring.y - 10, '+15');
-        updateHudDisplay();
-      }
-    }
   });
 
-  // Musuh Patroli (Goomba Pixel Sprite)
   enemies.forEach(en => {
     if (!en.alive) {
       if (en.squishTimer > 0) en.squishTimer--;
       return;
     }
     en.x += en.vx;
-    if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
+    if (en.x <= en.minX || en.x + en.w >= en.maxX) en.vx *= -1;
 
     if (
-      player.x + player.w > en.x + 4 &&
-      player.x < en.x + en.w - 4 &&
-      player.y + player.h > en.y + 4 &&
+      player.x + player.w - 4 > en.x &&
+      player.x + 4 < en.x + en.w &&
+      player.y + player.h > en.y &&
       player.y < en.y + en.h
     ) {
       if (gameState.starTimer > 0 || (player.vy > 0 && player.y + player.h - player.vy <= en.y + 14)) {
         en.alive = false;
         en.squishTimer = 26;
-        if (gameState.starTimer <= 0) player.vy = -8.4;
+        player.vy = -8.2;
         gameState.bonusScore += 30;
         SoundFX.stomp();
-        spawnParticles(en.x + 16, en.y + 14, '#fb923c', 10);
-        spawnFloatingText(en.x + 16, en.y - 8, '+30');
+        spawnParticles(en.x + 16, en.y + 12, '#d97706', 10);
+        spawnFloatingText(en.x + 16, en.y - 6, '+30');
         updateHudDisplay();
       } else {
         takePlayerDamage();
@@ -1223,21 +1203,34 @@ function updateGameTick() {
     }
   });
 
+  goldRings.forEach(ring => {
+    if (ring.got) return;
+    if (Math.hypot((player.x + 16) - ring.x, (player.y + 22) - ring.y) < 26) {
+      ring.got = true;
+      gameState.ringScore += 10;
+      SoundFX.coin();
+      spawnParticles(ring.x, ring.y, '#fbd000', 7);
+      spawnFloatingText(ring.x, ring.y - 10, '+10');
+      updateHudDisplay();
+    }
+  });
+
   if (!gameState.flagSliding && player.x + player.w >= 3340) {
     gameState.flagSliding = true;
-    player.vx = 0;
-    player.x = 3328;
     gameState.bonusScore += 150;
+    player.x = 3334;
+    player.vx = 0;
+    player.vy = 0;
+    SoundFX.coin();
+    spawnFloatingText(3340, GROUND_Y - 120, 'FINISH +150!');
     updateHudDisplay();
   }
 
   updateParticlesAndText();
 
-  const desiredCam = player.x - worldLogicalWidth * 0.34;
-  gameState.cameraX = Math.max(0, Math.min(desiredCam, WORLD_END_X - worldLogicalWidth));
-  const pct = Math.min(100, Math.max(3, Math.round((player.x / 3350) * 100)));
-  const fillEl = document.getElementById('world-progress-fill');
-  if (fillEl) fillEl.style.width = pct + '%';
+  const targetCam = player.x - worldLogicalWidth * 0.34;
+  gameState.cameraX = Math.max(0, Math.min(targetCam, WORLD_END_X - worldLogicalWidth));
+  updateHudDisplay();
 }
 
 function updateParticlesAndText() {
@@ -1245,7 +1238,7 @@ function updateParticlesAndText() {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.18;
+    p.vy += 0.16;
     p.life--;
     if (p.life <= 0) particles.splice(i, 1);
   }
@@ -1258,53 +1251,53 @@ function updateParticlesAndText() {
 }
 
 function updateHudDisplay() {
-  const total = gameState.ringScore + gameState.bonusScore;
-  const formatted = String(total).padStart(3, '0');
-  const hudScore = document.getElementById('hud-score');
-  const invScore = document.getElementById('inv-score-display');
-  if (hudScore) hudScore.innerText = formatted;
-  if (invScore) invScore.innerText = formatted;
-
   const heartsEl = document.getElementById('hud-hearts');
   if (heartsEl) {
-    let hHtml = '';
+    let html = '';
     for (let i = 0; i < gameState.maxHearts; i++) {
-      const active = i < gameState.hearts;
-      hHtml += '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
-        '<path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="' + (active ? '#e52521' : '#3f3f46') + '"/>' +
-        (active ? '<rect x="3" y="3" width="2" height="2" fill="#fda4af"/>' : '') +
-        '</svg>';
+      const fill = i < gameState.hearts ? '#f43f5e' : '#334155';
+      const shine = i < gameState.hearts ? '#fda4af' : '#475569';
+      html += `<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M2 2h4v2h4V2h4v6h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V2z" fill="${fill}"/><rect x="3" y="3" width="2" height="2" fill="${shine}"/></svg>`;
     }
-    heartsEl.innerHTML = hHtml;
+    heartsEl.innerHTML = html;
   }
 
-  const p2Txt = document.getElementById('mprog-2-txt');
-  if (p2Txt) p2Txt.innerText = 'Kisah (' + gameState.unlockedStoryStep + '/3)';
+  const totalScore = gameState.ringScore + gameState.bonusScore;
+  const scoreStr = String(totalScore).padStart(3, '0');
+  const hudScore = document.getElementById('hud-score');
+  const invScore = document.getElementById('inv-score-display');
+  if (hudScore) hudScore.innerText = scoreStr;
+  if (invScore) invScore.innerText = scoreStr;
 
-  const highlight = (id, done) => {
+  const pct = Math.min(100, Math.max(3, Math.round((player.x / 3450) * 100)));
+  const fillEl = document.getElementById('world-progress-fill');
+  if (fillEl) fillEl.style.width = pct + '%';
+
+  const m2 = document.getElementById('mprog-2-txt');
+  if (m2) m2.innerText = 'Kisah (' + gameState.unlockedStoryStep + '/3)';
+
+  const highlight = (id, active) => {
     const el = document.getElementById(id);
-    if (el) el.className = done ? 'text-emerald-400 flex items-center gap-1' : 'flex items-center gap-1';
+    if (el) el.className = active ? 'text-amber-300 flex items-center gap-1' : 'flex items-center gap-1';
   };
   highlight('mprog-1', gameState.visitedPos.profil);
-  highlight('mprog-2', gameState.unlockedStoryStep === 3);
+  highlight('mprog-2', gameState.unlockedStoryStep > 0);
   highlight('mprog-3', gameState.visitedPos.acara);
   highlight('mprog-4', gameState.visitedPos.hadiah);
   highlight('mprog-5', gameState.cleared);
 }
 
 /* ============================================================================
-   4. RENDERER DUNIA 16-BIT (TILESET SUPER MARIO WORLD + PIXEL SPRITES)
+   4. RENDERING VISUAL DUNIA 16-BIT (SUPER MARIO WORLD & PASTEL ROMANCE)
    ============================================================================ */
-function renderGameFrame() {
-  if (!ctx || !gameState.active) return;
+function renderGameCanvas() {
+  if (!ctx) return;
+  const isPastel = appConfig.WORLD_THEME === 'pastel';
 
-  const isPastel = (appConfig.WORLD_THEME || 'sky') === 'pastel';
-
-  // 1. Sky Gradient
   const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   if (isPastel) {
-    skyGrad.addColorStop(0, '#fde4ec');
-    skyGrad.addColorStop(0.55, '#fce7f3');
+    skyGrad.addColorStop(0, '#fce7f3');
+    skyGrad.addColorStop(0.6, '#fbcfe8');
     skyGrad.addColorStop(1, '#fff5f8');
   } else {
     skyGrad.addColorStop(0, '#1d9bf0');
@@ -1314,283 +1307,195 @@ function renderGameFrame() {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, worldLogicalWidth, WORLD_HEIGHT);
 
-  // 2. Twinkling Sky Sparkles
-  ctx.fillStyle = '#ffffff';
-  for (let s = 0; s < 18; s++) {
-    const sx = ((s * 197 - gameState.cameraX * 0.15) % (worldLogicalWidth + 120) + (worldLogicalWidth + 120)) % (worldLogicalWidth + 120) - 40;
-    const sy = 26 + (s * 43) % 180;
-    const pulse = (Math.sin(Date.now() / 360 + s) + 1) * 0.5;
-    if (pulse > 0.35) {
-      ctx.fillRect(sx - 3, sy, 7, 1.5);
-      ctx.fillRect(sx, sy - 3, 1.5, 7);
-    }
+  const sparkleStep = Math.floor(Date.now() / 450);
+  for (let s = 0; s < 16; s++) {
+    const sx = ((s * 260 - gameState.cameraX * 0.18) % 3800 + 3800) % 3800;
+    const sy = 26 + ((s * 43) % 155);
+    const size = ((s + sparkleStep) % 2 === 0) ? 4 : 2;
+    ctx.fillStyle = isPastel ? '#ffffff' : 'rgba(255,255,255,0.85)';
+    ctx.fillRect(sx - size, sy, size * 2 + 1, 1.5);
+    ctx.fillRect(sx, sy - size, 1.5, size * 2 + 1);
   }
 
-  // 3. Soft Cloud-Mountain Horizon (Parallax 0.22)
-  ctx.fillStyle = isPastel ? 'rgba(255, 255, 255, 0.72)' : 'rgba(224, 242, 254, 0.55)';
-  for (let i = 0; i < 16; i++) {
-    const hx = i * 240 - (gameState.cameraX * 0.22) % 240 - 40;
-    ctx.beginPath();
-    ctx.arc(hx + 60, GROUND_Y, 68, Math.PI, 0);
-    ctx.arc(hx + 150, GROUND_Y, 54, Math.PI, 0);
-    ctx.fill();
+  for (let i = 0; i < 14; i++) {
+    const cx = ((i * 310 - gameState.cameraX * 0.25) % 4100 + 4100) % 4100 - 60;
+    const cy = 34 + (i % 3) * 32;
+    drawEyedCloud(cx, cy);
   }
 
-  // 4. Oval-Eyed Outlined Clouds (Parallax 0.38)
-  for (let i = 0; i < 16; i++) {
-    const cx = i * 270 - (gameState.cameraX * 0.38) % 270 + 25;
-    const cy = 34 + (i % 3) * 28;
-    drawOvalEyedCloud(cx, cy, isPastel);
+  for (let i = 0; i < 12; i++) {
+    const hx = i * 340 - gameState.cameraX * 0.48;
+    const isYellow = i % 2 === 1;
+    const hW = isYellow ? 66 : 82;
+    const hH = isYellow ? 115 : 95;
+    drawCapsuleHill(hx, GROUND_Y, hW, hH, isYellow);
   }
 
-  // 5. Tall Capsule Hills (Striped Lime + Wavy Gold + Mario Spotted Hill) (Parallax 0.6)
-  for (let i = 0; i < 16; i++) {
-    const baseH = i * 340 - (gameState.cameraX * 0.6) % 340 + 20;
-    if (i % 3 === 0) {
-      drawStripedLimeCapsuleHill(baseH, GROUND_Y, 66, 114);
-    } else if (i % 3 === 1) {
-      drawWavyGoldCapsuleHill(baseH, GROUND_Y, 64, 126);
-    } else {
-      drawMarioSpottedHill(baseH, GROUND_Y, 84, 92);
-    }
+  for (let i = 0; i < 14; i++) {
+    const bx = i * 290 + 135 - gameState.cameraX * 0.65;
+    drawWhiteBush(bx, GROUND_Y);
   }
 
   ctx.save();
   ctx.translate(-gameState.cameraX, 0);
 
-  // 6. Beanstalk Vines
   beanstalks.forEach(bs => drawBeanstalk(bs.x, bs.topY, GROUND_Y));
 
-  // 7. Outlined Bushes on Ground
-  for (let bx = 135; bx < 3280; bx += 280) {
-    if (!isOverPit(bx, 64)) {
-      drawOutlinedBush(bx, GROUND_Y);
+  const tileStart = Math.floor(gameState.cameraX / 32) * 32;
+  const tileEnd = gameState.cameraX + worldLogicalWidth + 64;
+  for (let tx = tileStart; tx < tileEnd; tx += 32) {
+    if (isOverPit(tx, 32)) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(tx, GROUND_Y, 32, WORLD_HEIGHT - GROUND_Y);
+      continue;
     }
-  }
-
-  // 8. Scalloped Lime-Green Grass & Pixel-Speckled Warm Tan Ground
-  const startTile = Math.floor(gameState.cameraX / 32) * 32;
-  const endTile = gameState.cameraX + worldLogicalWidth + 64;
-  for (let tx = startTile; tx < endTile; tx += 32) {
-    if (isOverPit(tx, 32)) continue;
 
     ctx.fillStyle = '#d98a4e';
-    ctx.fillRect(tx, GROUND_Y + 8, 32, WORLD_HEIGHT - GROUND_Y - 8);
+    ctx.fillRect(tx, GROUND_Y + 12, 32, WORLD_HEIGHT - GROUND_Y - 12);
 
-    ctx.fillStyle = '#b86b35';
+    ctx.fillStyle = '#b45c24';
     ctx.fillRect(tx + 4, GROUND_Y + 18, 6, 6);
-    ctx.fillRect(tx + 18, GROUND_Y + 26, 8, 8);
-    ctx.fillRect(tx + 8, GROUND_Y + 42, 7, 7);
-    ctx.fillStyle = '#eab07c';
-    ctx.fillRect(tx + 20, GROUND_Y + 15, 5, 5);
-    ctx.fillRect(tx + 3, GROUND_Y + 32, 6, 6);
+    ctx.fillRect(tx + 20, GROUND_Y + 26, 6, 6);
+    ctx.fillRect(tx + 10, GROUND_Y + 42, 8, 6);
+    ctx.fillStyle = '#f0a868';
+    ctx.fillRect(tx + 16, GROUND_Y + 16, 4, 4);
+    ctx.fillRect(tx + 4, GROUND_Y + 36, 4, 4);
 
-    ctx.fillStyle = '#43b047';
-    ctx.fillRect(tx, GROUND_Y, 32, 10);
-    ctx.fillStyle = '#86efac';
-    ctx.fillRect(tx + 2, GROUND_Y + 2, 12, 3);
+    ctx.strokeStyle = '#9a4412';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(tx + 0.5, GROUND_Y + 12.5, 31, 26);
 
-    ctx.strokeStyle = '#181412';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(tx, GROUND_Y);
-    ctx.lineTo(tx + 32, GROUND_Y);
-    ctx.stroke();
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(tx, GROUND_Y, 32, 11);
+    ctx.fillStyle = '#181412';
+    ctx.fillRect(tx, GROUND_Y, 32, 2.5);
 
-    for (let lobe = 0; lobe < 2; lobe++) {
-      const lx = tx + lobe * 16 + 8;
-      ctx.fillStyle = '#43b047';
+    for (let sc = 0; sc < 32; sc += 8) {
+      ctx.fillStyle = '#22c55e';
       ctx.beginPath();
-      ctx.arc(lx, GROUND_Y + 10, 8, 0, Math.PI);
+      ctx.arc(tx + sc + 4, GROUND_Y + 11, 4, 0, Math.PI);
       ctx.fill();
+      ctx.strokeStyle = '#181412';
+      ctx.lineWidth = 1.8;
       ctx.stroke();
     }
   }
 
-  // 9. 3D Beveled Brick Platforms & Stone Staircase
   platforms.forEach(plat => {
-    if (plat.style === 'stone') {
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(plat.x + 2, plat.y + 2, plat.w - 4, 4);
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(plat.x + 2, plat.y + plat.h - 5, plat.w - 4, 3);
-      ctx.strokeStyle = '#181412';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+    if (plat.style === 'brick') {
+      drawBrickRow(plat.x, plat.y, plat.w, plat.h);
     } else {
-      ctx.fillStyle = '#d96b27';
+      ctx.fillStyle = '#94a3b8';
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(plat.x + 2, plat.y + 2, plat.w - 4, 3);
       ctx.strokeStyle = '#181412';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
-      ctx.beginPath();
-      ctx.moveTo(plat.x, plat.y + plat.h * 0.5);
-      ctx.lineTo(plat.x + plat.w, plat.y + plat.h * 0.5);
-      for (let bx = plat.x + 24; bx < plat.x + plat.w; bx += 24) {
-        ctx.moveTo(bx, plat.y);
-        ctx.lineTo(bx, plat.y + plat.h * 0.5);
-        ctx.moveTo(bx - 12, plat.y + plat.h * 0.5);
-        ctx.lineTo(bx - 12, plat.y + plat.h);
-      }
-      ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(plat.x + 3, plat.y + 3, plat.w - 6, 4);
     }
   });
 
-  // 10. Piranha Plants + Glossy Green Pipes
   warpPipes.forEach(pipe => {
     if (pipe.hasPiranha) {
       const emerge = getPiranhaEmergence(pipe);
-      if (emerge > 0.05) {
-        drawPiranhaPlant(pipe.x + pipe.w * 0.5, pipe.y, emerge);
+      if (emerge > 0.04) {
+        drawPiranhaPlant(pipe.x + pipe.w / 2, pipe.y, emerge);
       }
     }
 
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
+    ctx.fillStyle = '#43b047';
+    ctx.fillRect(pipe.x + 5, pipe.y + 15, pipe.w - 10, pipe.h - 15);
     ctx.fillStyle = '#86efac';
-    ctx.fillRect(pipe.x + 10, pipe.y + 14, 7, pipe.h - 14);
+    ctx.fillRect(pipe.x + 10, pipe.y + 15, 6, pipe.h - 15);
     ctx.fillStyle = '#15803d';
-    ctx.fillRect(pipe.x + pipe.w - 13, pipe.y + 14, 7, pipe.h - 14);
+    ctx.fillRect(pipe.x + pipe.w - 13, pipe.y + 15, 8, pipe.h - 15);
     ctx.strokeStyle = '#181412';
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(pipe.x + 5, pipe.y + 14, pipe.w - 10, pipe.h - 14);
+    ctx.strokeRect(pipe.x + 5, pipe.y + 15, pipe.w - 10, pipe.h - 15);
 
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(pipe.x, pipe.y, pipe.w, 14);
-    ctx.fillStyle = '#bbf7d0';
-    ctx.fillRect(pipe.x + 6, pipe.y + 2, 9, 10);
-    ctx.strokeRect(pipe.x, pipe.y, pipe.w, 14);
+    ctx.fillStyle = '#43b047';
+    ctx.fillRect(pipe.x, pipe.y, pipe.w, 15);
+    ctx.fillStyle = '#86efac';
+    ctx.fillRect(pipe.x + 6, pipe.y + 2, 7, 11);
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(pipe.x + pipe.w - 10, pipe.y + 2, 8, 11);
+    ctx.strokeRect(pipe.x, pipe.y, pipe.w, 15);
 
     if (pipe.label) {
       ctx.fillStyle = '#181412';
-      ctx.fillRect(pipe.x - 4, pipe.y - 24, pipe.w + 8, 16);
+      ctx.fillRect(pipe.x + pipe.w / 2 - 25, pipe.y - 20, 50, 14);
       ctx.fillStyle = '#fbd000';
-      ctx.font = 'bold 8px "Press Start 2P", monospace';
+      ctx.font = 'bold 7px "Press Start 2P", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(pipe.label, pipe.x + pipe.w / 2, pipe.y - 12);
+      ctx.fillText(pipe.label, pipe.x + pipe.w / 2, pipe.y - 10);
     }
   });
 
-  // 11. Mystery, Story & Winged Blocks
   mysteryBlocks.forEach(blk => {
     const by = blk.y - blk.bounce;
     const locked = typeof blk.stepReq === 'number' && gameState.unlockedStoryStep < blk.stepReq;
 
     if (blk.winged && !blk.hit) {
-      const flap = Math.sin(Date.now() / 110) * 6;
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#181412';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(blk.x, by + 16);
-      ctx.lineTo(blk.x - 16, by + 4 + flap);
-      ctx.lineTo(blk.x - 12, by + 22 + flap * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(blk.x + blk.w, by + 16);
-      ctx.lineTo(blk.x + blk.w + 16, by + 4 + flap);
-      ctx.lineTo(blk.x + blk.w + 12, by + 22 + flap * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      drawBlockWings(blk.x, by, blk.w);
     }
 
-    const shimmer = !blk.hit && !locked && Math.floor(Date.now() / 220) % 2 === 0;
-    ctx.fillStyle = blk.hit
-      ? '#a8a29e'
-      : locked
-      ? '#64748b'
-      : blk.action === 'star'
-      ? '#e52521'
-      : shimmer
-      ? '#fde047'
-      : '#fbd000';
+    ctx.fillStyle = blk.hit ? '#a8a29e' : (locked ? '#94a3b8' : '#fbd000');
     ctx.fillRect(blk.x, by, blk.w, blk.h);
 
-    if (!blk.hit) {
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    if (!blk.hit && !locked) {
+      ctx.fillStyle = '#fef9c3';
       ctx.fillRect(blk.x + 3, by + 3, blk.w - 6, 4);
     }
 
     ctx.strokeStyle = '#181412';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.8;
     ctx.strokeRect(blk.x, by, blk.w, blk.h);
 
-    ctx.fillStyle = '#181412';
-    ctx.fillRect(blk.x + 4, by + 4, 3, 3);
-    ctx.fillRect(blk.x + blk.w - 7, by + 4, 3, 3);
-    ctx.fillRect(blk.x + 4, by + blk.h - 7, 3, 3);
-    ctx.fillRect(blk.x + blk.w - 7, by + blk.h - 7, 3, 3);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(blk.x + 3, by + 3, 2.5, 2.5);
+    ctx.fillRect(blk.x + blk.w - 5.5, by + 3, 2.5, 2.5);
+    ctx.fillRect(blk.x + 3, by + blk.h - 5.5, 2.5, 2.5);
+    ctx.fillRect(blk.x + blk.w - 5.5, by + blk.h - 5.5, 2.5, 2.5);
 
-    ctx.fillStyle = blk.hit ? '#ffffff' : blk.action === 'star' ? '#fbd000' : '#181412';
+    ctx.fillStyle = blk.hit ? '#44403c' : '#181412';
     ctx.font = 'bold 12px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(blk.label, blk.x + blk.w / 2, by + 23);
+    ctx.fillText(blk.label, blk.x + blk.w / 2 + 1, by + 23);
   });
 
-  // 12. Spinning Star Coins
-  const spinScale = Math.abs(Math.cos(Date.now() / 180));
+  const coinBob = Math.sin(Date.now() / 190) * 2.5;
   goldRings.forEach(ring => {
     if (ring.got) return;
-    ctx.save();
-    ctx.translate(ring.x, ring.y + Math.sin(Date.now() / 200) * 2.5);
-    ctx.scale(Math.max(0.32, spinScale), 1);
-
-    ctx.fillStyle = '#fbd000';
-    ctx.strokeStyle = '#181412';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#fef08a';
-    drawMiniStarShape(0, 0, 6);
-    ctx.restore();
+    drawStarCoin(ring.x, ring.y + coinBob);
   });
 
-  // 13. Power-Up Stars
-  powerupStars.forEach(st => {
-    drawPixelStar(st.x + 12, st.y + 12, 12);
+  powerupStars.forEach(star => {
+    if (star.got) return;
+    drawPixelStarItem(star.x, star.y);
   });
 
-  // 14. Patrol Enemies
   enemies.forEach(en => {
     if (!en.alive && en.squishTimer <= 0) return;
-    const spr = !en.alive
-      ? SPRITE_ENEMY_SQUISH
-      : Math.floor(Date.now() / 160) % 2 === 0
-      ? SPRITE_ENEMY_W1
-      : SPRITE_ENEMY_W2;
-    ctx.drawImage(spr, en.x, en.y, en.w, en.h);
+    if (!en.alive) {
+      ctx.drawImage(SPRITE_ENEMY_SQUISH, en.x, en.y + 4, 32, 30);
+    } else {
+      const frame = Math.floor(Date.now() / 180) % 2 === 0 ? SPRITE_ENEMY_W1 : SPRITE_ENEMY_W2;
+      ctx.drawImage(frame, en.x, en.y, 32, 30);
+    }
   });
 
-  // 15. Finish Flagpole, Detailed Multi-Tier Brick Castle & Bride Sprite
-  drawDetailedCastleAndBride();
+  drawCastleGoal();
 
-  // 16. Groom Sprite
-  if (gameState.invulnTimer === 0 || Math.floor(gameState.invulnTimer / 4) % 2 === 0) {
-    drawFerryPixelSprite();
+  const blinkHide = gameState.invulnTimer > 0 && Math.floor(gameState.invulnTimer / 4) % 2 === 0;
+  if (!blinkHide) {
+    drawGroomCharacter(player.x, player.y, player.facing, player.walkTick, player.grounded);
   }
 
-  // 17. Celebratory Heart Between Ferry & Rahmah When Stage Clear
-  if (gameState.cleared) {
-    const heartBob = Math.sin(Date.now() / 160) * 4;
-    drawFloatingPixelHeart(3448, GROUND_Y - 62 + heartBob);
-  }
-
-  // 18. Particles & Floating Score Text
   particles.forEach(p => {
     ctx.fillStyle = p.color;
     ctx.fillRect(p.x, p.y, p.size, p.size);
   });
+
   floatingTexts.forEach(ft => {
     ctx.font = 'bold 9px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
@@ -1603,502 +1508,533 @@ function renderGameFrame() {
   ctx.restore();
 }
 
-function drawOvalEyedCloud(x, y, isPastel) {
-  ctx.save();
+function drawEyedCloud(x, y) {
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.arc(x + 14, y + 10, 11, Math.PI * 0.5, Math.PI * 1.5);
-  ctx.arc(x + 28, y + 3, 14, Math.PI, 0);
-  ctx.arc(x + 42, y + 10, 11, Math.PI * 1.5, Math.PI * 0.5);
-  ctx.closePath();
+  ctx.arc(x, y, 13, 0, Math.PI * 2);
+  ctx.arc(x + 16, y - 6, 17, 0, Math.PI * 2);
+  ctx.arc(x + 34, y, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isPastel ? '#fce7f3' : '#bae6fd';
-  ctx.fillRect(x + 12, y + 15, 32, 4);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - 2, y - 5, 38, 16);
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y + 12);
+  ctx.lineTo(x + 44, y + 12);
+  ctx.stroke();
 
   ctx.fillStyle = '#181412';
-  ctx.fillRect(x + 24, y + 6, 3, 7);
-  ctx.fillRect(x + 31, y + 6, 3, 7);
-  ctx.restore();
+  ctx.fillRect(x + 12, y - 6, 2.5, 7);
+  ctx.fillRect(x + 20, y - 6, 2.5, 7);
 }
 
-function drawStripedLimeCapsuleHill(x, gy, w, h) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(x, gy);
-  ctx.lineTo(x, gy - h + w * 0.5);
-  ctx.arc(x + w * 0.5, gy - h + w * 0.5, w * 0.5, Math.PI, 0);
-  ctx.lineTo(x + w, gy);
-  ctx.closePath();
-  ctx.fillStyle = '#84cc16';
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  ctx.fillStyle = '#bef264';
-  for (let sy = gy - h - 20; sy < gy + 40; sy += 24) {
-    ctx.beginPath();
-    ctx.moveTo(x - 10, sy);
-    ctx.lineTo(x + w + 10, sy - 22);
-    ctx.lineTo(x + w + 10, sy - 10);
-    ctx.lineTo(x - 10, sy + 12);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-}
+function drawCapsuleHill(x, groundY, w, h, isYellow) {
+  const r = w / 2;
+  const topY = groundY - h;
 
-function drawWavyGoldCapsuleHill(x, gy, w, h) {
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(x, gy);
-  ctx.lineTo(x, gy - h + w * 0.5);
-  ctx.arc(x + w * 0.5, gy - h + w * 0.5, w * 0.5, Math.PI, 0);
-  ctx.lineTo(x + w, gy);
+  ctx.arc(x + r, topY + r, r, Math.PI, 0);
+  ctx.lineTo(x + w, groundY);
+  ctx.lineTo(x, groundY);
   ctx.closePath();
-  ctx.fillStyle = '#fbd000';
+
+  ctx.fillStyle = isYellow ? '#facc15' : '#a3e635';
   ctx.fill();
-  ctx.save();
   ctx.clip();
-  ctx.strokeStyle = '#eab308';
-  ctx.lineWidth = 2.5;
-  for (let wy = gy - h + 18; wy < gy; wy += 14) {
-    ctx.beginPath();
-    for (let wx = x; wx <= x + w; wx += 8) {
-      const offset = ((wx - x) / 8) % 2 === 0 ? -2.5 : 2.5;
-      if (wx === x) ctx.moveTo(wx, wy + offset);
-      else ctx.lineTo(wx, wy + offset);
+
+  if (isYellow) {
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 3;
+    for (let wy = topY + 16; wy < groundY; wy += 16) {
+      ctx.beginPath();
+      for (let wx = x; wx <= x + w; wx += 10) {
+        const offset = ((wx - x) / 10) % 2 === 0 ? -3 : 3;
+        if (wx === x) ctx.moveTo(wx, wy + offset);
+        else ctx.lineTo(wx, wy + offset);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#bef264';
+    for (let sy = topY - w; sy < groundY + w; sy += 24) {
+      ctx.beginPath();
+      ctx.moveTo(x - 10, sy);
+      ctx.lineTo(x + w + 10, sy - 38);
+      ctx.lineTo(x + w + 10, sy - 24);
+      ctx.lineTo(x - 10, sy + 14);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
   ctx.restore();
+
   ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(x + r, topY + r, r, Math.PI, 0);
+  ctx.lineTo(x + w, groundY);
+  ctx.moveTo(x, groundY);
+  ctx.lineTo(x, topY + r);
   ctx.stroke();
-  ctx.restore();
 }
 
-function drawMarioSpottedHill(x, gy, w, h) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(x, gy);
-  ctx.quadraticCurveTo(x + w * 0.5, gy - h * 1.45, x + w, gy);
-  ctx.closePath();
-  ctx.fillStyle = '#22c55e';
-  ctx.fill();
+function drawWhiteBush(x, groundY) {
+  ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(x, groundY - 8, 12, Math.PI * 0.8, Math.PI * 2.1);
+  ctx.arc(x + 16, groundY - 14, 15, Math.PI * 0.9, Math.PI * 2.1);
+  ctx.arc(x + 32, groundY - 8, 12, Math.PI * 0.9, Math.PI * 2.2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawBrickRow(x, y, w, h) {
+  ctx.fillStyle = '#e07a35';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(x, y, w, 3);
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(x, y, w, h);
+
+  ctx.beginPath();
+  ctx.moveTo(x, y + h / 2);
+  ctx.lineTo(x + w, y + h / 2);
+  for (let bx = x + 22; bx < x + w; bx += 22) {
+    ctx.moveTo(bx, y);
+    ctx.lineTo(bx, y + h / 2);
+  }
+  for (let bx = x + 11; bx < x + w; bx += 22) {
+    ctx.moveTo(bx, y + h / 2);
+    ctx.lineTo(bx, y + h);
+  }
+  ctx.stroke();
+}
+
+function drawBlockWings(x, y, w) {
+  const flap = Math.sin(Date.now() / 120) * 4;
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(x, y + 14);
+  ctx.lineTo(x - 14, y + 4 + flap);
+  ctx.lineTo(x - 10, y + 18 + flap);
+  ctx.lineTo(x, y + 22);
+  ctx.closePath();
+  ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#15803d';
   ctx.beginPath();
-  ctx.ellipse(x + w * 0.38, gy - h * 0.55, 6, 9, 0.2, 0, Math.PI * 2);
-  ctx.ellipse(x + w * 0.62, gy - h * 0.35, 5, 7, -0.2, 0, Math.PI * 2);
+  ctx.moveTo(x + w, y + 14);
+  ctx.lineTo(x + w + 14, y + 4 + flap);
+  ctx.lineTo(x + w + 10, y + 18 + flap);
+  ctx.lineTo(x + w, y + 22);
+  ctx.closePath();
   ctx.fill();
-  ctx.restore();
+  ctx.stroke();
 }
 
 function drawBeanstalk(x, topY, groundY) {
-  ctx.save();
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2;
-  for (let y = groundY - 12; y > topY; y -= 14) {
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(x - 3, y, 6, 14);
-    ctx.strokeRect(x - 3, y, 6, 14);
-    const side = Math.floor(y / 14) % 2 === 0 ? 1 : -1;
-    ctx.fillStyle = '#4ade80';
-    ctx.beginPath();
-    ctx.ellipse(x + side * 9, y + 6, 7, 4, side * 0.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawOutlinedBush(x, gy) {
-  ctx.save();
-  ctx.fillStyle = '#4ade80';
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(x + 14, gy - 10, 12, Math.PI * 0.8, Math.PI * 2.1);
-  ctx.arc(x + 32, gy - 15, 15, Math.PI, 0);
-  ctx.arc(x + 50, gy - 10, 12, Math.PI * 0.9, Math.PI * 2.2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawPiranhaPlant(cx, pipeTopY, emerge) {
-  const height = emerge * 36;
-  const headY = pipeTopY - height + 10;
-  ctx.save();
   ctx.fillStyle = '#22c55e';
   ctx.strokeStyle = '#181412';
   ctx.lineWidth = 2;
-  ctx.fillRect(cx - 3, headY, 6, height);
-  ctx.strokeRect(cx - 3, headY, 6, height);
+  ctx.fillRect(x - 4, topY, 8, groundY - topY);
+  ctx.strokeRect(x - 4, topY, 8, groundY - topY);
 
-  ctx.fillStyle = '#e52521';
-  ctx.beginPath();
-  ctx.arc(cx, headY, 13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(cx - 7, headY + 2, 2.5, 0, Math.PI * 2);
-  ctx.arc(cx + 7, headY + 2, 2.5, 0, Math.PI * 2);
-  ctx.arc(cx - 5, headY + 8, 2, 0, Math.PI * 2);
-  ctx.arc(cx + 5, headY + 8, 2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(cx - 7, headY - 11);
-  ctx.lineTo(cx, headY - 1);
-  ctx.lineTo(cx + 7, headY - 11);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawMiniStarShape(cx, cy, r) {
-  ctx.beginPath();
-  for (let i = 0; i < 5; i++) {
-    ctx.lineTo(Math.cos(((18 + i * 72) * Math.PI) / 180) * r, -Math.sin(((18 + i * 72) * Math.PI) / 180) * r);
-    ctx.lineTo(Math.cos(((54 + i * 72) * Math.PI) / 180) * (r * 0.45), -Math.sin(((54 + i * 72) * Math.PI) / 180) * (r * 0.45));
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-}
-
-function drawPixelStar(cx, cy, r) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(Date.now() / 220);
-  ctx.fillStyle = '#fbd000';
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2;
-  drawMiniStarShape(0, 0, r);
-  ctx.restore();
-}
-
-function drawFloatingPixelHeart(cx, cy) {
-  ctx.save();
-  ctx.fillStyle = '#e52521';
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + 7);
-  ctx.bezierCurveTo(cx - 12, cy - 2, cx - 10, cy - 13, cx, cy - 5);
-  ctx.bezierCurveTo(cx + 10, cy - 13, cx + 12, cy - 2, cx, cy + 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawFerryPixelSprite() {
-  ctx.save();
-  const breath = player.grounded && player.vx === 0 ? Math.sin(Date.now() / 320) * 0.8 : 0;
-  ctx.translate(player.x + player.w * 0.5, player.y + player.h);
-  ctx.scale(player.facing * player.squashX, player.squashY);
-
-  if (gameState.starTimer > 0) {
-    ctx.fillStyle = Math.floor(Date.now() / 70) % 2 === 0 ? 'rgba(251, 208, 0, 0.38)' : 'rgba(229, 37, 33, 0.32)';
+  for (let ly = topY + 12; ly < groundY - 16; ly += 28) {
+    const dir = ((ly - topY) / 28) % 2 === 0 ? 1 : -1;
     ctx.beginPath();
-    ctx.arc(0, -24, 24, 0, Math.PI * 2);
+    ctx.ellipse(x + dir * 13, ly, 10, 6, dir * 0.3, 0, Math.PI * 2);
     ctx.fill();
-  }
-
-  if (customGroomImg) {
-    ctx.drawImage(customGroomImg, -20, -48 + breath, 40, 48);
-  } else {
-    let spr = SPRITE_GROOM_IDLE;
-    if (!player.grounded) {
-      spr = SPRITE_GROOM_JUMP;
-    } else if (Math.abs(player.vx) > 0.2) {
-      spr = Math.floor(player.walkTick * 1.4) % 2 === 0 ? SPRITE_GROOM_WALK1 : SPRITE_GROOM_WALK2;
-    } else if (player.blinkTimer > 202) {
-      spr = SPRITE_GROOM_BLINK;
-    }
-    ctx.drawImage(spr, -18, -44 + breath, 36, 44);
-  }
-
-  ctx.restore();
-}
-
-function drawDetailedCastleAndBride() {
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(3338, GROUND_Y - 160, 8, 160);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(3340, GROUND_Y - 158, 4, 158);
-  ctx.fillStyle = '#fbd000';
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(3342, GROUND_Y - 162, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  const fy = gameState.flagSlideY;
-  ctx.fillStyle = '#e52521';
-  ctx.fillRect(3344, fy, 38, 24);
-  ctx.strokeRect(3344, fy, 38, 24);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(3359, fy + 8, 8, 8);
-
-  const cx = 3500;
-  ctx.fillStyle = '#d96b27';
-  ctx.fillRect(cx, GROUND_Y - 110, 148, 110);
-  ctx.strokeStyle = '#181412';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(cx, GROUND_Y - 110, 148, 110);
-
-  ctx.lineWidth = 1.5;
-  for (let by = GROUND_Y - 92; by < GROUND_Y; by += 18) {
-    ctx.beginPath();
-    ctx.moveTo(cx, by);
-    ctx.lineTo(cx + 148, by);
     ctx.stroke();
   }
+}
 
-  ctx.lineWidth = 2.5;
-  for (let b = 0; b < 5; b++) {
-    const bx = cx + b * 31;
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(bx, GROUND_Y - 126, 22, 16);
-    ctx.strokeRect(bx, GROUND_Y - 126, 22, 16);
-  }
+function drawPiranhaPlant(cx, pipeTopY, emerge) {
+  const maxH = 38;
+  const h = emerge * maxH;
+  const headY = pipeTopY - h;
 
-  ctx.fillStyle = '#b91c1c';
-  ctx.fillRect(cx + 30, GROUND_Y - 178, 88, 68);
-  ctx.strokeRect(cx + 30, GROUND_Y - 178, 88, 68);
+  ctx.fillStyle = '#16a34a';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  ctx.fillRect(cx - 3, headY + 14, 6, h - 10);
+  ctx.strokeRect(cx - 3, headY + 14, 6, h - 10);
 
-  for (let b = 0; b < 3; b++) {
-    const bx = cx + 32 + b * 30;
-    ctx.fillStyle = '#fbd000';
-    ctx.fillRect(bx, GROUND_Y - 192, 22, 14);
-    ctx.strokeRect(bx, GROUND_Y - 192, 22, 14);
-  }
-
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(cx + 46, GROUND_Y - 160, 14, 22);
-  ctx.fillRect(cx + 88, GROUND_Y - 160, 14, 22);
-
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#ef4444';
   ctx.beginPath();
-  ctx.arc(cx + 74, GROUND_Y - 40, 26, Math.PI, 0);
-  ctx.lineTo(cx + 100, GROUND_Y);
-  ctx.lineTo(cx + 48, GROUND_Y);
+  ctx.arc(cx, headY + 12, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(cx, headY + 12);
+  ctx.lineTo(cx - 7, headY);
+  ctx.lineTo(cx + 7, headY);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#181412';
-  ctx.fillRect(cx + 22, GROUND_Y - 134, 104, 18);
-  ctx.fillStyle = '#fbd000';
-  ctx.font = 'bold 8px "Press Start 2P", monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('PELAMINAN', cx + 74, GROUND_Y - 121);
+  ctx.fillRect(cx - 8, headY + 10, 3, 3);
+  ctx.fillRect(cx + 5, headY + 10, 3, 3);
+  ctx.fillRect(cx - 2, headY + 17, 3, 3);
+}
 
-  const bx = 3458;
-  const by = GROUND_Y - 44;
-  const brideBob = Math.sin(Date.now() / 300) * 1;
-  if (customBrideImg) {
-    ctx.drawImage(customBrideImg, bx - 20, by - 4 + brideBob, 40, 48);
-  } else {
-    ctx.drawImage(SPRITE_BRIDE_IDLE, bx - 18, by + brideBob, 36, 44);
+function drawStarCoin(x, y) {
+  ctx.fillStyle = '#fbd000';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const outerA = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    const innerA = outerA + Math.PI / 5;
+    const ox = x + Math.cos(outerA) * 5.5;
+    const oy = y + Math.sin(outerA) * 5.5;
+    const ix = x + Math.cos(innerA) * 2.5;
+    const iy = y + Math.sin(innerA) * 2.5;
+    if (i === 0) ctx.moveTo(ox, oy);
+    else ctx.lineTo(ox, oy);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawPixelStarItem(x, y) {
+  ctx.fillStyle = '#fbd000';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const outerA = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    const innerA = outerA + Math.PI / 5;
+    const ox = x + 12 + Math.cos(outerA) * 12;
+    const oy = y + 12 + Math.sin(outerA) * 12;
+    const ix = x + 12 + Math.cos(innerA) * 5;
+    const iy = y + 12 + Math.sin(innerA) * 5;
+    if (i === 0) ctx.moveTo(ox, oy);
+    else ctx.lineTo(ox, oy);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawGroomCharacter(x, y, facing, walkTick, grounded) {
+  ctx.save();
+  ctx.translate(x + 16, y + 44);
+  ctx.scale(facing * player.squashX, player.squashY);
+
+  if (customGroomImg && customGroomImg.complete && customGroomImg.naturalWidth > 0) {
+    ctx.drawImage(customGroomImg, -18, -46, 36, 46);
+    ctx.restore();
+    return;
+  }
+
+  let sprite = SPRITE_GROOM_IDLE;
+  if (!grounded) {
+    sprite = SPRITE_GROOM_JUMP;
+  } else if (walkTick > 0) {
+    sprite = Math.floor(walkTick * 2) % 2 === 0 ? SPRITE_GROOM_WALK1 : SPRITE_GROOM_WALK2;
+  } else if (player.blinkTimer > 198) {
+    sprite = SPRITE_GROOM_BLINK;
+  }
+
+  ctx.drawImage(sprite, -18, -44, 36, 44);
+  ctx.restore();
+}
+
+function drawBrideCharacter(x, y) {
+  ctx.save();
+  if (customBrideImg && customBrideImg.complete && customBrideImg.naturalWidth > 0) {
+    ctx.drawImage(customBrideImg, x - 2, y - 2, 36, 46);
+    ctx.restore();
+    return;
+  }
+  ctx.drawImage(SPRITE_BRIDE_IDLE, x - 2, y, 36, 44);
+  ctx.restore();
+}
+
+function drawCastleGoal() {
+  const fx = 3340;
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2;
+  ctx.fillRect(fx, GROUND_Y - 165, 6, 165);
+  ctx.strokeRect(fx, GROUND_Y - 165, 6, 165);
+
+  ctx.fillStyle = '#fbd000';
+  ctx.beginPath();
+  ctx.arc(fx + 3, GROUND_Y - 170, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(fx + 6, gameState.flagSlideY, 38, 24);
+  ctx.strokeRect(fx + 6, gameState.flagSlideY, 38, 24);
+
+  const cx = 3485;
+  ctx.fillStyle = '#e07a35';
+  ctx.strokeStyle = '#181412';
+  ctx.lineWidth = 2.8;
+  ctx.fillRect(cx, GROUND_Y - 115, 136, 115);
+  ctx.strokeRect(cx, GROUND_Y - 115, 136, 115);
+
+  ctx.fillStyle = '#d96b27';
+  ctx.fillRect(cx + 28, GROUND_Y - 162, 80, 47);
+  ctx.strokeRect(cx + 28, GROUND_Y - 162, 80, 47);
+
+  for (let b = 0; b < 5; b++) {
+    ctx.fillStyle = '#fbd000';
+    ctx.fillRect(cx + 26 + b * 17, GROUND_Y - 173, 12, 11);
+    ctx.strokeRect(cx + 26 + b * 17, GROUND_Y - 173, 12, 11);
+  }
+  for (let b = 0; b < 8; b++) {
+    ctx.fillStyle = '#fbd000';
+    ctx.fillRect(cx + b * 17.2, GROUND_Y - 125, 13, 10);
+    ctx.strokeRect(cx + b * 17.2, GROUND_Y - 125, 13, 10);
+  }
+
+  ctx.fillStyle = '#181412';
+  ctx.beginPath();
+  ctx.arc(cx + 68, GROUND_Y - 38, 22, Math.PI, 0);
+  ctx.lineTo(cx + 90, GROUND_Y);
+  ctx.lineTo(cx + 46, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(cx + 44, GROUND_Y - 148, 12, 18);
+  ctx.strokeRect(cx + 44, GROUND_Y - 148, 12, 18);
+  ctx.fillRect(cx + 80, GROUND_Y - 148, 12, 18);
+  ctx.strokeRect(cx + 80, GROUND_Y - 148, 12, 18);
+
+  ctx.fillStyle = '#181412';
+  ctx.fillRect(cx + 18, GROUND_Y - 94, 100, 16);
+  ctx.fillStyle = '#fbd000';
+  ctx.font = 'bold 7px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('PELAMINAN', cx + 68, GROUND_Y - 83);
+
+  drawBrideCharacter(3448, GROUND_Y - 44);
+
+  if (gameState.cleared) {
+    const bob = Math.sin(Date.now() / 160) * 4;
+    ctx.fillStyle = '#f43f5e';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('♥', 3444, GROUND_Y - 58 + bob);
   }
 }
 
 function mainGameLoop() {
   updateGameTick();
-  renderGameFrame();
+  renderGameCanvas();
   requestAnimationFrame(mainGameLoop);
 }
 
 /* ============================================================================
-   5. MODAL DIALOG POS GAME (TERHUBUNG PENUH KE PHOTO INSPECTOR ZOOM & X/Y)
+   5. HELPER FOTO (SINKRON ZOOM & POSISI X/Y DI UNDANGAN MAUPUN POP-UP GAME)
    ============================================================================ */
-function getPhotoSlotInlineStyle(slotKey) {
-  const px = appConfig[slotKey + '_X'] || '50';
-  const py = appConfig[slotKey + '_Y'] || '50';
-  const zoom = (Number(appConfig[slotKey + '_ZOOM']) || 100) / 100;
-  return 'object-position:' + px + '% ' + py + '%; transform:scale(' + zoom + '); transform-origin:center center;';
+function getPhotoStyleString(key) {
+  const zoom = Number(appConfig[key + '_ZOOM']) || 100;
+  const posX = Number(appConfig[key + '_X']) || 50;
+  const posY = Number(appConfig[key + '_Y']) || 50;
+  return `object-fit: cover; object-position: ${posX}% ${posY}%; transform: scale(${zoom / 100}); transform-origin: ${posX}% ${posY}%;`;
 }
 
+function buildGamePhotoHtml(key, altText, wrapperClass) {
+  const src = normalizeDriveImageUrl(appConfig[key] || '');
+  const styleStr = getPhotoStyleString(key);
+  return `<div class="${wrapperClass} overflow-hidden relative">
+    <img src="${escapeHtml(src)}" alt="${escapeHtml(altText)}" style="${styleStr}" class="w-full h-full block" onerror="handleDriveImgError(this, '${escapeHtml(altText)}')">
+  </div>`;
+}
+
+/* ============================================================================
+   6. MODAL DIALOG POS GAME (SINKRON FOTO & POSISI + STAGE CLEAR)
+   ============================================================================ */
 function openGameModal(type) {
   gameState.paused = true;
   inputKeys.left = false;
   inputKeys.right = false;
   inputKeys.up = false;
+  inputKeys.down = false;
 
   const modal = document.getElementById('game-modal');
   const titleEl = document.getElementById('gmodal-title');
   const bodyEl = document.getElementById('gmodal-body');
-  const footerEl = document.getElementById('gmodal-footer');
-
-  footerEl.innerHTML =
-    '<button type="button" onclick="closeGameModal()" class="pixel-btn w-full py-3 rounded-xl bg-[#43b047] text-white font-pixel text-[10px] flex items-center justify-center gap-2">' +
-    '<span>LANJUT PETUALANGAN</span>' +
-    '<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>' +
-    '</button>';
 
   if (type === 'profil') {
-    titleEl.innerText = 'POS I: PROFIL MEMPELAI';
-    bodyEl.innerHTML =
-      '<div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-xl text-xs italic text-stone-700 text-center">"' + escapeHtml(appConfig.QUOTE_TEXT) + '"</div>' +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl text-center">' +
-          '<div class="w-20 h-20 rounded-full mx-auto overflow-hidden border-2 border-stone-900 mb-2 bg-stone-900">' +
-            '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_GROOM) + '" style="' + getPhotoSlotInlineStyle('PHOTO_GROOM') + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Mempelai Pria\')">' +
-          '</div>' +
-          '<div class="font-extrabold text-stone-950 text-sm">' + escapeHtml(appConfig.GROOM_FULL_NAME) + '</div>' +
-          '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.GROOM_PARENTS) + '</div>' +
-        '</div>' +
-        '<div class="bg-rose-50 border-2 border-[#181412] p-3 rounded-xl text-center">' +
-          '<div class="w-20 h-20 rounded-full mx-auto overflow-hidden border-2 border-stone-900 mb-2 bg-stone-900">' +
-            '<img src="' + normalizeDriveImageUrl(appConfig.PHOTO_BRIDE) + '" style="' + getPhotoSlotInlineStyle('PHOTO_BRIDE') + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Mempelai Wanita\')">' +
-          '</div>' +
-          '<div class="font-extrabold text-stone-950 text-sm">' + escapeHtml(appConfig.BRIDE_FULL_NAME) + '</div>' +
-          '<div class="text-[11px] text-stone-600 mt-1">' + escapeHtml(appConfig.BRIDE_PARENTS) + '</div>' +
-        '</div>' +
-      '</div>';
+    gameState.visitedPos.profil = true;
+    titleEl.innerText = 'POS I • PROFIL MEMPELAI';
+    bodyEl.innerHTML = `
+      <div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-xl text-xs italic text-stone-700 text-center">
+        "${escapeHtml(appConfig.QUOTE_TEXT)}"
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex flex-col items-center">
+          ${buildGamePhotoHtml('PHOTO_GROOM', appConfig.GROOM_SHORT_NAME, 'w-20 h-20 rounded-full border-3 border-[#181412] bg-white mb-2 shadow')}
+          <div class="font-extrabold text-[#049cd8] text-xs sm:text-sm">${escapeHtml(appConfig.GROOM_FULL_NAME)}</div>
+          <div class="text-[11px] text-stone-600 mt-1">${escapeHtml(appConfig.GROOM_PARENTS)}</div>
+        </div>
+        <div class="bg-rose-50 border-2 border-[#181412] p-3 rounded-xl flex flex-col items-center">
+          ${buildGamePhotoHtml('PHOTO_BRIDE', appConfig.BRIDE_SHORT_NAME, 'w-20 h-20 rounded-full border-3 border-[#181412] bg-white mb-2 shadow')}
+          <div class="font-extrabold text-[#e52521] text-xs sm:text-sm">${escapeHtml(appConfig.BRIDE_FULL_NAME)}</div>
+          <div class="text-[11px] text-stone-600 mt-1">${escapeHtml(appConfig.BRIDE_PARENTS)}</div>
+        </div>
+      </div>
+    `;
   } else if (type === 'story1' || type === 'story2' || type === 'story3') {
-    const idx = type === 'story1' ? '1' : type === 'story2' ? '2' : '3';
-    titleEl.innerText = 'POS II: KISAH CINTA (' + idx + '/3)';
-    const stTitle = appConfig['STORY_' + idx + '_TITLE'];
-    const stDesc = appConfig['STORY_' + idx + '_DESC'];
-    const slotKey = 'GALLERY_' + idx;
-    const galImg = normalizeDriveImageUrl(appConfig[slotKey]);
-    bodyEl.innerHTML =
-      '<div class="rounded-xl overflow-hidden border-2 border-[#181412] aspect-video bg-stone-900">' +
-        '<img src="' + galImg + '" style="' + getPhotoSlotInlineStyle(slotKey) + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Kisah ' + idx + '\')">' +
-      '</div>' +
-      '<div class="bg-amber-50 border-l-4 border-[#e52521] p-3.5 rounded-r-xl">' +
-        '<div class="font-extrabold text-[#e52521] text-sm">' + escapeHtml(stTitle) + '</div>' +
-        '<p class="text-xs text-stone-700 mt-1.5 leading-relaxed">' + escapeHtml(stDesc) + '</p>' +
-      '</div>';
+    const idx = type === 'story1' ? 1 : type === 'story2' ? 2 : 3;
+    const galKey = 'GALLERY_' + idx;
+    titleEl.innerText = 'KISAH CINTA • BABAK ' + idx + ' / 3';
+    bodyEl.innerHTML = `
+      ${buildGamePhotoHtml(galKey, 'Kisah Cinta Babak ' + idx, 'w-full aspect-video rounded-xl border-3 border-[#181412] bg-stone-900 shadow')}
+      <div class="bg-amber-50 border-l-4 border-[#e52521] p-3.5 rounded-r-xl">
+        <div class="font-extrabold text-[#e52521] text-sm">${escapeHtml(appConfig['STORY_' + idx + '_TITLE'])}</div>
+        <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(appConfig['STORY_' + idx + '_DESC'])}</p>
+      </div>
+    `;
   } else if (type === 'galeri') {
-    titleEl.innerText = 'BONUS ROOM: GALERI MEMPELAI';
-    bodyEl.innerHTML =
-      '<div class="grid grid-cols-2 gap-2">' +
-        [1, 2, 3, 4].map(n => {
-          const gKey = 'GALLERY_' + n;
-          return (
-            '<div class="aspect-square rounded-xl overflow-hidden border-2 border-[#181412] bg-stone-900">' +
-              '<img src="' + normalizeDriveImageUrl(appConfig[gKey]) + '" style="' + getPhotoSlotInlineStyle(gKey) + '" class="w-full h-full object-cover" onerror="handleDriveImgError(this, \'Foto ' + n + '\')">' +
-            '</div>'
-          );
-        }).join('') +
-      '</div>';
+    titleEl.innerText = 'BONUS ROOM • GALERI MEMPELAI';
+    bodyEl.innerHTML = `
+      <div class="text-center font-extrabold text-xs text-[#15803d] mb-2">Selamat! Kamu menemukan Pipa Rahasia Galeri Prewedding!</div>
+      <div class="grid grid-cols-2 gap-2.5">
+        ${buildGamePhotoHtml('GALLERY_1', 'Galeri 1', 'aspect-square rounded-xl border-2 border-[#181412] bg-stone-900')}
+        ${buildGamePhotoHtml('GALLERY_2', 'Galeri 2', 'aspect-square rounded-xl border-2 border-[#181412] bg-stone-900')}
+        ${buildGamePhotoHtml('GALLERY_3', 'Galeri 3', 'aspect-square rounded-xl border-2 border-[#181412] bg-stone-900')}
+        ${buildGamePhotoHtml('GALLERY_4', 'Galeri 4', 'aspect-square rounded-xl border-2 border-[#181412] bg-stone-900')}
+      </div>
+    `;
   } else if (type === 'acara') {
-    titleEl.innerText = 'POS IV: JADWAL & LOKASI ACARA';
-    bodyEl.innerHTML =
-      '<div class="space-y-2.5">' +
-        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl">' +
-          '<div class="font-extrabold text-[#049cd8] text-xs">' + escapeHtml(appConfig.AKAD_TITLE) + '</div>' +
-          '<div class="text-xs font-bold text-stone-900 mt-0.5">' + escapeHtml(appConfig.AKAD_DATE) + ' (' + escapeHtml(appConfig.AKAD_TIME) + ')</div>' +
-        '</div>' +
-        '<div class="bg-amber-50 border-2 border-[#181412] p-3 rounded-xl">' +
-          '<div class="font-extrabold text-[#e52521] text-xs">' + escapeHtml(appConfig.RESEPSI_TITLE) + '</div>' +
-          '<div class="text-xs font-bold text-stone-900 mt-0.5">' + escapeHtml(appConfig.RESEPSI_DATE) + ' (' + escapeHtml(appConfig.RESEPSI_TIME) + ')</div>' +
-        '</div>' +
-        '<div class="text-xs text-stone-700 bg-stone-100 p-2.5 rounded-xl">' + escapeHtml(appConfig.VENUE_ADDRESS) + '</div>' +
-        '<a href="' + appConfig.MAPS_URL + '" target="_blank" class="pixel-btn block w-full py-2.5 rounded-xl bg-[#fbd000] text-stone-950 font-extrabold text-center text-xs">Buka Google Maps</a>' +
-      '</div>';
+    gameState.visitedPos.acara = true;
+    titleEl.innerText = 'POS IV • JADWAL & LOKASI ACARA';
+    bodyEl.innerHTML = `
+      <div class="space-y-2.5">
+        <div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl">
+          <div class="font-extrabold text-[#049cd8] text-xs">${escapeHtml(appConfig.AKAD_TITLE)}</div>
+          <div class="text-xs font-bold text-stone-950 mt-0.5">${escapeHtml(appConfig.AKAD_DATE)} (${escapeHtml(appConfig.AKAD_TIME)})</div>
+          <div class="text-[11px] text-stone-600 mt-1">${escapeHtml(appConfig.AKAD_PLACE)}</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-[#181412] p-3 rounded-xl">
+          <div class="font-extrabold text-[#e52521] text-xs">${escapeHtml(appConfig.RESEPSI_TITLE)}</div>
+          <div class="text-xs font-bold text-stone-950 mt-0.5">${escapeHtml(appConfig.RESEPSI_DATE)} (${escapeHtml(appConfig.RESEPSI_TIME)})</div>
+          <div class="text-[11px] text-stone-600 mt-1">${escapeHtml(appConfig.RESEPSI_PLACE)}</div>
+        </div>
+        <a href="${escapeHtml(appConfig.MAPS_URL)}" target="_blank" class="pixel-btn block w-full py-2.5 rounded-xl bg-[#43b047] text-white font-extrabold text-center text-xs">
+          Buka Titik Lokasi di Google Maps
+        </a>
+      </div>
+    `;
   } else if (type === 'hadiah') {
-    titleEl.innerText = 'POS V: AMPLOP DIGITAL';
-    bodyEl.innerHTML =
-      '<div class="space-y-2.5">' +
-        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex items-center justify-between">' +
-          '<div><div class="text-[10px] font-extrabold text-[#049cd8]">BANK ' + escapeHtml(appConfig.BANK_1_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_1_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_1_OWNER) + '</div></div>' +
-          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_1_NUMBER) + '\', \'Rekening Bank 1\')" class="pixel-btn bg-[#fbd000] px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
-        '</div>' +
-        '<div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex items-center justify-between">' +
-          '<div><div class="text-[10px] font-extrabold text-[#049cd8]">BANK ' + escapeHtml(appConfig.BANK_2_NAME) + '</div><div class="text-sm font-extrabold">' + escapeHtml(appConfig.BANK_2_NUMBER) + '</div><div class="text-xs text-stone-600">a.n. ' + escapeHtml(appConfig.BANK_2_OWNER) + '</div></div>' +
-          '<button type="button" onclick="copyRawText(\'' + escapeHtml(appConfig.BANK_2_NUMBER) + '\', \'Rekening Bank 2\')" class="pixel-btn bg-[#fbd000] px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>' +
-        '</div>' +
-      '</div>';
+    gameState.visitedPos.hadiah = true;
+    titleEl.innerText = 'POS V • AMPLOP DIGITAL';
+    bodyEl.innerHTML = `
+      <p class="text-xs text-stone-600 text-center">Tanda kasih untuk kedua mempelai:</p>
+      <div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-extrabold text-[#049cd8]">BANK ${escapeHtml(appConfig.BANK_1_NAME)}</div>
+          <div class="text-sm font-extrabold text-stone-950">${escapeHtml(appConfig.BANK_1_NUMBER)}</div>
+          <div class="text-[11px] text-stone-600">a.n. ${escapeHtml(appConfig.BANK_1_OWNER)}</div>
+        </div>
+        <button type="button" onclick="copyPlainText('${escapeHtml(appConfig.BANK_1_NUMBER)}', 'Rekening Bank 1')" class="pixel-btn bg-[#fbd000] text-stone-950 px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>
+      </div>
+      <div class="bg-sky-50 border-2 border-[#181412] p-3 rounded-xl flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-extrabold text-[#049cd8]">BANK ${escapeHtml(appConfig.BANK_2_NAME)}</div>
+          <div class="text-sm font-extrabold text-stone-950">${escapeHtml(appConfig.BANK_2_NUMBER)}</div>
+          <div class="text-[11px] text-stone-600">a.n. ${escapeHtml(appConfig.BANK_2_OWNER)}</div>
+        </div>
+        <button type="button" onclick="copyPlainText('${escapeHtml(appConfig.BANK_2_NUMBER)}', 'Rekening Bank 2')" class="pixel-btn bg-[#fbd000] text-stone-950 px-3 py-1.5 rounded-lg text-xs font-extrabold">Salin</button>
+      </div>
+    `;
   } else if (type === 'stage_clear') {
     const totalScore = gameState.ringScore + gameState.bonusScore;
-    titleEl.innerText = 'STAGE CLEAR! SAMPAI DI PELAMINAN';
-    bodyEl.innerHTML =
-      '<div class="bg-emerald-100 border-2 border-emerald-600 p-4 rounded-xl text-center space-y-1.5">' +
-        '<div class="font-pixel text-xs text-emerald-900">SELAMAT ' + escapeHtml(guestParams.nama.toUpperCase()) + '!</div>' +
-        '<div class="text-xs text-stone-800">' + escapeHtml(appConfig.GROOM_SHORT_NAME) + ' berhasil menemui ' + escapeHtml(appConfig.BRIDE_SHORT_NAME) + ' di Kastil Pelaminan!</div>' +
-        '<div class="font-pixel text-sm text-[#e52521] pt-1">TOTAL SKOR: ' + totalScore + '</div>' +
-      '</div>' +
-      '<p class="text-xs text-stone-600 text-center">Silakan lanjut ke halaman undangan untuk mengisi <strong>RSVP, Doa Restu</strong>, dan mencatatkan skormu ke <strong>Hall of Fame</strong>!</p>';
-    footerEl.innerHTML =
-      '<button type="button" onclick="finishGameAndOpenRsvp()" class="pixel-btn w-full py-3 rounded-xl bg-[#e52521] text-white font-pixel text-[10px]">' +
-      'ISI RSVP &amp; SIMPAN SKOR' +
-      '</button>';
+    titleEl.innerText = 'STAGE CLEAR • PELAMINAN!';
+    bodyEl.innerHTML = `
+      <div class="bg-emerald-100 border-2 border-[#15803d] p-4 rounded-xl text-center space-y-2">
+        <div class="font-pixel text-xs text-[#15803d]">SELAMAT ${escapeHtml(guestParams.nama.toUpperCase())}!</div>
+        <p class="text-xs text-stone-800">Kamu berhasil mendampingi <strong>${escapeHtml(appConfig.GROOM_SHORT_NAME)} &amp; ${escapeHtml(appConfig.BRIDE_SHORT_NAME)}</strong> menuju pelaminan!</p>
+        <div class="bg-stone-950 text-[#fbd000] font-pixel text-sm py-2 rounded-lg">
+          TOTAL SKOR: ${totalScore}
+        </div>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button type="button" onclick="closeGameModal(); switchToFastMode('section-ucapan')" class="glossy-pill w-full py-3 bg-[#e52521] text-white font-pixel text-[10px]">
+          ISI RSVP &amp; SIMPAN SKOR
+        </button>
+        <button type="button" onclick="closeGameModal(); openTwibbonModal()" class="glossy-pill w-full py-2.5 bg-[#fbd000] text-stone-950 font-extrabold text-xs">
+          Foto di Photo Booth Twibbon 9:16
+        </button>
+      </div>
+    `;
   }
 
+  updateHudDisplay();
   modal.classList.remove('hidden');
   modal.classList.add('flex');
 }
 
 function closeGameModal() {
   const modal = document.getElementById('game-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
   gameState.paused = false;
 }
 
-function finishGameAndOpenRsvp() {
-  closeGameModal();
-  submitLeaderboardScoreAuto();
-  switchToFastMode('section-ucapan');
-}
-
 /* ============================================================================
-   6. NAVIGASI MODE GAME <-> MODE BACA CEPAT
+   7. NAVIGASI MODE (START SCREEN <-> GAME ARENA <-> MODE BACA CEPAT)
    ============================================================================ */
-function startGameMode() {
+function enterGameArena() {
   SoundFX.init();
   SoundFX.coin();
   playMusicIfConfigured();
 
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('underground-invitation').classList.add('hidden');
-  document.getElementById('game-arena').classList.remove('hidden');
+
+  const arena = document.getElementById('game-arena');
+  arena.classList.remove('hidden');
   document.body.classList.add('mode-game-locked');
 
+  const brief = document.getElementById('mission-briefing-overlay');
+  if (brief) {
+    brief.classList.remove('hidden');
+    brief.classList.add('flex');
+  }
   gameState.active = true;
   gameState.paused = true;
-  initLevelEntities();
   resizeGameCanvas();
-
-  const briefing = document.getElementById('mission-briefing-overlay');
-  if (briefing) {
-    briefing.classList.remove('hidden');
-    briefing.classList.add('flex');
-  }
 }
 
 function startMissionPlay() {
   SoundFX.init();
   SoundFX.coin();
-  const briefing = document.getElementById('mission-briefing-overlay');
-  if (briefing) {
-    briefing.classList.add('hidden');
-    briefing.classList.remove('flex');
+  playMusicIfConfigured();
+
+  const brief = document.getElementById('mission-briefing-overlay');
+  if (brief) {
+    brief.classList.add('hidden');
+    brief.classList.remove('flex');
   }
+  gameState.active = true;
   gameState.paused = false;
   resizeGameCanvas();
 }
@@ -2106,799 +2042,634 @@ function startMissionPlay() {
 function restartGameLevel() {
   SoundFX.init();
   SoundFX.coin();
+  playMusicIfConfigured();
+
   const ov = document.getElementById('game-over-overlay');
   if (ov) {
     ov.classList.add('hidden');
     ov.classList.remove('flex');
   }
   initLevelEntities();
+  gameState.active = true;
   gameState.paused = false;
+  resizeGameCanvas();
 }
 
-function switchToFastMode(targetSectionId) {
-  SoundFX.init();
-  playMusicIfConfigured();
-
+function switchToFastMode(targetId) {
   gameState.active = false;
+  gameState.paused = true;
   document.body.classList.remove('mode-game-locked');
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('game-arena').classList.add('hidden');
-  document.getElementById('underground-invitation').classList.remove('hidden');
 
-  if (targetSectionId) {
+  const inv = document.getElementById('underground-invitation');
+  inv.classList.remove('hidden');
+  updateHudDisplay();
+
+  if (targetId) {
     setTimeout(() => {
-      const target = document.getElementById(targetSectionId);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
   }
 }
 
 function enterDirectUndangan(sectionId) {
+  SoundFX.init();
+  SoundFX.coin();
+  playMusicIfConfigured();
   switchToFastMode(sectionId);
 }
 
 function returnToGameArena() {
   SoundFX.init();
+  SoundFX.coin();
+  playMusicIfConfigured();
+
   document.getElementById('underground-invitation').classList.add('hidden');
-  document.getElementById('game-arena').classList.remove('hidden');
+  const arena = document.getElementById('game-arena');
+  arena.classList.remove('hidden');
   document.body.classList.add('mode-game-locked');
   gameState.active = true;
   gameState.paused = false;
   resizeGameCanvas();
 }
 
-/* ============================================================================
-   7. CONFIG PERSISTENCE (LOCALSTORAGE + GAS API), COUNTDOWN & KALENDER .ICS
-   ============================================================================ */
-function loadLocalConfigCache() {
-  try {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed && typeof parsed === 'object') {
-        appConfig = Object.assign({}, DEFAULT_CONFIG, parsed);
-      }
-    }
-  } catch (e) {}
-  hydrateTwibbonTemplates();
+function scrollToRsvpForm() {
+  const el = document.getElementById('rsvp-form');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
-function saveLocalConfigCache() {
+/* ============================================================================
+   8. LIGHTBOX FOTO GALERI
+   ============================================================================ */
+function getGalleryUrls() {
+  return [1, 2, 3, 4, 5, 6].map(i => normalizeDriveImageUrl(appConfig['GALLERY_' + i] || ''));
+}
+
+function openPhotoLightbox(idx) {
+  const urls = getGalleryUrls();
+  currentLightboxIdx = Math.max(0, Math.min(idx, urls.length - 1));
+  const lb = document.getElementById('photo-lightbox');
+  const img = document.getElementById('lightbox-img');
+  const cnt = document.getElementById('lightbox-counter');
+  img.src = urls[currentLightboxIdx];
+  cnt.innerText = (currentLightboxIdx + 1) + ' / ' + urls.length;
+  lb.classList.remove('hidden');
+  lb.classList.add('flex');
+}
+
+function stepPhotoLightbox(delta) {
+  const urls = getGalleryUrls();
+  currentLightboxIdx = (currentLightboxIdx + delta + urls.length) % urls.length;
+  document.getElementById('lightbox-img').src = urls[currentLightboxIdx];
+  document.getElementById('lightbox-counter').innerText = (currentLightboxIdx + 1) + ' / ' + urls.length;
+}
+
+function closePhotoLightbox() {
+  const lb = document.getElementById('photo-lightbox');
+  lb.classList.add('hidden');
+  lb.classList.remove('flex');
+}
+
+/* ============================================================================
+   9. SINKRONISASI BACKEND (GOOGLE APPS SCRIPT) & LOCAL STORAGE
+   ============================================================================ */
+async function apiGet(action, extraQuery = '') {
+  if (!GAS_WEB_APP_URL) return null;
+  try {
+    const url = GAS_WEB_APP_URL + '?action=' + encodeURIComponent(action) + extraQuery;
+    const res = await fetch(url, { method: 'GET' });
+    return await res.json();
+  } catch (err) {
+    console.warn('API GET fallback offline:', err);
+    return null;
+  }
+}
+
+async function apiPost(payload) {
+  if (!GAS_WEB_APP_URL) return null;
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    console.warn('API POST fallback offline:', err);
+    return null;
+  }
+}
+
+function loadLocalCachedConfig() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      Object.assign(appConfig, parsed);
+    }
+  } catch (e) {}
+}
+
+function saveLocalCachedConfig() {
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appConfig));
   } catch (e) {}
 }
 
-function hydrateTwibbonTemplates() {
+function parseTwibbonTemplatesFromConfig() {
   let list = [];
-  try {
-    const parsed = JSON.parse(appConfig.TWIBBON_LIST_JSON || '[]');
-    if (Array.isArray(parsed)) list = parsed;
-  } catch (e) {
-    list = [];
+  if (appConfig.TWIBBON_LIST_JSON) {
+    try {
+      const parsed = JSON.parse(appConfig.TWIBBON_LIST_JSON);
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (e) {}
   }
   if (list.length === 0 && appConfig.TWIBBON_URL) {
-    list.push({ id: 'twib-default', name: 'Template Utama', url: appConfig.TWIBBON_URL });
+    list = [{ id: 'twib-1', name: 'Template Utama', url: appConfig.TWIBBON_URL }];
   }
   twibbonTemplates = list;
-  selectedTwibbonIdx = 0;
+  if (selectedTwibbonIdx >= twibbonTemplates.length) selectedTwibbonIdx = 0;
 }
 
-function parseUrlParameters() {
-  const params = new URLSearchParams(window.location.search);
-  const toVal = params.get('to');
-  const sesiVal = params.get('sesi') || params.get('cat') || 'all';
-  const guestVal = params.get('guest') || 'GUEST-0001';
-  const adminVal = params.get('admin');
+async function loadInitialAppData() {
+  loadLocalCachedConfig();
+  parseTwibbonTemplatesFromConfig();
+  applyConfigToDOM();
 
-  if (toVal) {
-    guestParams.nama = decodeURIComponent(toVal.replace(/\+/g, ' '));
-  }
-  guestParams.sesi = sesiVal;
-  guestParams.guestId = guestVal;
-  guestParams.isAdminUrl = adminVal === '1';
-
-  const coverName = document.getElementById('cover-guest-name');
-  const vipName = document.getElementById('vip-guest-name');
-  const vipId = document.getElementById('vip-guest-id');
-  const vipQr = document.getElementById('vip-qr-img');
-  const rsvpName = document.getElementById('rsvp-input-name');
-
-  if (coverName) coverName.innerText = guestParams.nama;
-  if (vipName) vipName.innerText = guestParams.nama;
-  if (vipId) vipId.innerText = 'ID: ' + guestParams.guestId;
-  if (vipQr) vipQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(guestParams.guestId);
-  if (rsvpName && guestParams.nama !== 'Tamu Undangan') rsvpName.value = guestParams.nama;
-
-  const badge = document.getElementById('cover-session-badge');
-  const cardAkad = document.getElementById('card-akad');
-  const cardResepsi = document.getElementById('card-resepsi');
-  if (sesiVal === '1') {
-    if (cardResepsi) cardResepsi.classList.add('hidden');
-    if (badge) {
-      badge.innerText = 'Khusus Sesi 1: ' + appConfig.AKAD_TITLE;
-      badge.classList.remove('hidden');
+  const data = await apiGet('init');
+  if (data && data.success) {
+    if (data.config) {
+      Object.assign(appConfig, data.config);
+      saveLocalCachedConfig();
+      parseTwibbonTemplatesFromConfig();
+      applyConfigToDOM();
     }
-  } else if (sesiVal === '2') {
-    if (cardAkad) cardAkad.classList.add('hidden');
-    if (badge) {
-      badge.innerText = 'Khusus Sesi 2: ' + appConfig.RESEPSI_TITLE;
-      badge.classList.remove('hidden');
+    if (Array.isArray(data.ucapan) && data.ucapan.length > 0) {
+      allLoadedWishes = data.ucapan;
+      totalWishesCount = data.totalUcapan || data.ucapan.length;
+      ucapanOffset = data.ucapan.length;
+      hasMoreUcapanFlag = Boolean(data.hasMoreUcapan);
+    }
+    if (Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
+      leaderboardItems = data.leaderboard;
     }
   }
-}
-
-async function fetchInitialFromGas() {
-  loadLocalConfigCache();
-  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    applyConfigToDom();
-    renderWishesList();
-    renderLeaderboardList();
-    return;
-  }
-  try {
-    const res = await fetch(GAS_WEB_APP_URL + '?action=init');
-    const data = await res.json();
-    if (data && data.success) {
-      if (data.config) {
-        appConfig = Object.assign({}, appConfig, data.config);
-        hydrateTwibbonTemplates();
-      }
-      if (Array.isArray(data.ucapan) && data.ucapan.length > 0) {
-        allLoadedWishes = data.ucapan;
-        totalWishesCount = data.totalUcapan || data.ucapan.length;
-        ucapanOffset = data.ucapan.length;
-        hasMoreUcapanFlag = Boolean(data.hasMoreUcapan);
-      }
-      if (Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
-        leaderboardItems = data.leaderboard;
-      }
-    }
-  } catch (err) {
-    console.warn('Menggunakan konfigurasi lokal:', err);
-  }
-  applyConfigToDom();
-  renderWishesList();
+  renderPublicWishesList();
   renderLeaderboardList();
 }
 
-function normalizeDriveImageUrl(rawUrl) {
-  if (!rawUrl) return '';
-  const trimmed = String(rawUrl).trim();
+function normalizeDriveImageUrl(url) {
+  if (!url) return '';
+  const trimmed = String(url).trim();
   if (trimmed.startsWith('data:image/')) return trimmed;
-  const fileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileMatch && fileMatch[1]) {
-    return 'https://lh3.googleusercontent.com/d/' + fileMatch[1] + '=w800';
-  }
-  const openMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (trimmed.includes('drive.google.com') && openMatch && openMatch[1]) {
-    return 'https://lh3.googleusercontent.com/d/' + openMatch[1] + '=w800';
+  const idMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]{15,})/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+  if (idMatch && idMatch[1]) {
+    return 'https://lh3.googleusercontent.com/d/' + idMatch[1] + '=w800';
   }
   return trimmed;
 }
 
-function applyWorldThemeToElements(themeName) {
-  const isPastel = (themeName || 'sky') === 'pastel';
-  const startScreen = document.getElementById('start-screen');
-  const heroBanner = document.getElementById('inv-hero-banner');
-  const gameArena = document.getElementById('game-arena');
-
-  if (startScreen) {
-    startScreen.classList.toggle('cover-theme-pastel', isPastel);
-    startScreen.classList.toggle('cover-theme-sky', !isPastel);
+function handleDriveImgError(imgEl, labelText) {
+  if (imgEl.dataset.fallbackStep !== '1' && imgEl.dataset.driveId) {
+    imgEl.dataset.fallbackStep = '1';
+    imgEl.src = 'https://drive.google.com/thumbnail?id=' + imgEl.dataset.driveId + '&sz=w800';
+    return;
   }
-  if (heroBanner) {
-    heroBanner.classList.toggle('cover-theme-pastel', isPastel);
-    heroBanner.classList.toggle('cover-theme-sky', !isPastel);
-  }
-  if (gameArena) {
-    gameArena.style.backgroundColor = isPastel ? '#fde4ec' : '#38bdf8';
-  }
+  imgEl.onerror = null;
+  const safeLabel = encodeURIComponent(labelText || 'Foto');
+  imgEl.src = 'https://placehold.co/400x400/1e3a8a/fbd000?text=' + safeLabel;
 }
 
-function applyConfigToDom() {
-  applyWorldThemeToElements(appConfig.WORLD_THEME);
+function applyWorldThemeClass(themeName) {
+  const isPastel = themeName === 'pastel';
+  ['start-screen', 'inv-hero-banner'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('cover-theme-sky', 'cover-theme-pastel');
+    el.classList.add(isPastel ? 'cover-theme-pastel' : 'cover-theme-sky');
+  });
+}
+
+function applyConfigToDOM() {
+  applyWorldThemeClass(appConfig.WORLD_THEME || 'sky');
   preloadCustomCharacterSprites();
 
-  const setText = (id, key) => {
+  const setText = (id, val) => {
     const el = document.getElementById(id);
-    if (el && appConfig[key] !== undefined) el.innerText = appConfig[key];
+    if (el && val !== undefined && val !== null) el.innerText = val;
   };
 
-  setText('cover-world-code', 'WORLD_CODE');
-  setText('cover-date-badge', 'HERO_DATE_TEXT');
-  setText('txt-hero-date', 'HERO_DATE_TEXT');
+  const groomShort = (appConfig.GROOM_SHORT_NAME || 'Ferry').toUpperCase();
+  const brideShort = (appConfig.BRIDE_SHORT_NAME || 'Rahmah').toUpperCase();
+  const coupleShortLabel = (appConfig.GROOM_SHORT_NAME || 'Ferry') + ' & ' + (appConfig.BRIDE_SHORT_NAME || 'Rahmah');
 
-  const cdDateObj = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00');
-  const yearEl = document.getElementById('cover-world-year');
-  if (yearEl && !isNaN(cdDateObj.getTime())) {
-    yearEl.innerText = String(cdDateObj.getFullYear());
-  }
+  setText('cover-world-code', appConfig.WORLD_CODE || 'WORLD 19-12');
+  setText('cover-couple-title', groomShort + ' & ' + brideShort);
+  setText('cover-date-badge', appConfig.HERO_DATE_TEXT);
+  setText('txt-hero-date', appConfig.HERO_DATE_TEXT);
+  setText('secret-admin-trigger', groomShort + ' & ' + brideShort);
+  setText('aurum-wish-couple', coupleShortLabel);
 
-  const coupleShortDisplay = appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME;
-  const coupleTitle = coupleShortDisplay.toUpperCase();
-  const coverTitle = document.getElementById('cover-couple-title');
-  const footerTrigger = document.getElementById('secret-admin-trigger');
-  const aurumPinnedCouple = document.getElementById('aurum-wish-couple');
-  if (coverTitle) coverTitle.innerText = coupleTitle;
-  if (footerTrigger) footerTrigger.innerText = coupleTitle;
-  if (aurumPinnedCouple) aurumPinnedCouple.innerText = coupleShortDisplay;
+  setText('txt-groom-short', groomShort);
+  setText('txt-bride-short', brideShort);
+  setText('txt-groom-full', appConfig.GROOM_FULL_NAME);
+  setText('txt-groom-parents', appConfig.GROOM_PARENTS);
+  setText('txt-groom-ig', appConfig.GROOM_IG);
+  setText('txt-bride-full', appConfig.BRIDE_FULL_NAME);
+  setText('txt-bride-parents', appConfig.BRIDE_PARENTS);
+  setText('txt-bride-ig', appConfig.BRIDE_IG);
 
-  setText('txt-groom-short', 'GROOM_SHORT_NAME');
-  setText('txt-bride-short', 'BRIDE_SHORT_NAME');
-  setText('txt-groom-full', 'GROOM_FULL_NAME');
-  setText('txt-groom-parents', 'GROOM_PARENTS');
-  setText('txt-groom-ig', 'GROOM_IG');
-  setText('txt-bride-full', 'BRIDE_FULL_NAME');
-  setText('txt-bride-parents', 'BRIDE_PARENTS');
-  setText('txt-bride-ig', 'BRIDE_IG');
+  const igGroomLink = document.getElementById('link-groom-ig');
+  if (igGroomLink) igGroomLink.href = 'https://instagram.com/' + String(appConfig.GROOM_IG || '').replace('@', '');
+  const igBrideLink = document.getElementById('link-bride-ig');
+  if (igBrideLink) igBrideLink.href = 'https://instagram.com/' + String(appConfig.BRIDE_IG || '').replace('@', '');
 
-  const gIgLink = document.getElementById('link-groom-ig');
-  const bIgLink = document.getElementById('link-bride-ig');
-  if (gIgLink && appConfig.GROOM_IG) gIgLink.href = 'https://instagram.com/' + appConfig.GROOM_IG.replace(/^@/, '');
-  if (bIgLink && appConfig.BRIDE_IG) bIgLink.href = 'https://instagram.com/' + appConfig.BRIDE_IG.replace(/^@/, '');
+  setText('txt-quote', appConfig.QUOTE_TEXT);
+  setText('txt-ali-quote', appConfig.ALI_QUOTE);
+  setText('txt-creator-title', appConfig.CREATOR_TITLE);
+  setText('txt-creator-message', appConfig.CREATOR_MESSAGE);
+  setText('txt-creator-sign', appConfig.CREATOR_SIGN);
 
-  setText('txt-quote', 'QUOTE_TEXT');
-  setText('txt-ali-quote', 'ALI_QUOTE');
-  setText('txt-creator-title', 'CREATOR_TITLE');
-  setText('txt-creator-message', 'CREATOR_MESSAGE');
-  setText('txt-creator-sign', 'CREATOR_SIGN');
-  setText('txt-rsvp-heading', 'RSVP_HEADING');
-  setText('txt-rsvp-subtitle', 'RSVP_SUBTITLE');
+  setText('txt-venue-address', appConfig.VENUE_ADDRESS);
+  setText('txt-akad-title', appConfig.AKAD_TITLE);
+  setText('txt-akad-date', appConfig.AKAD_DATE);
+  setText('txt-akad-time', appConfig.AKAD_TIME);
+  setText('txt-akad-place', appConfig.AKAD_PLACE);
 
-  setText('txt-venue-address', 'VENUE_ADDRESS');
-  setText('txt-akad-title', 'AKAD_TITLE');
-  setText('txt-akad-date', 'AKAD_DATE');
-  setText('txt-akad-time', 'AKAD_TIME');
-  setText('txt-akad-place', 'AKAD_PLACE');
-  setText('txt-resepsi-title', 'RESEPSI_TITLE');
-  setText('txt-resepsi-date', 'RESEPSI_DATE');
-  setText('txt-resepsi-time', 'RESEPSI_TIME');
-  setText('txt-resepsi-place', 'RESEPSI_PLACE');
+  setText('txt-resepsi-title', appConfig.RESEPSI_TITLE);
+  setText('txt-resepsi-date', appConfig.RESEPSI_DATE);
+  setText('txt-resepsi-time', appConfig.RESEPSI_TIME);
+  setText('txt-resepsi-place', appConfig.RESEPSI_PLACE);
 
-  for (let t = 1; t <= 4; t++) {
-    setText('txt-tl' + t + '-time', 'TIMELINE_' + t + '_TIME');
-    setText('txt-tl' + t + '-desc', 'TIMELINE_' + t + '_DESC');
-  }
-
-  setText('txt-dresscode', 'DRESS_CODE');
-  setText('txt-kids-policy', 'KIDS_POLICY');
-  setText('txt-story1-title', 'STORY_1_TITLE');
-  setText('txt-story1-desc', 'STORY_1_DESC');
-  setText('txt-story2-title', 'STORY_2_TITLE');
-  setText('txt-story2-desc', 'STORY_2_DESC');
-  setText('txt-story3-title', 'STORY_3_TITLE');
-  setText('txt-story3-desc', 'STORY_3_DESC');
-
-  setText('txt-bank1-num', 'BANK_1_NUMBER');
-  setText('txt-bank2-num', 'BANK_2_NUMBER');
-  setText('txt-gift-address', 'GIFT_ADDRESS');
-  setText('txt-turut-mengundang', 'TURUT_MENGUNDANG');
-
-  const b1Name = document.getElementById('txt-bank1-name');
-  const b1Owner = document.getElementById('txt-bank1-owner');
-  if (b1Name) b1Name.innerText = 'BANK ' + appConfig.BANK_1_NAME;
-  if (b1Owner) b1Owner.innerText = 'a.n. ' + appConfig.BANK_1_OWNER;
-
-  const b2Name = document.getElementById('txt-bank2-name');
-  const b2Owner = document.getElementById('txt-bank2-owner');
-  if (b2Name) b2Name.innerText = 'BANK ' + appConfig.BANK_2_NAME;
-  if (b2Owner) b2Owner.innerText = 'a.n. ' + appConfig.BANK_2_OWNER;
+  setText('txt-tl1-time', appConfig.TIMELINE_1_TIME);
+  setText('txt-tl1-desc', appConfig.TIMELINE_1_DESC);
+  setText('txt-tl2-time', appConfig.TIMELINE_2_TIME);
+  setText('txt-tl2-desc', appConfig.TIMELINE_2_DESC);
+  setText('txt-tl3-time', appConfig.TIMELINE_3_TIME);
+  setText('txt-tl3-desc', appConfig.TIMELINE_3_DESC);
+  setText('txt-tl4-time', appConfig.TIMELINE_4_TIME);
+  setText('txt-tl4-desc', appConfig.TIMELINE_4_DESC);
 
   const mapsBtn = document.getElementById('btn-google-maps');
   if (mapsBtn && appConfig.MAPS_URL) mapsBtn.href = appConfig.MAPS_URL;
 
-  const gCalBtn = document.getElementById('btn-google-cal');
-  if (gCalBtn) {
-    gCalBtn.href =
-      'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
-      encodeURIComponent('The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME) +
-      '&location=' +
-      encodeURIComponent(appConfig.VENUE_ADDRESS);
-  }
+  setText('txt-dresscode', appConfig.DRESS_CODE);
+  setText('txt-kids-policy', appConfig.KIDS_POLICY);
+  setText('txt-turut-mengundang', appConfig.TURUT_MENGUNDANG);
+  setText('txt-rsvp-heading', appConfig.RSVP_HEADING);
+  setText('txt-rsvp-subtitle', appConfig.RSVP_SUBTITLE);
 
-  // Terapkan seluruh 8 Foto + Zoom + Posisi X/Y dari Photo Inspector ke DOM Undangan
+  setText('txt-story1-title', appConfig.STORY_1_TITLE);
+  setText('txt-story1-desc', appConfig.STORY_1_DESC);
+  setText('txt-story2-title', appConfig.STORY_2_TITLE);
+  setText('txt-story2-desc', appConfig.STORY_2_DESC);
+  setText('txt-story3-title', appConfig.STORY_3_TITLE);
+  setText('txt-story3-desc', appConfig.STORY_3_DESC);
+
+  setText('txt-bank1-name', 'BANK ' + (appConfig.BANK_1_NAME || 'BCA'));
+  setText('txt-bank1-num', appConfig.BANK_1_NUMBER);
+  setText('txt-bank1-owner', 'a.n. ' + (appConfig.BANK_1_OWNER || ''));
+  setText('txt-bank2-name', 'BANK ' + (appConfig.BANK_2_NAME || 'MANDIRI'));
+  setText('txt-bank2-num', appConfig.BANK_2_NUMBER);
+  setText('txt-bank2-owner', 'a.n. ' + (appConfig.BANK_2_OWNER || ''));
+  setText('txt-gift-address', appConfig.GIFT_ADDRESS);
+
   PHOTO_SLOTS.forEach(slot => {
     const imgEl = document.getElementById(slot.domId);
     if (!imgEl) return;
-    const rawUrl = appConfig[slot.key];
-    if (rawUrl) {
-      imgEl.src = normalizeDriveImageUrl(rawUrl);
-    }
-    const px = appConfig[slot.key + '_X'] || '50';
-    const py = appConfig[slot.key + '_Y'] || '50';
-    const zoom = (Number(appConfig[slot.key + '_ZOOM']) || 100) / 100;
-    imgEl.style.objectPosition = px + '% ' + py + '%';
-    imgEl.style.transform = 'scale(' + zoom + ')';
+    const urlVal = normalizeDriveImageUrl(appConfig[slot.key]);
+    if (urlVal) imgEl.src = urlVal;
+    const zoom = Number(appConfig[slot.key + '_ZOOM']) || 100;
+    const posX = Number(appConfig[slot.key + '_X']) || 50;
+    const posY = Number(appConfig[slot.key + '_Y']) || 50;
+    imgEl.style.objectPosition = posX + '% ' + posY + '%';
+    imgEl.style.transformOrigin = posX + '% ' + posY + '%';
+    imgEl.style.transform = 'scale(' + (zoom / 100) + ')';
   });
 }
 
-function handleDriveImgError(imgEl, label) {
-  const driveId = imgEl.getAttribute('data-drive-id');
-  const step = Number(imgEl.getAttribute('data-fallback-step') || '0');
-  if (driveId && step === 0) {
-    imgEl.setAttribute('data-fallback-step', '1');
-    imgEl.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1000';
-    return;
-  }
-  if (driveId && step === 1) {
-    imgEl.setAttribute('data-fallback-step', '2');
-    imgEl.src = 'https://drive.google.com/uc?export=view&id=' + driveId;
-    return;
-  }
-  const svgFallback =
-    'data:image/svg+xml;utf8,' +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">' +
-        '<rect width="400" height="400" fill="#172554"/>' +
-        '<rect x="16" y="16" width="368" height="368" fill="none" stroke="#fbd000" stroke-width="4"/>' +
-        '<text x="200" y="205" fill="#fbd000" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">' +
-        escapeHtml(label || 'Ferry & Rahmah') +
-        '</text>' +
-      '</svg>'
-    );
-  imgEl.src = svgFallback;
-}
-
+/* ============================================================================
+   10. COUNTDOWN DINAMIS & EKSPOR KALENDER (.ICS)
+   ============================================================================ */
 function startCountdownTimer() {
-  function tick() {
-    const target = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00').getTime();
-    const diff = Math.max(0, (isNaN(target) ? Date.now() : target) - Date.now());
+  const update = () => {
+    const targetMs = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00').getTime();
+    const diff = isNaN(targetMs) ? 0 : targetMs - Date.now();
+    if (diff <= 0) {
+      ['cd-day', 'cd-hour', 'cd-min', 'cd-sec'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = '00';
+      });
+      return;
+    }
     const d = Math.floor(diff / 86400000);
     const h = Math.floor((diff % 86400000) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
     const s = Math.floor((diff % 60000) / 1000);
-
-    const setPad = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.innerText = String(val).padStart(2, '0');
-    };
-    setPad('cd-day', d);
-    setPad('cd-hour', h);
-    setPad('cd-min', m);
-    setPad('cd-sec', s);
-  }
-  tick();
-  setInterval(tick, 1000);
+    document.getElementById('cd-day').innerText = String(d).padStart(2, '0');
+    document.getElementById('cd-hour').innerText = String(h).padStart(2, '0');
+    document.getElementById('cd-min').innerText = String(m).padStart(2, '0');
+    document.getElementById('cd-sec').innerText = String(s).padStart(2, '0');
+  };
+  update();
+  setInterval(update, 1000);
 }
 
 function downloadIcsCalendar() {
-  const dt = new Date(appConfig.COUNTDOWN_ISO || '2026-12-19T08:00:00+07:00');
-  const pad2 = n => String(n).padStart(2, '0');
-  const fmtUtc = d =>
-    d.getUTCFullYear() +
-    pad2(d.getUTCMonth() + 1) +
-    pad2(d.getUTCDate()) +
-    'T' +
-    pad2(d.getUTCHours()) +
-    pad2(d.getUTCMinutes()) +
-    '00Z';
-
-  const startStr = isNaN(dt.getTime()) ? '20261219T010000Z' : fmtUtc(dt);
-  const endDt = isNaN(dt.getTime()) ? new Date('2026-12-20T08:00:00Z') : new Date(dt.getTime() + 4 * 3600000);
-  const endStr = fmtUtc(endDt);
-
+  const title = 'The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME;
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Super Wedding Bros//Aurum Project//ID',
+    'PRODID:-//Super Wedding Bros//ID',
     'BEGIN:VEVENT',
-    'UID:wedding-' + Date.now() + '@aurumproject',
-    'DTSTAMP:' + fmtUtc(new Date()),
-    'DTSTART:' + startStr,
-    'DTEND:' + endStr,
-    'SUMMARY:The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
-    'DESCRIPTION:Pernikahan ' + appConfig.GROOM_FULL_NAME + ' & ' + appConfig.BRIDE_FULL_NAME,
-    'LOCATION:' + appConfig.VENUE_ADDRESS,
+    'DTSTART:20261219T010000Z',
+    'DTEND:20261220T080000Z',
+    'SUMMARY:' + title,
+    'LOCATION:' + (appConfig.VENUE_ADDRESS || ''),
+    'DESCRIPTION:Undangan Pernikahan ' + title,
     'END:VEVENT',
     'END:VCALENDAR'
   ].join('\r\n');
 
   const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'Wedding-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.ics';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Wedding_' + appConfig.GROOM_SHORT_NAME + '_' + appConfig.BRIDE_SHORT_NAME + '.ics';
+  a.click();
   showToast('File kalender (.ics) berhasil diunduh!');
 }
 
 /* ============================================================================
-   8. PIXEL DIALOGUE GUESTBOOK & HALL OF FAME LEADERBOARD
+   11. RSVP OPTIMISTIC UI, PIXEL DIALOGUE GUESTBOOK & LEADERBOARD
    ============================================================================ */
-const AVATAR_COLORS = ['#e52521', '#049cd8', '#43b047', '#d97706', '#4f46e5'];
+function getAvatarColors(name) {
+  const palettes = [
+    { bg: '#e52521', fg: '#ffffff' },
+    { bg: '#049cd8', fg: '#ffffff' },
+    { bg: '#43b047', fg: '#ffffff' },
+    { bg: '#d97706', fg: '#ffffff' },
+    { bg: '#4f46e5', fg: '#ffffff' }
+  ];
+  let hash = 0;
+  const str = String(name || 'Tamu');
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return palettes[Math.abs(hash) % palettes.length];
+}
 
-function renderWishesList() {
+function getInitials(name) {
+  const parts = String(name || 'TU').trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function renderPublicWishesList() {
   const container = document.getElementById('ucapan-list-container');
-  const countEl = document.getElementById('ucapan-total-count');
-  const pillBadge = document.getElementById('pill-badge-ucapan');
-  const loadMoreBtn = document.getElementById('btn-load-more-ucapan');
-
-  const query = (document.getElementById('wish-search-input')?.value || '').toLowerCase().trim();
+  const query = (document.getElementById('wish-search-input')?.value || '').toLowerCase();
   const statusFilter = document.getElementById('wish-filter-status')?.value || 'all';
 
-  if (countEl) countEl.innerText = totalWishesCount;
-  if (pillBadge) pillBadge.innerText = totalWishesCount;
-  if (loadMoreBtn) loadMoreBtn.classList.toggle('hidden', !hasMoreUcapanFlag);
-
-  const filtered = allLoadedWishes.filter(item => {
-    const matchStatus = statusFilter === 'all' || item.kehadiran === statusFilter;
-    const matchText =
-      !query ||
-      String(item.nama).toLowerCase().includes(query) ||
-      String(item.ucapan).toLowerCase().includes(query);
-    return matchStatus && matchText;
+  const filtered = allLoadedWishes.filter(w => {
+    const matchText = (w.nama || '').toLowerCase().includes(query) || (w.ucapan || '').toLowerCase().includes(query);
+    const matchStatus = statusFilter === 'all' || w.kehadiran === statusFilter;
+    return matchText && matchStatus;
   });
 
-  if (container) {
-    if (filtered.length === 0) {
-      container.innerHTML = '<div class="text-center text-xs text-stone-500 py-5 font-semibold">Belum ada ucapan yang sesuai pencarian.</div>';
-    } else {
-      container.innerHTML = filtered
-        .map((w, idx) => {
-          const initial = (String(w.nama || 'T').trim().charAt(0) || 'T').toUpperCase();
-          const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-          const isHadir = w.kehadiran === 'Hadir';
-          const badgeCls = isHadir
-            ? 'bg-emerald-100 text-emerald-800 border-emerald-500'
-            : 'bg-rose-100 text-rose-800 border-rose-500';
-          return (
-            '<div class="wish-dialogue-card">' +
-              '<div class="flex items-start gap-3">' +
-                '<div class="wish-avatar-badge" style="background-color:' + avatarBg + ';">' + escapeHtml(initial) + '</div>' +
-                '<div class="flex-1 min-w-0">' +
-                  '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-                    '<span class="font-extrabold text-xs text-stone-950 truncate">' + escapeHtml(w.nama) + '</span>' +
-                    '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ' + badgeCls + '">' +
-                      escapeHtml(w.kehadiran) + (w.pax && isHadir ? ' (' + escapeHtml(w.pax) + ' Pax)' : '') +
-                    '</span>' +
-                  '</div>' +
-                  '<p class="text-xs text-stone-700 mt-1.5 leading-relaxed bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">' +
-                    escapeHtml(w.ucapan) +
-                  '</p>' +
-                  '<div class="text-[10px] text-stone-400 font-semibold mt-1.5">' + escapeHtml(w.timestamp || 'Baru saja') + '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        })
-        .join('');
-    }
+  document.getElementById('ucapan-total-count').innerText = totalWishesCount;
+  document.getElementById('pill-badge-ucapan').innerText = totalWishesCount;
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="text-center text-xs text-stone-500 py-4 bg-white rounded-xl border-2 border-[#181412]">Belum ada ucapan tamu lainnya yang cocok.</div>';
+  } else {
+    container.innerHTML = filtered.map(w => {
+      const isHadir = w.kehadiran === 'Hadir';
+      const badgeClass = isHadir
+        ? 'bg-emerald-100 text-emerald-900 border-emerald-700'
+        : 'bg-rose-100 text-rose-900 border-rose-700';
+      const av = getAvatarColors(w.nama);
+      const ini = getInitials(w.nama);
+      return `
+        <div class="wish-dialogue-card">
+          <div class="flex items-start gap-3">
+            <div class="wish-avatar-badge" style="background-color:${av.bg}; color:${av.fg};">${escapeHtml(ini)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="font-extrabold text-xs text-stone-950 truncate">${escapeHtml(w.nama)}</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${badgeClass}">
+                  ${escapeHtml(w.kehadiran)} (${escapeHtml(w.pax || '1')} Pax)
+                </span>
+              </div>
+              <p class="text-xs text-stone-700 mt-1.5 leading-relaxed bg-amber-50/70 border border-amber-200/80 rounded-lg p-2">
+                ${escapeHtml(w.ucapan)}
+              </p>
+              <div class="text-[10px] text-stone-400 font-semibold mt-1">${escapeHtml(w.timestamp || 'Baru saja')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  renderAdminWishesModeration();
+  const loadMoreBtn = document.getElementById('btn-load-more-ucapan');
+  if (loadMoreBtn) {
+    loadMoreBtn.classList.toggle('hidden', !hasMoreUcapanFlag);
+  }
 }
 
 function filterPublicWishes() {
-  renderWishesList();
+  renderPublicWishesList();
 }
 
 async function loadMoreUcapan() {
-  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) return;
-  try {
-    const res = await fetch(GAS_WEB_APP_URL + '?action=ucapan&offset=' + ucapanOffset + '&limit=15');
-    const data = await res.json();
-    if (data && data.success && Array.isArray(data.items)) {
-      allLoadedWishes = allLoadedWishes.concat(data.items);
-      ucapanOffset += data.items.length;
-      hasMoreUcapanFlag = Boolean(data.hasMore);
-      renderWishesList();
-    }
-  } catch (e) {
-    showToast('Gagal memuat ucapan tambahan');
+  const btn = document.getElementById('btn-load-more-ucapan');
+  if (btn) btn.innerText = 'Memuat...';
+  const res = await apiGet('ucapan', '&offset=' + ucapanOffset + '&limit=15');
+  if (res && res.success && Array.isArray(res.items)) {
+    allLoadedWishes = allLoadedWishes.concat(res.items);
+    ucapanOffset += res.items.length;
+    hasMoreUcapanFlag = Boolean(res.hasMore);
+    renderPublicWishesList();
   }
+  if (btn) btn.innerText = 'Muat Lebih Banyak Ucapan...';
 }
 
 async function handleRsvpSubmit(e) {
   e.preventDefault();
-  const nama = document.getElementById('rsvp-input-name').value.trim();
-  const kehadiran = document.getElementById('rsvp-input-status').value;
-  const pax = document.getElementById('rsvp-input-pax').value;
-  const ucapan = document.getElementById('rsvp-input-wish').value.trim();
-  if (!nama || !ucapan) return;
+  const namaVal = document.getElementById('rsvp-input-name').value.trim();
+  const statusVal = document.getElementById('rsvp-input-status').value;
+  const paxVal = document.getElementById('rsvp-input-pax').value;
+  const wishVal = document.getElementById('rsvp-input-wish').value.trim();
+  if (!namaVal || !wishVal) return;
 
-  const totalSkor = gameState.ringScore + gameState.bonusScore;
+  const totalScore = gameState.ringScore + gameState.bonusScore;
 
-  allLoadedWishes.unshift({
+  const newWish = {
     timestamp: 'Baru saja',
-    id: 'RSVP-' + String(Date.now()).slice(-4),
-    nama,
-    kehadiran,
-    pax,
-    ucapan
-  });
+    id: 'RSVP-NEW-' + Date.now(),
+    nama: namaVal,
+    kehadiran: statusVal,
+    pax: paxVal,
+    ucapan: wishVal
+  };
+  allLoadedWishes.unshift(newWish);
   totalWishesCount++;
-  renderWishesList();
+  renderPublicWishesList();
   document.getElementById('rsvp-input-wish').value = '';
   SoundFX.coin();
-  showToast('Terima kasih! RSVP & doa restu telah terkirim.');
+  showToast('Terima kasih! Konfirmasi & doa restu Anda tercatat.');
 
-  if (totalSkor > 0) {
-    upsertLocalLeaderboard(nama, gameState.ringScore, gameState.bonusScore, totalSkor);
-  }
+  const res = await apiPost({
+    action: 'submitRsvp',
+    nama: namaVal,
+    kehadiran: statusVal,
+    pax: paxVal,
+    ucapan: wishVal,
+    skorCincin: gameState.ringScore,
+    bonusPos: gameState.bonusScore,
+    totalSkor: totalScore
+  });
 
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'submitRsvp',
-          nama,
-          kehadiran,
-          pax,
-          ucapan,
-          skorCincin: gameState.ringScore,
-          bonusPos: gameState.bonusScore,
-          totalSkor
-        })
-      });
-    } catch (err) {
-      console.warn('Sinkronisasi background RSVP tertunda:', err);
-    }
+  if (res && res.success && totalScore > 0) {
+    refreshLeaderboard();
   }
-}
-
-function upsertLocalLeaderboard(nama, ring, bonus, total) {
-  const idx = leaderboardItems.findIndex(x => x.nama.toLowerCase() === nama.toLowerCase());
-  if (idx >= 0) {
-    if (total > leaderboardItems[idx].totalSkor) {
-      leaderboardItems[idx] = { nama, skorCincin: ring, bonusPos: bonus, totalSkor: total };
-    }
-  } else {
-    leaderboardItems.push({ nama, skorCincin: ring, bonusPos: bonus, totalSkor: total });
-  }
-  leaderboardItems.sort((a, b) => b.totalSkor - a.totalSkor);
-  renderLeaderboardList();
-}
-
-async function submitLeaderboardScoreAuto() {
-  const total = gameState.ringScore + gameState.bonusScore;
-  if (total <= 0) return;
-  upsertLocalLeaderboard(guestParams.nama, gameState.ringScore, gameState.bonusScore, total);
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'submitScore',
-          nama: guestParams.nama,
-          skorCincin: gameState.ringScore,
-          bonusPos: gameState.bonusScore,
-          totalSkor: total
-        })
-      });
-      const data = await res.json();
-      if (data && data.leaderboard) {
-        leaderboardItems = data.leaderboard;
-        renderLeaderboardList();
-      }
-    } catch (e) {}
-  }
-}
-
-async function refreshLeaderboard() {
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL + '?action=leaderboard');
-      const data = await res.json();
-      if (data && data.items) leaderboardItems = data.items;
-    } catch (e) {}
-  }
-  renderLeaderboardList();
-  showToast('Hall of Fame diperbarui!');
 }
 
 function renderLeaderboardList() {
-  const listEl = document.getElementById('leaderboard-list');
-  const pillSkor = document.getElementById('pill-badge-skor');
-  if (pillSkor && leaderboardItems.length > 0) {
-    pillSkor.innerText = leaderboardItems[0].totalSkor;
-  }
-  if (!listEl) return;
-  if (leaderboardItems.length === 0) {
-    listEl.innerHTML = '<div class="text-center text-stone-500 py-3">Belum ada skor tercatat. Jadilah juara pertama!</div>';
+  const el = document.getElementById('leaderboard-list');
+  if (!el) return;
+  if (!leaderboardItems || leaderboardItems.length === 0) {
+    el.innerHTML = '<div class="text-center text-stone-500 py-3">Belum ada skor tercatat. Jadilah pemain pertama!</div>';
     return;
   }
-  listEl.innerHTML = leaderboardItems
-    .slice(0, 8)
-    .map((item, idx) => {
-      const rankBg =
-        idx === 0
-          ? 'bg-[#fbd000] text-stone-950'
-          : idx === 1
-          ? 'bg-slate-300 text-stone-950'
-          : idx === 2
-          ? 'bg-amber-600 text-white'
-          : 'bg-[#1e3a8a] text-white';
-      return (
-        '<div class="bg-sky-50 border-2 border-[#181412] rounded-xl px-3 py-2 flex items-center justify-between">' +
-          '<div class="flex items-center gap-2.5">' +
-            '<span class="w-6 h-6 rounded-lg border-2 border-[#181412] font-pixel text-[9px] flex items-center justify-center ' + rankBg + '">' + (idx + 1) + '</span>' +
-            '<span class="font-extrabold text-stone-950">' + escapeHtml(item.nama) + '</span>' +
-          '</div>' +
-          '<span class="font-pixel text-[10px] text-[#e52521]">' + item.totalSkor + ' PTS</span>' +
-        '</div>'
-      );
-    })
-    .join('');
+
+  const topScore = leaderboardItems[0]?.totalSkor || 0;
+  const badgeTop = document.getElementById('pill-badge-skor');
+  if (badgeTop && topScore > 0) badgeTop.innerText = topScore;
+
+  el.innerHTML = leaderboardItems.slice(0, 7).map((item, idx) => {
+    const rankBg = idx === 0
+      ? 'bg-[#fbd000] text-stone-950 border-[#181412]'
+      : idx === 1
+        ? 'bg-slate-200 text-stone-900 border-[#181412]'
+        : idx === 2
+          ? 'bg-amber-200 text-amber-950 border-[#181412]'
+          : 'bg-white text-stone-700 border-stone-300';
+    return `
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl border-2 ${rankBg}">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-pixel text-[9px] w-6 shrink-0">#${idx + 1}</span>
+          <span class="font-extrabold truncate">${escapeHtml(item.nama)}</span>
+        </div>
+        <span class="font-pixel text-[9px] text-[#e52521] shrink-0">${item.totalSkor} PTS</span>
+      </div>
+    `;
+  }).join('');
+}
+
+async function refreshLeaderboard() {
+  const res = await apiGet('leaderboard');
+  if (res && res.success && Array.isArray(res.items)) {
+    leaderboardItems = res.items;
+    renderLeaderboardList();
+    showToast('Papan skor diperbarui!');
+  }
 }
 
 /* ============================================================================
-   9. LIGHTBOX GALERI, SHARE LINK & CLIPBOARD HELPER
-   ============================================================================ */
-function openPhotoLightbox(idx) {
-  currentLightboxIdx = idx;
-  updateLightboxImage();
-  const lb = document.getElementById('photo-lightbox');
-  if (lb) {
-    lb.classList.remove('hidden');
-    lb.classList.add('flex');
-  }
-}
-
-function closePhotoLightbox() {
-  const lb = document.getElementById('photo-lightbox');
-  if (lb) {
-    lb.classList.add('hidden');
-    lb.classList.remove('flex');
-  }
-}
-
-function stepPhotoLightbox(delta) {
-  currentLightboxIdx = (currentLightboxIdx + delta + 6) % 6;
-  updateLightboxImage();
-}
-
-function updateLightboxImage() {
-  const img = document.getElementById('lightbox-img');
-  const cnt = document.getElementById('lightbox-counter');
-  const srcEl = document.getElementById('img-gal-' + (currentLightboxIdx + 1));
-  if (img && srcEl) img.src = srcEl.src;
-  if (cnt) cnt.innerText = currentLightboxIdx + 1 + ' / 6';
-}
-
-function copyTextFromEl(elId, label) {
-  const el = document.getElementById(elId);
-  if (el) copyRawText(el.innerText.trim(), label);
-}
-
-function copyRawText(text, label) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast(label + ' berhasil disalin!'));
-  } else {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast(label + ' berhasil disalin!');
-  }
-  SoundFX.coin();
-}
-
-function shareInvitationLink() {
-  const url = window.location.href;
-  if (navigator.share) {
-    navigator
-      .share({
-        title: 'The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
-        text: 'Undangan Pernikahan Digital Interaktif ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME,
-        url
-      })
-      .catch(() => {});
-  } else {
-    copyRawText(url, 'Tautan undangan');
-  }
-}
-
-function scrollToRsvpForm() {
-  const el = document.getElementById('section-ucapan');
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
-}
-
-/* ============================================================================
-   10. PHOTO BOOTH TWIBBON 9:16 (MULTI-TEMPLATE + KAMERA DEPAN/BELAKANG + LIVE OVERLAY)
+   12. PHOTO BOOTH TWIBBON 9:16 (KAMERA PRESISI 9:16, WIDE FIT & WATERMARK AURUM)
    ============================================================================ */
 let twibbonStream = null;
 let twibbonFacing = 'user';
-let twibbonPhotoImg = null;
-let twibbonFrameImg = null;
-let twibbonAnimId = null;
+let twibbonStaticImg = null;
+let twibbonAnimFrame = null;
 
 function openTwibbonModal() {
   const modal = document.getElementById('twibbon-modal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-  renderTwibbonGuestSelector();
-  selectGuestTwibbonTemplate(selectedTwibbonIdx);
-  renderTwibbonLoop();
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  renderTwibbonSelectorButtons();
+  updateTwibbonLiveOverlay();
+  renderTwibbonCanvas();
 }
 
 function closeTwibbonModal() {
   stopTwibbonCamera();
-  if (twibbonAnimId) cancelAnimationFrame(twibbonAnimId);
   const modal = document.getElementById('twibbon-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
 }
 
-function renderTwibbonGuestSelector() {
+function renderTwibbonSelectorButtons() {
   const wrap = document.getElementById('twibbon-template-selector');
   if (!wrap) return;
   if (twibbonTemplates.length === 0) {
-    wrap.innerHTML = '<div class="text-[11px] text-amber-200/80 w-full text-center">Bingkai Super Mario Gold aktif (Tambahkan PNG kustom di Admin Tab 3)</div>';
+    wrap.innerHTML = '<div class="text-[11px] text-amber-300 text-center w-full py-1">Mode Bingkai Polos + Watermark Aurum (Tambahkan PNG 9:16 di Admin Tab 3)</div>';
     return;
   }
-  wrap.innerHTML = twibbonTemplates
-    .map((tpl, idx) => {
-      const activeCls = idx === selectedTwibbonIdx
-        ? 'bg-[#fbd000] text-stone-950 border-white'
-        : 'bg-slate-800 text-slate-200 border-slate-600';
-      return (
-        '<button type="button" onclick="selectGuestTwibbonTemplate(' + idx + ')" class="shrink-0 px-3 py-1.5 rounded-lg border-2 text-[11px] font-extrabold ' + activeCls + '">' +
-          escapeHtml(tpl.name) +
-        '</button>'
-      );
-    })
-    .join('');
+  wrap.innerHTML = twibbonTemplates.map((tpl, idx) => {
+    const activeClass = idx === selectedTwibbonIdx
+      ? 'bg-[#fbd000] text-stone-950 border-white'
+      : 'bg-slate-800 text-amber-200 border-amber-400/50';
+    return `<button type="button" onclick="selectTwibbonTemplate(${idx})" class="px-3 py-1.5 rounded-lg border-2 text-[11px] font-extrabold whitespace-nowrap ${activeClass}">
+      ${escapeHtml(tpl.name || ('Frame ' + (idx + 1)))}
+    </button>`;
+  }).join('');
 }
 
-function selectGuestTwibbonTemplate(idx) {
+function selectTwibbonTemplate(idx) {
   selectedTwibbonIdx = idx;
-  renderTwibbonGuestSelector();
+  renderTwibbonSelectorButtons();
+  updateTwibbonLiveOverlay();
+  renderTwibbonCanvas();
+}
 
-  const overlayEl = document.getElementById('twibbon-live-overlay');
-  const tpl = twibbonTemplates[idx];
-  const url = tpl ? normalizeDriveImageUrl(tpl.url) : normalizeDriveImageUrl(appConfig.TWIBBON_URL || '');
-
-  if (!url) {
-    twibbonFrameImg = null;
-    if (overlayEl) overlayEl.classList.add('hidden');
-    return;
+function updateTwibbonLiveOverlay() {
+  const overlayImg = document.getElementById('twibbon-live-overlay');
+  if (!overlayImg) return;
+  const currentTpl = twibbonTemplates[selectedTwibbonIdx];
+  if (currentTpl && currentTpl.url) {
+    overlayImg.src = normalizeDriveImageUrl(currentTpl.url);
+    overlayImg.classList.remove('hidden');
+  } else {
+    overlayImg.src = '';
+    overlayImg.classList.add('hidden');
   }
-
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    twibbonFrameImg = img;
-    if (overlayEl) {
-      overlayEl.src = url;
-      overlayEl.classList.remove('hidden');
-    }
-  };
-  img.onerror = () => {
-    twibbonFrameImg = null;
-    if (overlayEl) overlayEl.classList.add('hidden');
-  };
-  img.src = url;
 }
 
 async function startTwibbonCamera() {
   stopTwibbonCamera();
+  twibbonStaticImg = null;
+  const video = document.getElementById('twibbon-video');
   try {
-    twibbonPhotoImg = null;
     twibbonStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: twibbonFacing, width: { ideal: 720 }, height: { ideal: 1280 } },
+      video: {
+        facingMode: twibbonFacing,
+        width: { ideal: 1080 },
+        height: { ideal: 1920 }
+      },
       audio: false
     });
-    const video = document.getElementById('twibbon-video');
-    if (video) {
-      video.srcObject = twibbonStream;
-      await video.play();
-    }
-    showToast(twibbonFacing === 'user' ? 'Kamera depan aktif' : 'Kamera belakang aktif');
+    video.srcObject = twibbonStream;
+    await video.play();
+    const loopDraw = () => {
+      if (!twibbonStream) return;
+      renderTwibbonCanvas();
+      twibbonAnimFrame = requestAnimationFrame(loopDraw);
+    };
+    loopDraw();
+    showToast(twibbonFacing === 'user' ? 'Kamera depan 9:16 aktif!' : 'Kamera belakang 9:16 aktif!');
   } catch (err) {
-    showToast('Izin kamera tidak tersedia. Gunakan Pilih Galeri.');
+    showToast('Izin kamera tidak tersedia. Gunakan tombol Pilih Galeri.');
   }
 }
 
 function stopTwibbonCamera() {
+  if (twibbonAnimFrame) {
+    cancelAnimationFrame(twibbonAnimFrame);
+    twibbonAnimFrame = null;
+  }
   if (twibbonStream) {
     twibbonStream.getTracks().forEach(t => t.stop());
     twibbonStream = null;
@@ -2910,144 +2681,192 @@ function switchTwibbonCamera() {
   startTwibbonCamera();
 }
 
-function updateTwibbonTransform() {
-  const zoomVal = document.getElementById('twib-zoom')?.value || 100;
-  const rotVal = document.getElementById('twib-rot')?.value || 0;
-  const zLbl = document.getElementById('twib-zoom-val');
-  const rLbl = document.getElementById('twib-rot-val');
-  if (zLbl) zLbl.innerText = zoomVal + '%';
-  if (rLbl) rLbl.innerText = rotVal + ' deg';
-}
-
-function captureTwibbonPhoto() {
-  const video = document.getElementById('twibbon-video');
-  if (!video || !twibbonStream) {
-    showToast('Nyalakan kamera terlebih dahulu');
-    return;
-  }
-  const snapCanvas = document.createElement('canvas');
-  snapCanvas.width = video.videoWidth || 720;
-  snapCanvas.height = video.videoHeight || 1280;
-  const sctx = snapCanvas.getContext('2d');
-
-  if (twibbonFacing === 'user') {
-    sctx.translate(snapCanvas.width, 0);
-    sctx.scale(-1, 1);
-  }
-  sctx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
-
-  const img = new Image();
-  img.onload = () => {
-    twibbonPhotoImg = img;
-    stopTwibbonCamera();
-    SoundFX.coin();
-    showToast('Foto berhasil dijepret! Atur posisi atau unduh.');
-  };
-  img.src = snapCanvas.toDataURL('image/png');
-}
-
 function handleTwibbonUpload(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   stopTwibbonCamera();
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-      twibbonPhotoImg = img;
-      showToast('Foto galeri dimuat ke Twibbon');
+      twibbonStaticImg = img;
+      renderTwibbonCanvas();
+      showToast('Foto dimuat ke Twibbon 9:16');
     };
-    img.src = ev.target.result;
+    img.src = reader.result;
   };
   reader.readAsDataURL(file);
 }
 
-function renderTwibbonLoop() {
-  const modal = document.getElementById('twibbon-modal');
-  if (!modal || modal.classList.contains('hidden')) return;
+function updateTwibbonTransform() {
+  const z = document.getElementById('twib-zoom').value;
+  const r = document.getElementById('twib-rot').value;
+  document.getElementById('twib-zoom-val').innerText = z + '%';
+  document.getElementById('twib-rot-val').innerText = r + ' deg';
+  renderTwibbonCanvas();
+}
 
-  const tCanvas = document.getElementById('twibbon-canvas');
-  const tCtx = tCanvas.getContext('2d');
-  const W = tCanvas.width;
-  const H = tCanvas.height;
+function drawAurumTwibbonBadge(tctx, cw, ch) {
+  tctx.save();
+  const badgeW = 196;
+  const badgeH = 38;
+  const bx = cw - badgeW - 22;
+  const by = ch - badgeH - 22;
 
-  tCtx.clearRect(0, 0, W, H);
-  tCtx.fillStyle = '#0f172a';
-  tCtx.fillRect(0, 0, W, H);
+  tctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  tctx.strokeStyle = '#fbd000';
+  tctx.lineWidth = 2;
+  tctx.beginPath();
+  tctx.roundRect(bx, by, badgeW, badgeH, 19);
+  tctx.fill();
+  tctx.stroke();
+
+  // Ikon Bintang Aurum
+  tctx.fillStyle = '#fbd000';
+  tctx.beginPath();
+  const sx = bx + 22;
+  const sy = by + badgeH / 2;
+  for (let i = 0; i < 5; i++) {
+    const oa = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    const ia = oa + Math.PI / 5;
+    const ox = sx + Math.cos(oa) * 9;
+    const oy = sy + Math.sin(oa) * 9;
+    const ix = sx + Math.cos(ia) * 4;
+    const iy = sy + Math.sin(ia) * 4;
+    if (i === 0) tctx.moveTo(ox, oy);
+    else tctx.lineTo(ox, oy);
+    tctx.lineTo(ix, iy);
+  }
+  tctx.closePath();
+  tctx.fill();
+
+  tctx.fillStyle = '#ffffff';
+  tctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+  tctx.textAlign = 'left';
+  tctx.fillText('Created by Aurum', bx + 38, by + 23);
+  tctx.restore();
+}
+
+function renderTwibbonCanvas() {
+  const c = document.getElementById('twibbon-canvas');
+  if (!c) return;
+  const tctx = c.getContext('2d');
+  const cw = c.width;   // 540
+  const ch = c.height;  // 960 (Presisi 9:16)
+
+  tctx.clearRect(0, 0, cw, ch);
+  tctx.fillStyle = '#0f172a';
+  tctx.fillRect(0, 0, cw, ch);
 
   const zoom = (Number(document.getElementById('twib-zoom')?.value) || 100) / 100;
-  const rotDeg = Number(document.getElementById('twib-rot')?.value) || 0;
+  const rot = ((Number(document.getElementById('twib-rot')?.value) || 0) * Math.PI) / 180;
   const offX = Number(document.getElementById('twib-x')?.value) || 0;
   const offY = Number(document.getElementById('twib-y')?.value) || 0;
 
   const video = document.getElementById('twibbon-video');
+  const source = twibbonStaticImg || (twibbonStream && video.readyState >= 2 ? video : null);
 
-  tCtx.save();
-  tCtx.translate(W / 2 + offX, H / 2 + offY);
-  tCtx.rotate((rotDeg * Math.PI) / 180);
-  tCtx.scale(zoom, zoom);
+  if (source) {
+    const srcW = source.videoWidth || source.width || cw;
+    const srcH = source.videoHeight || source.height || ch;
 
-  if (twibbonPhotoImg) {
-    const ratio = Math.max(W / twibbonPhotoImg.width, H / twibbonPhotoImg.height);
-    const dw = twibbonPhotoImg.width * ratio;
-    const dh = twibbonPhotoImg.height * ratio;
-    tCtx.drawImage(twibbonPhotoImg, -dw / 2, -dh / 2, dw, dh);
-  } else if (twibbonStream && video && video.readyState >= 2) {
-    if (twibbonFacing === 'user') tCtx.scale(-1, 1);
-    const ratio = Math.max(W / video.videoWidth, H / video.videoHeight);
-    const dw = video.videoWidth * ratio;
-    const dh = video.videoHeight * ratio;
-    tCtx.drawImage(video, -dw / 2, -dh / 2, dw, dh);
+    // Smart Portrait Fit: Mencegah wajah ter-zoom berlebihan saat kamera landscape/4:3 masuk ke bingkai 9:16
+    const isCameraLandscape = srcW > srcH;
+    const baseScale = isCameraLandscape
+      ? Math.max((cw * 1.15) / srcW, (ch * 0.72) / srcH)
+      : Math.max(cw / srcW, ch / srcH);
+
+    const drawW = srcW * baseScale * zoom;
+    const drawH = srcH * baseScale * zoom;
+
+    tctx.save();
+    tctx.translate(cw / 2 + offX, ch / 2 + offY);
+    tctx.rotate(rot);
+    if (!twibbonStaticImg && twibbonFacing === 'user') {
+      tctx.scale(-1, 1);
+    }
+    tctx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
+    tctx.restore();
   } else {
-    tCtx.fillStyle = '#fbd000';
-    tCtx.font = 'bold 20px sans-serif';
-    tCtx.textAlign = 'center';
-    tCtx.fillText('Nyalakan Kamera / Pilih Foto', 0, 0);
-  }
-  tCtx.restore();
-
-  if (twibbonFrameImg) {
-    tCtx.drawImage(twibbonFrameImg, 0, 0, W, H);
-  } else if (twibbonTemplates.length === 0) {
-    tCtx.strokeStyle = '#fbd000';
-    tCtx.lineWidth = 14;
-    tCtx.strokeRect(14, 14, W - 28, H - 28);
-    tCtx.fillStyle = 'rgba(23, 37, 84, 0.9)';
-    tCtx.fillRect(14, H - 126, W - 28, 112);
-    tCtx.fillStyle = '#fbd000';
-    tCtx.font = 'bold 24px Cinzel, serif';
-    tCtx.textAlign = 'center';
-    tCtx.fillText('THE WEDDING OF ' + appConfig.GROOM_SHORT_NAME.toUpperCase() + ' & ' + appConfig.BRIDE_SHORT_NAME.toUpperCase(), W / 2, H - 72);
-    tCtx.fillStyle = '#ffffff';
-    tCtx.font = '18px sans-serif';
-    tCtx.fillText(appConfig.HERO_DATE_TEXT, W / 2, H - 36);
+    tctx.fillStyle = '#e2e8f0';
+    tctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+    tctx.textAlign = 'center';
+    tctx.fillText('Nyalakan Kamera 9:16', cw / 2, ch / 2 - 14);
+    tctx.fillText('atau Pilih Foto Galeri', cw / 2, ch / 2 + 18);
   }
 
-  twibbonAnimId = requestAnimationFrame(renderTwibbonLoop);
+  // Gambar Identitas & Logo Aurum di Sudut Bawah
+  drawAurumTwibbonBadge(tctx, cw, ch);
+}
+
+function captureTwibbonPhoto() {
+  const video = document.getElementById('twibbon-video');
+  if (!twibbonStream || video.readyState < 2) {
+    showToast('Nyalakan kamera terlebih dahulu!');
+    return;
+  }
+  const snap = document.createElement('canvas');
+  snap.width = video.videoWidth || 1080;
+  snap.height = video.videoHeight || 1920;
+  const sctx = snap.getContext('2d');
+  if (twibbonFacing === 'user') {
+    sctx.translate(snap.width, 0);
+    sctx.scale(-1, 1);
+  }
+  sctx.drawImage(video, 0, 0, snap.width, snap.height);
+
+  const img = new Image();
+  img.onload = () => {
+    stopTwibbonCamera();
+    twibbonStaticImg = img;
+    renderTwibbonCanvas();
+    SoundFX.coin();
+    showToast('Foto dijepret! Geser zoom/posisi lalu klik Unduh.');
+  };
+  img.src = snap.toDataURL('image/png');
 }
 
 function downloadTwibbonResult() {
-  const tCanvas = document.getElementById('twibbon-canvas');
-  if (!tCanvas) return;
-  const link = document.createElement('a');
-  link.download = 'Twibbon-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.png';
-  link.href = tCanvas.toDataURL('image/png');
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  SoundFX.coin();
-  showToast('Foto Twibbon berhasil diunduh!');
+  renderTwibbonCanvas();
+  const baseCanvas = document.getElementById('twibbon-canvas');
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = baseCanvas.width;
+  exportCanvas.height = baseCanvas.height;
+  const ectx = exportCanvas.getContext('2d');
+  ectx.drawImage(baseCanvas, 0, 0);
+
+  const triggerSave = () => {
+    // Pastikan watermark Aurum tetap tajam di lapisan paling atas
+    drawAurumTwibbonBadge(ectx, exportCanvas.width, exportCanvas.height);
+    const link = document.createElement('a');
+    link.download = 'Twibbon_Aurum_' + appConfig.GROOM_SHORT_NAME + '_' + appConfig.BRIDE_SHORT_NAME + '.png';
+    link.href = exportCanvas.toDataURL('image/png');
+    link.click();
+    showToast('Foto Twibbon 9:16 berhasil diunduh!');
+  };
+
+  const currentTpl = twibbonTemplates[selectedTwibbonIdx];
+  if (currentTpl && currentTpl.url) {
+    const frameImg = new Image();
+    frameImg.crossOrigin = 'anonymous';
+    frameImg.onload = () => {
+      ectx.drawImage(frameImg, 0, 0, exportCanvas.width, exportCanvas.height);
+      triggerSave();
+    };
+    frameImg.onerror = () => triggerSave();
+    frameImg.src = normalizeDriveImageUrl(currentTpl.url);
+  } else {
+    triggerSave();
+  }
 }
 
 /* ============================================================================
-   11. EXECUTIVE WEDDING STUDIO ADMIN (6 TAB LENGKAP)
+   13. EXECUTIVE WEDDING STUDIO ADMIN (6 TAB LENGKAP + EXCEL ASLI .XLSX)
    ============================================================================ */
 function handleSecretFooterTap() {
   secretTapCount++;
   clearTimeout(secretTapTimer);
-  secretTapTimer = setTimeout(() => {
-    secretTapCount = 0;
-  }, 1500);
+  secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
   if (secretTapCount >= 3) {
     secretTapCount = 0;
     openAdminGate();
@@ -3056,10 +2875,8 @@ function handleSecretFooterTap() {
 
 function openAdminGate() {
   const modal = document.getElementById('admin-modal');
-  if (!modal) return;
   modal.classList.remove('hidden');
   modal.classList.add('flex');
-
   if (adminPinVerified) {
     showAdminDashboard();
   } else {
@@ -3071,48 +2888,27 @@ function openAdminGate() {
 function closeAdminModal() {
   stopQrScanner();
   const modal = document.getElementById('admin-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
 }
 
 async function verifyAdminLogin() {
-  const input = document.getElementById('admin-pin-input').value.trim();
-  if (!input) {
-    showToast('Masukkan PIN terlebih dahulu');
+  const pinInput = document.getElementById('admin-pin-input').value.trim();
+  if (!pinInput) {
+    showToast('Masukkan PIN Admin terlebih dahulu');
     return;
   }
 
-  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    if (input === (appConfig.ADMIN_PIN || '191226') || input === '191226') {
-      adminPinVerified = input;
-      showAdminDashboard();
-    } else {
-      showToast('PIN salah (default lokal: 191226)');
-    }
-    return;
-  }
+  let ok = pinInput === String(appConfig.ADMIN_PIN || '191226');
+  const res = await apiPost({ action: 'verifyPin', pin: pinInput });
+  if (res && typeof res.success === 'boolean') ok = res.success;
 
-  try {
-    const res = await fetch(GAS_WEB_APP_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'verifyPin', pin: input })
-    });
-    const data = await res.json();
-    if (data && data.success) {
-      adminPinVerified = input;
-      showAdminDashboard();
-    } else {
-      showToast(data.message || 'PIN Admin salah');
-    }
-  } catch (e) {
-    if (input === (appConfig.ADMIN_PIN || '191226') || input === '191226') {
-      adminPinVerified = input;
-      showAdminDashboard();
-    } else {
-      showToast('Gagal memverifikasi PIN');
-    }
+  if (ok) {
+    adminPinVerified = pinInput;
+    showAdminDashboard();
+    showToast('Selamat datang di Aurum Wedding Studio Admin!');
+  } else {
+    showToast('PIN Admin salah! Silakan periksa kembali.');
   }
 }
 
@@ -3122,659 +2918,630 @@ function showAdminDashboard() {
   dash.classList.remove('hidden');
   dash.classList.add('flex');
 
-  populateAdminConfigFields();
-  renderPhotoInspectorCards();
+  populateAdminCmsInputs();
+  renderPhotoInspector();
   renderAdminTwibbonList();
-  fetchAdminGuests();
   renderAdminWishesModeration();
-  updateAdminStatsSummary();
+  fetchAdminGuests();
+  refreshAdminStats();
 }
 
 function switchAdminTab(tabName) {
-  const tabs = ['cms', 'media', 'twibbon', 'guests', 'scanner', 'data'];
-  tabs.forEach(t => {
+  ['cms', 'media', 'twibbon', 'guests', 'scanner', 'data'].forEach(t => {
     const btn = document.getElementById('atab-' + t);
     const panel = document.getElementById('apanel-' + t);
     if (btn) btn.classList.toggle('active', t === tabName);
     if (panel) panel.classList.toggle('hidden', t !== tabName);
   });
-  if (tabName !== 'scanner') stopQrScanner();
-  if (tabName === 'media') renderPhotoInspectorCards();
-  if (tabName === 'twibbon') renderAdminTwibbonList();
+  if (tabName === 'data') refreshAdminStats();
   if (tabName === 'scanner') renderAdminWishesModeration();
-  if (tabName === 'data') updateAdminStatsSummary();
 }
 
-function populateAdminConfigFields() {
-  Object.keys(DEFAULT_CONFIG).forEach(key => {
-    const el = document.getElementById('cfg-' + key);
-    if (el && appConfig[key] !== undefined) {
-      el.value = appConfig[key];
-    }
+function applyWorldThemePreview() {
+  const val = document.getElementById('cfg-WORLD_THEME')?.value || 'sky';
+  appConfig.WORLD_THEME = val;
+  applyWorldThemeClass(val);
+}
+
+function syncCountdownFromPicker() {
+  const pickerVal = document.getElementById('cfg-COUNTDOWN_PICKER')?.value;
+  if (pickerVal) {
+    document.getElementById('cfg-COUNTDOWN_ISO').value = pickerVal + ':00+07:00';
+  }
+}
+
+function populateAdminCmsInputs() {
+  const textKeys = [
+    'WORLD_THEME', 'WORLD_CODE', 'ADMIN_PIN',
+    'HERO_DATE_TEXT', 'COUNTDOWN_ISO',
+    'AKAD_TITLE', 'AKAD_DATE', 'AKAD_TIME', 'AKAD_PLACE',
+    'RESEPSI_TITLE', 'RESEPSI_DATE', 'RESEPSI_TIME', 'RESEPSI_PLACE',
+    'VENUE_ADDRESS', 'MAPS_URL',
+    'TIMELINE_1_TIME', 'TIMELINE_1_DESC',
+    'TIMELINE_2_TIME', 'TIMELINE_2_DESC',
+    'TIMELINE_3_TIME', 'TIMELINE_3_DESC',
+    'TIMELINE_4_TIME', 'TIMELINE_4_DESC',
+    'GROOM_FULL_NAME', 'GROOM_SHORT_NAME', 'GROOM_PARENTS', 'GROOM_IG',
+    'BRIDE_FULL_NAME', 'BRIDE_SHORT_NAME', 'BRIDE_PARENTS', 'BRIDE_IG',
+    'CREATOR_TITLE', 'CREATOR_MESSAGE', 'CREATOR_SIGN',
+    'RSVP_HEADING', 'RSVP_SUBTITLE', 'QUOTE_TEXT', 'ALI_QUOTE',
+    'STORY_1_TITLE', 'STORY_1_DESC',
+    'STORY_2_TITLE', 'STORY_2_DESC',
+    'STORY_3_TITLE', 'STORY_3_DESC',
+    'BANK_1_NAME', 'BANK_1_NUMBER', 'BANK_1_OWNER',
+    'BANK_2_NAME', 'BANK_2_NUMBER', 'BANK_2_OWNER',
+    'GIFT_ADDRESS', 'DRESS_CODE', 'KIDS_POLICY', 'TURUT_MENGUNDANG',
+    'CUSTOM_GROOM_SPRITE', 'CUSTOM_BRIDE_SPRITE', 'AUDIO_URL'
+  ];
+
+  textKeys.forEach(k => {
+    const el = document.getElementById('cfg-' + k);
+    if (el && appConfig[k] !== undefined) el.value = appConfig[k];
   });
 
   const picker = document.getElementById('cfg-COUNTDOWN_PICKER');
   if (picker && appConfig.COUNTDOWN_ISO) {
-    const m = String(appConfig.COUNTDOWN_ISO).match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
-    if (m) picker.value = m[1];
+    const cleanIso = String(appConfig.COUNTDOWN_ISO).slice(0, 16);
+    if (cleanIso.includes('T')) picker.value = cleanIso;
   }
 }
 
-function syncCountdownFromPicker() {
-  const picker = document.getElementById('cfg-COUNTDOWN_PICKER');
-  const isoInput = document.getElementById('cfg-COUNTDOWN_ISO');
-  if (picker && picker.value) {
-    const isoVal = picker.value + ':00+07:00';
-    if (isoInput) isoInput.value = isoVal;
-    appConfig.COUNTDOWN_ISO = isoVal;
-    applyConfigToDom();
-  }
-}
+/* --- TAB 2: PHOTO INSPECTOR (KOMPRESI CERDAS UNTUK SHEETS & PRATINJAU GAME) --- */
+function compressImageToSafeDataUrl(file, maxDim = 540, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File bukan gambar valid'));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext('2d');
+        cctx.drawImage(img, 0, 0, w, h);
 
-function applyWorldThemePreview() {
-  const sel = document.getElementById('cfg-WORLD_THEME');
-  if (!sel) return;
-  appConfig.WORLD_THEME = sel.value;
-  applyWorldThemeToElements(sel.value);
-}
+        let dataUrl = file.type === 'image/png' && maxDim <= 360
+          ? c.toDataURL('image/png')
+          : c.toDataURL('image/jpeg', quality);
 
-/* --- TAB 2: PHOTO INSPECTOR (UPLOAD FILE MANUAL + KOMPRESI + ZOOM + X/Y) --- */
-function compressImageFile(file, maxDim, preservePng, callback) {
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      let w = img.width;
-      let h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
+        // Pastikan ukuran string di bawah batas sel Google Sheets (~40.000 karakter)
+        if (dataUrl.length > 38000) {
+          dataUrl = c.toDataURL('image/jpeg', 0.52);
         }
-      }
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const cctx = c.getContext('2d');
-      cctx.drawImage(img, 0, 0, w, h);
-      const dataUrl = preservePng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.78);
-      callback(dataUrl);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
+  });
 }
 
-function renderPhotoInspectorCards() {
+function renderPhotoInspector() {
   const container = document.getElementById('photo-inspector-container');
   if (!container) return;
 
   container.innerHTML = PHOTO_SLOTS.map(slot => {
-    const curUrl = appConfig[slot.key] || '';
-    const curZoom = appConfig[slot.key + '_ZOOM'] || '100';
-    const curX = appConfig[slot.key + '_X'] || '50';
-    const curY = appConfig[slot.key + '_Y'] || '50';
-    const previewSrc = normalizeDriveImageUrl(curUrl);
-    const scaleVal = (Number(curZoom) || 100) / 100;
+    const url = appConfig[slot.key] || '';
+    const zoom = Number(appConfig[slot.key + '_ZOOM']) || 100;
+    const posX = Number(appConfig[slot.key + '_X']) || 50;
+    const posY = Number(appConfig[slot.key + '_Y']) || 50;
+    const normUrl = normalizeDriveImageUrl(url);
 
-    return (
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 space-y-3">' +
-        '<div class="flex items-start gap-3">' +
-          '<div class="photo-inspector-frame">' +
-            '<img id="pi-prev-' + slot.key + '" src="' + previewSrc + '" style="object-position:' + curX + '% ' + curY + '%; transform:scale(' + scaleVal + ');" onerror="handleDriveImgError(this, \'' + slot.label + '\')">' +
-          '</div>' +
-          '<div class="flex-1 min-w-0 space-y-2">' +
-            '<div class="text-xs font-extrabold text-white">' + slot.label + '</div>' +
-            '<div class="flex flex-wrap gap-1.5">' +
-              '<label class="admin-btn admin-btn-primary py-1.5 px-2.5 text-[11px] cursor-pointer">' +
-                '<span>Upload Foto</span>' +
-                '<input type="file" accept="image/*" onchange="handlePhotoInspectorUpload(event, \'' + slot.key + '\')" class="hidden">' +
-              '</label>' +
-              '<button type="button" onclick="resetPhotoSlotTransform(\'' + slot.key + '\')" class="admin-btn admin-btn-ghost py-1.5 px-2.5 text-[11px]">Reset Ukuran</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
+    const frameShapeStyle = slot.previewShape === 'circle'
+      ? 'border-radius: 9999px; width: 84px; height: 84px;'
+      : slot.previewShape === 'wide'
+        ? 'border-radius: 12px; width: 112px; height: 64px;'
+        : 'border-radius: 12px; width: 84px; height: 84px;';
 
-        '<div>' +
-          '<label class="admin-label">URL Foto / Link Google Drive</label>' +
-          '<input type="text" id="pi-url-' + slot.key + '" value="' + escapeHtml(curUrl) + '" oninput="handlePhotoInspectorUrlChange(\'' + slot.key + '\')" placeholder="Tempel link Google Drive atau Upload Foto di atas" class="admin-input">' +
-        '</div>' +
+    return `
+      <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center gap-3">
+          <div class="photo-inspector-frame shrink-0" style="${frameShapeStyle}">
+            <img id="pi-prev-${slot.key}" src="${escapeHtml(normUrl)}" alt="${escapeHtml(slot.label)}"
+                 style="object-fit: cover; object-position: ${posX}% ${posY}%; transform: scale(${zoom / 100}); transform-origin: ${posX}% ${posY}%;"
+                 onerror="handleDriveImgError(this, 'Foto')">
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-extrabold text-sky-300 truncate">${escapeHtml(slot.label)}</div>
+            <div class="flex gap-1.5 mt-1.5">
+              <label class="admin-btn admin-btn-primary py-1.5 px-2.5 text-[11px] cursor-pointer shrink-0">
+                <span>Upload Foto</span>
+                <input type="file" accept="image/*" onchange="handlePhotoSlotFileUpload(event, '${slot.key}')" class="hidden">
+              </label>
+              <input type="text" id="pi-url-${slot.key}" value="${escapeHtml(url)}" placeholder="Atau tempel URL / Drive..."
+                     oninput="onPhotoInspectorChange('${slot.key}')" class="admin-input py-1.5 text-[11px]">
+            </div>
+          </div>
+        </div>
 
-        '<div class="grid grid-cols-3 gap-2 text-[10px]">' +
-          '<div>' +
-            '<label class="block text-sky-300 font-bold mb-0.5">Ukuran: <span id="pi-zval-' + slot.key + '">' + curZoom + '%</span></label>' +
-            '<input type="range" id="pi-zoom-' + slot.key + '" min="80" max="220" value="' + curZoom + '" oninput="handlePhotoInspectorTransform(\'' + slot.key + '\')" class="w-full accent-sky-400">' +
-          '</div>' +
-          '<div>' +
-            '<label class="block text-sky-300 font-bold mb-0.5">Posisi X: <span id="pi-xval-' + slot.key + '">' + curX + '%</span></label>' +
-            '<input type="range" id="pi-x-' + slot.key + '" min="0" max="100" value="' + curX + '" oninput="handlePhotoInspectorTransform(\'' + slot.key + '\')" class="w-full accent-sky-400">' +
-          '</div>' +
-          '<div>' +
-            '<label class="block text-sky-300 font-bold mb-0.5">Posisi Y: <span id="pi-yval-' + slot.key + '">' + curY + '%</span></label>' +
-            '<input type="range" id="pi-y-' + slot.key + '" min="0" max="100" value="' + curY + '" oninput="handlePhotoInspectorTransform(\'' + slot.key + '\')" class="w-full accent-sky-400">' +
-          '</div>' +
-        '</div>' +
-      '</div>'
-    );
+        <div class="grid grid-cols-3 gap-2 pt-1 text-[10px] text-slate-300">
+          <div>
+            <label class="block font-bold">Ukuran: <span id="pi-zval-${slot.key}">${zoom}%</span></label>
+            <input type="range" id="pi-zoom-${slot.key}" min="60" max="220" value="${zoom}"
+                   oninput="onPhotoInspectorChange('${slot.key}')" class="w-full accent-sky-400">
+          </div>
+          <div>
+            <label class="block font-bold">Posisi X: <span id="pi-xval-${slot.key}">${posX}%</span></label>
+            <input type="range" id="pi-x-${slot.key}" min="0" max="100" value="${posX}"
+                   oninput="onPhotoInspectorChange('${slot.key}')" class="w-full accent-sky-400">
+          </div>
+          <div>
+            <label class="block font-bold">Posisi Y: <span id="pi-yval-${slot.key}">${posY}%</span></label>
+            <input type="range" id="pi-y-${slot.key}" min="0" max="100" value="${posY}"
+                   oninput="onPhotoInspectorChange('${slot.key}')" class="w-full accent-sky-400">
+          </div>
+        </div>
+      </div>
+    `;
   }).join('');
 }
 
-function handlePhotoInspectorUpload(e, key) {
+async function handlePhotoSlotFileUpload(e, key) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
-  showToast('Mengompresi & memuat foto...');
-  compressImageFile(file, 720, false, dataUrl => {
-    appConfig[key] = dataUrl;
-    const urlInp = document.getElementById('pi-url-' + key);
-    const prevImg = document.getElementById('pi-prev-' + key);
-    if (urlInp) urlInp.value = dataUrl;
-    if (prevImg) prevImg.src = dataUrl;
-    applyConfigToDom();
-    saveLocalConfigCache();
-    showToast('Foto berhasil diganti! Berlaku di Game & Undangan.');
-  });
-}
-
-function handlePhotoInspectorUrlChange(key) {
-  const inp = document.getElementById('pi-url-' + key);
-  if (!inp) return;
-  const converted = normalizeDriveImageUrl(inp.value);
-  if (converted !== inp.value && converted.startsWith('https://lh3.googleusercontent.com/d/')) {
-    inp.value = converted;
+  try {
+    const compressedUrl = await compressImageToSafeDataUrl(file, 540, 0.74);
+    const urlInput = document.getElementById('pi-url-' + key);
+    if (urlInput) urlInput.value = compressedUrl;
+    onPhotoInspectorChange(key);
+    showToast('Foto berhasil dimuat & disesuaikan untuk game!');
+  } catch (err) {
+    showToast('Gagal memproses file gambar.');
   }
-  appConfig[key] = inp.value;
-  const prevImg = document.getElementById('pi-prev-' + key);
-  if (prevImg) prevImg.src = normalizeDriveImageUrl(inp.value);
-  applyConfigToDom();
 }
 
-function handlePhotoInspectorTransform(key) {
-  const z = document.getElementById('pi-zoom-' + key)?.value || '100';
-  const x = document.getElementById('pi-x-' + key)?.value || '50';
-  const y = document.getElementById('pi-y-' + key)?.value || '50';
+async function handleSingleFileToConfig(e, key, maxDim = 180) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const compressedUrl = await compressImageToSafeDataUrl(file, maxDim, 0.8);
+    const inp = document.getElementById('cfg-' + key);
+    if (inp) inp.value = compressedUrl;
+    appConfig[key] = compressedUrl;
+    preloadCustomCharacterSprites();
+    showToast('Gambar berhasil diunggah!');
+  } catch (err) {
+    showToast('Gagal memproses gambar.');
+  }
+}
 
-  appConfig[key + '_ZOOM'] = z;
-  appConfig[key + '_X'] = x;
-  appConfig[key + '_Y'] = y;
+function onPhotoInspectorChange(key) {
+  const urlVal = document.getElementById('pi-url-' + key)?.value.trim() || '';
+  const zoomVal = document.getElementById('pi-zoom-' + key)?.value || '100';
+  const xVal = document.getElementById('pi-x-' + key)?.value || '50';
+  const yVal = document.getElementById('pi-y-' + key)?.value || '50';
 
-  const zv = document.getElementById('pi-zval-' + key);
-  const xv = document.getElementById('pi-xval-' + key);
-  const yv = document.getElementById('pi-yval-' + key);
-  if (zv) zv.innerText = z + '%';
-  if (xv) xv.innerText = x + '%';
-  if (yv) yv.innerText = y + '%';
+  appConfig[key] = urlVal;
+  appConfig[key + '_ZOOM'] = zoomVal;
+  appConfig[key + '_X'] = xVal;
+  appConfig[key + '_Y'] = yVal;
+
+  const zSpan = document.getElementById('pi-zval-' + key);
+  const xSpan = document.getElementById('pi-xval-' + key);
+  const ySpan = document.getElementById('pi-yval-' + key);
+  if (zSpan) zSpan.innerText = zoomVal + '%';
+  if (xSpan) xSpan.innerText = xVal + '%';
+  if (ySpan) ySpan.innerText = yVal + '%';
 
   const prevImg = document.getElementById('pi-prev-' + key);
   if (prevImg) {
-    prevImg.style.objectPosition = x + '% ' + y + '%';
-    prevImg.style.transform = 'scale(' + Number(z) / 100 + ')';
+    prevImg.src = normalizeDriveImageUrl(urlVal);
+    prevImg.style.objectFit = 'cover';
+    prevImg.style.objectPosition = xVal + '% ' + yVal + '%';
+    prevImg.style.transformOrigin = xVal + '% ' + yVal + '%';
+    prevImg.style.transform = 'scale(' + (Number(zoomVal) / 100) + ')';
   }
-  applyConfigToDom();
-}
 
-function resetPhotoSlotTransform(key) {
-  appConfig[key + '_ZOOM'] = '100';
-  appConfig[key + '_X'] = '50';
-  appConfig[key + '_Y'] = '50';
-  renderPhotoInspectorCards();
-  applyConfigToDom();
-  showToast('Ukuran & posisi foto direset ke normal');
-}
-
-function handleSingleFileToConfig(e, key, maxDim) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  compressImageFile(file, maxDim || 180, true, dataUrl => {
-    appConfig[key] = dataUrl;
-    const inp = document.getElementById('cfg-' + key);
-    if (inp) inp.value = dataUrl;
-    preloadCustomCharacterSprites();
-    saveLocalConfigCache();
-    showToast('Sprite karakter PNG berhasil dimuat!');
-  });
+  applyConfigToDOM();
 }
 
 /* --- TAB 3: MANAJEMEN MULTI-TWIBBON --- */
 function handleNewTwibbonFileSelect(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
-  const lbl = document.getElementById('new-twibbon-file-label');
-  if (lbl) lbl.innerText = 'Memproses ' + file.name + '...';
-  compressImageFile(file, 960, true, dataUrl => {
-    pendingNewTwibbonDataUrl = dataUrl;
-    const urlInp = document.getElementById('new-twibbon-url');
-    if (urlInp) urlInp.value = '[File PNG Siap Ditambahkan: ' + file.name + ']';
-    if (lbl) lbl.innerText = 'Siap: ' + file.name;
-    showToast('File PNG Twibbon siap ditambahkan! Klik + Tambahkan Template.');
-  });
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 540;
+      c.height = 960;
+      const cctx = c.getContext('2d');
+      cctx.drawImage(img, 0, 0, 540, 960);
+      pendingNewTwibbonDataUrl = c.toDataURL('image/png');
+      const lbl = document.getElementById('new-twibbon-file-label');
+      if (lbl) lbl.innerText = file.name + ' (Siap Ditambahkan)';
+      showToast('File PNG 9:16 siap ditambahkan!');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 function addNewTwibbonTemplate() {
-  const nameInp = document.getElementById('new-twibbon-name');
-  const urlInp = document.getElementById('new-twibbon-url');
-  const name = (nameInp?.value || '').trim() || 'Twibbon #' + (twibbonTemplates.length + 1);
-  let url = pendingNewTwibbonDataUrl || (urlInp?.value || '').trim();
+  const nameInput = document.getElementById('new-twibbon-name');
+  const urlInput = document.getElementById('new-twibbon-url');
+  const nameVal = (nameInput?.value || '').trim() || ('Twibbon #' + (twibbonTemplates.length + 1));
+  const rawUrl = pendingNewTwibbonDataUrl || (urlInput?.value || '').trim();
 
-  if (!url || url.startsWith('[File PNG')) {
-    showToast('Pilih file PNG atau tempel URL Twibbon terlebih dahulu');
+  if (!rawUrl) {
+    showToast('Pilih file PNG atau tempel URL Twibbon terlebih dahulu!');
     return;
   }
 
-  url = normalizeDriveImageUrl(url);
   twibbonTemplates.unshift({
     id: 'twib-' + Date.now(),
-    name,
-    url
+    name: nameVal,
+    url: rawUrl
   });
-
-  syncTwibbonListToConfig();
+  selectedTwibbonIdx = 0;
   pendingNewTwibbonDataUrl = '';
-  if (nameInp) nameInp.value = '';
-  if (urlInp) urlInp.value = '';
+  if (nameInput) nameInput.value = '';
+  if (urlInput) urlInput.value = '';
   const lbl = document.getElementById('new-twibbon-file-label');
   if (lbl) lbl.innerText = 'Pilih File PNG dari Perangkat';
 
+  syncTwibbonTemplatesToConfig();
   renderAdminTwibbonList();
-  saveAdminConfig();
-  showToast('Template Twibbon "' + name + '" ditambahkan sebagai bingkai utama!');
+  showToast('Template Twibbon baru ditambahkan & dijadikan utama!');
 }
 
 function setDefaultTwibbonTemplate(idx) {
   if (idx <= 0 || idx >= twibbonTemplates.length) return;
-  const chosen = twibbonTemplates.splice(idx, 1)[0];
-  twibbonTemplates.unshift(chosen);
-  syncTwibbonListToConfig();
+  const [picked] = twibbonTemplates.splice(idx, 1);
+  twibbonTemplates.unshift(picked);
+  selectedTwibbonIdx = 0;
+  syncTwibbonTemplatesToConfig();
   renderAdminTwibbonList();
-  saveAdminConfig();
-  showToast('"' + chosen.name + '" dijadikan template Twibbon utama!');
+  showToast('Template Twibbon utama diperbarui!');
 }
 
 function deleteTwibbonTemplate(idx) {
-  if (idx < 0 || idx >= twibbonTemplates.length) return;
-  const removed = twibbonTemplates.splice(idx, 1)[0];
-  syncTwibbonListToConfig();
+  twibbonTemplates.splice(idx, 1);
+  selectedTwibbonIdx = 0;
+  syncTwibbonTemplatesToConfig();
   renderAdminTwibbonList();
-  saveAdminConfig();
-  showToast('Template "' + removed.name + '" dihapus.');
+  showToast('Template Twibbon dihapus.');
 }
 
-function syncTwibbonListToConfig() {
+function syncTwibbonTemplatesToConfig() {
   appConfig.TWIBBON_LIST_JSON = JSON.stringify(twibbonTemplates);
-  appConfig.TWIBBON_URL = twibbonTemplates.length > 0 ? twibbonTemplates[0].url : '';
-  selectedTwibbonIdx = 0;
-  saveLocalConfigCache();
+  appConfig.TWIBBON_URL = twibbonTemplates[0]?.url || '';
+  saveLocalCachedConfig();
 }
 
 function renderAdminTwibbonList() {
-  const listEl = document.getElementById('admin-twibbon-list');
-  if (!listEl) return;
+  const wrap = document.getElementById('admin-twibbon-list');
+  if (!wrap) return;
   if (twibbonTemplates.length === 0) {
-    listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-900 rounded-xl border border-slate-700">Belum ada template Twibbon PNG kustom. Tambahkan di atas!</div>';
+    wrap.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">Belum ada template Twibbon kustom. Tambahkan di atas!</div>';
     return;
   }
-  listEl.innerHTML = twibbonTemplates
-    .map((tpl, idx) => {
-      const isDef = idx === 0;
-      return (
-        '<div class="twibbon-tpl-card ' + (isDef ? 'is-default' : '') + '">' +
-          '<div class="flex items-center gap-3 min-w-0">' +
-            '<div class="twibbon-mini-thumb"><img src="' + normalizeDriveImageUrl(tpl.url) + '" alt="Twibbon"></div>' +
-            '<div class="min-w-0">' +
-              '<div class="text-xs font-extrabold text-white truncate">' + escapeHtml(tpl.name) + '</div>' +
-              '<div class="text-[10px] ' + (isDef ? 'text-emerald-400 font-bold' : 'text-slate-400') + '">' +
-                (isDef ? 'Template Utama (Aktif Pertama Kali)' : 'Template Pilihan #' + (idx + 1)) +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="flex items-center gap-1.5 shrink-0">' +
-            (!isDef ? '<button type="button" onclick="setDefaultTwibbonTemplate(' + idx + ')" class="admin-btn admin-btn-primary py-1.5 px-2.5 text-[11px]">Jadikan Utama</button>' : '') +
-            '<button type="button" onclick="deleteTwibbonTemplate(' + idx + ')" class="admin-btn admin-btn-danger py-1.5 px-2.5 text-[11px]">Hapus</button>' +
-          '</div>' +
-        '</div>'
-      );
-    })
-    .join('');
+  wrap.innerHTML = twibbonTemplates.map((tpl, idx) => {
+    const isMain = idx === 0;
+    return `
+      <div class="twibbon-tpl-card ${isMain ? 'is-default' : ''}">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="twibbon-mini-thumb">
+            <img src="${escapeHtml(normalizeDriveImageUrl(tpl.url))}" alt="${escapeHtml(tpl.name)}">
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(tpl.name)}</div>
+            <div class="text-[10px] ${isMain ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+              ${isMain ? 'Aktif Utama (Muncul Pertama)' : 'Template Cadangan #' + (idx + 1)}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${!isMain ? `<button type="button" onclick="setDefaultTwibbonTemplate(${idx})" class="admin-btn admin-btn-gold py-1 px-2.5 text-[11px]">Jadikan Utama</button>` : ''}
+          <button type="button" onclick="deleteTwibbonTemplate(${idx})" class="admin-btn admin-btn-danger py-1 px-2.5 text-[11px]">Hapus</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-/* --- SIMPAN SELURUH PENGATURAN ADMIN (LOCAL + GOOGLE SHEETS) --- */
+/* --- SIMPAN SELURUH PENGATURAN ADMIN --- */
 async function saveAdminConfig() {
+  const inputs = document.querySelectorAll('[id^="cfg-"]');
   const updates = {};
-  Object.keys(DEFAULT_CONFIG).forEach(key => {
-    const el = document.getElementById('cfg-' + key);
-    if (el) {
-      appConfig[key] = el.value;
-    }
-    updates[key] = appConfig[key];
+  inputs.forEach(inp => {
+    const key = inp.id.replace('cfg-', '');
+    if (key === 'COUNTDOWN_PICKER') return;
+    const val = inp.value;
+    appConfig[key] = val;
+    updates[key] = val;
   });
 
-  saveLocalConfigCache();
-  applyConfigToDom();
-  showToast('Menyimpan seluruh pengaturan...');
+  PHOTO_SLOTS.forEach(slot => {
+    updates[slot.key] = appConfig[slot.key] || '';
+    updates[slot.key + '_ZOOM'] = appConfig[slot.key + '_ZOOM'] || '100';
+    updates[slot.key + '_X'] = appConfig[slot.key + '_X'] || '50';
+    updates[slot.key + '_Y'] = appConfig[slot.key + '_Y'] || '50';
+  });
 
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'saveConfig', pin: adminPinVerified, updates })
-      });
-      const data = await res.json();
-      if (data && data.success) {
-        showToast('Seluruh perubahan tersimpan permanen di Google Sheets!');
-      } else {
-        showToast(data.message || 'Tersimpan di browser lokal');
-      }
-    } catch (e) {
-      showToast('Tersimpan di browser lokal');
-    }
+  updates.TWIBBON_LIST_JSON = appConfig.TWIBBON_LIST_JSON || '[]';
+  updates.TWIBBON_URL = appConfig.TWIBBON_URL || '';
+
+  saveLocalCachedConfig();
+  applyConfigToDOM();
+  showToast('Menyimpan pengaturan ke database...');
+
+  const res = await apiPost({
+    action: 'saveConfig',
+    pin: adminPinVerified,
+    updates
+  });
+
+  if (res && res.success) {
+    if (updates.ADMIN_PIN) adminPinVerified = updates.ADMIN_PIN;
+    showToast(res.message || 'Seluruh perubahan tersimpan permanen!');
   } else {
-    showToast('Pengaturan berhasil diperbarui & tersimpan!');
+    showToast('Tersimpan di perangkat lokal!');
   }
 }
 
 /* --- LIVE INLINE VISUAL EDITOR + FLOATING TOOLBAR --- */
 function toggleInlineVisualEditor() {
-  isInlineEditMode = true;
-  inlineEditSnapshot = Object.assign({}, appConfig);
-
-  const editables = document.querySelectorAll('[data-editable-key]');
+  isInlineEditMode = !isInlineEditMode;
   const toolbar = document.getElementById('inline-edit-toolbar');
+  const editableEls = document.querySelectorAll('[data-editable-key]');
 
-  document.body.classList.add('inline-edit-active');
-  closeAdminModal();
-  switchToFastMode('underground-invitation');
-
-  editables.forEach(el => {
-    el.setAttribute('contenteditable', 'true');
-  });
-
-  if (toolbar) toolbar.classList.remove('hidden');
-  showToast('Ketuk teks bergaris kuning untuk mengubah langsung');
+  if (isInlineEditMode) {
+    inlineEditSnapshot = {};
+    editableEls.forEach(el => {
+      const key = el.getAttribute('data-editable-key');
+      inlineEditSnapshot[key] = el.innerText;
+      el.setAttribute('contenteditable', 'true');
+    });
+    document.body.classList.add('inline-edit-active');
+    if (toolbar) toolbar.classList.remove('hidden');
+    closeAdminModal();
+    switchToFastMode('underground-invitation');
+  } else {
+    cancelInlineVisualEditor();
+  }
 }
 
 function cancelInlineVisualEditor() {
-  isInlineEditMode = false;
-  appConfig = Object.assign({}, inlineEditSnapshot);
-  applyConfigToDom();
-
-  document.querySelectorAll('[data-editable-key]').forEach(el => {
+  const editableEls = document.querySelectorAll('[data-editable-key]');
+  editableEls.forEach(el => {
+    const key = el.getAttribute('data-editable-key');
+    if (inlineEditSnapshot[key] !== undefined) {
+      el.innerText = inlineEditSnapshot[key];
+    }
     el.removeAttribute('contenteditable');
   });
+  isInlineEditMode = false;
   document.body.classList.remove('inline-edit-active');
   const toolbar = document.getElementById('inline-edit-toolbar');
   if (toolbar) toolbar.classList.add('hidden');
-
-  openAdminGate();
   showToast('Perubahan visual dibatalkan');
 }
 
 async function saveAndExitInlineEditor() {
-  isInlineEditMode = false;
-  document.querySelectorAll('[data-editable-key]').forEach(el => {
-    el.removeAttribute('contenteditable');
+  const editableEls = document.querySelectorAll('[data-editable-key]');
+  const updates = {};
+  editableEls.forEach(el => {
     const key = el.getAttribute('data-editable-key');
-    if (key) {
-      appConfig[key] = el.innerText.trim();
-      const cfgInp = document.getElementById('cfg-' + key);
-      if (cfgInp) cfgInp.value = appConfig[key];
-    }
+    const newVal = el.innerText.trim();
+    appConfig[key] = newVal;
+    updates[key] = newVal;
+    el.removeAttribute('contenteditable');
   });
 
+  isInlineEditMode = false;
   document.body.classList.remove('inline-edit-active');
   const toolbar = document.getElementById('inline-edit-toolbar');
   if (toolbar) toolbar.classList.add('hidden');
 
-  await saveAdminConfig();
-  openAdminGate();
+  saveLocalCachedConfig();
+  applyConfigToDOM();
+  showToast('Menyimpan hasil Edit Visual ke database...');
+
+  const res = await apiPost({
+    action: 'saveConfig',
+    pin: adminPinVerified,
+    updates
+  });
+  showToast(res && res.success ? 'Teks visual tersimpan ke database!' : 'Tersimpan di perangkat lokal!');
 }
 
 /* --- TAB 4: TAMU SATUAN, TEMPLATE EXCEL (.XLSX) & IMPOR PER SEL --- */
 async function fetchAdminGuests() {
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL + '?action=guests');
-      const data = await res.json();
-      if (data && data.guests) {
-        adminGuestsCache = data.guests;
-        renderAdminGuestsList();
-        return;
-      }
-    } catch (e) {}
-  }
-  if (adminGuestsCache.length === 0) {
+  const res = await apiGet('guests');
+  if (res && res.success && Array.isArray(res.guests)) {
+    adminGuestsCache = res.guests;
+  } else if (adminGuestsCache.length === 0) {
     adminGuestsCache = [
-      { id: 'GUEST-0001', nama: 'Tamu Kehormatan', wa: '6281234567890', sesi: 'all', status: 'Belum Hadir', waktu: '-' },
-      { id: 'GUEST-0002', nama: 'Budi Santoso', wa: '6281298765432', sesi: '1', status: 'Belum Hadir', waktu: '-' }
+      { id: 'GUEST-0001', nama: 'Tamu Kehormatan', wa: '6281234567890', sesi: 'all', status: 'Belum Hadir' },
+      { id: 'GUEST-0002', nama: 'Budi Santoso', wa: '6281298765432', sesi: '1', status: 'Belum Hadir' }
     ];
   }
   renderAdminGuestsList();
 }
 
-async function addSingleGuest() {
-  const nama = (document.getElementById('single-guest-name')?.value || '').trim();
-  const wa = (document.getElementById('single-guest-wa')?.value || '').replace(/[^0-9]/g, '');
-  const sesi = document.getElementById('single-guest-sesi')?.value || 'all';
-  if (!nama) {
-    showToast('Nama tamu wajib diisi');
-    return;
-  }
-
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'importGuests', pin: adminPinVerified, guests: [{ nama, wa, sesi }] })
-      });
-      const data = await res.json();
-      if (data && data.success) {
-        adminGuestsCache = data.guests || adminGuestsCache;
-        document.getElementById('single-guest-name').value = '';
-        document.getElementById('single-guest-wa').value = '';
-        renderAdminGuestsList();
-        showToast('Tamu "' + nama + '" ditambahkan!');
-        return;
-      }
-    } catch (e) {}
-  }
-
-  const id = 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0');
-  adminGuestsCache.push({ id, nama, wa, sesi, status: 'Belum Hadir', waktu: '-' });
-  document.getElementById('single-guest-name').value = '';
-  document.getElementById('single-guest-wa').value = '';
-  renderAdminGuestsList();
-  showToast('Tamu "' + nama + '" ditambahkan!');
-}
-
-function downloadGuestExcelTemplate() {
-  if (typeof XLSX === 'undefined') {
-    showToast('Pustaka Excel sedang dimuat, coba sesaat lagi...');
-    return;
-  }
-
-  const wb = XLSX.utils.book_new();
-
-  // Sheet 1: Daftar_Tamu (Tiap data beda kolom/sel tanpa koma)
-  const templateRows = [
-    ['Nama_Tamu', 'No_WA', 'Sesi_Undangan'],
-    ['Budi Santoso', '6281234567890', 'all'],
-    ['Siti Aminah & Partner', '6281298765432', '1'],
-    ['Keluarga Besar Bpk. Ahmad', '6281311223344', '2']
-  ];
-  const wsTamu = XLSX.utils.aoa_to_sheet(templateRows);
-  wsTamu['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 18 }];
-  XLSX.utils.book_append_sheet(wb, wsTamu, 'Daftar_Tamu');
-
-  // Sheet 2: Panduan_Pengisian
-  const guideRows = [
-    ['Kolom', 'Keterangan Pengisian', 'Contoh Nilai'],
-    ['Nama_Tamu (Kolom A)', 'Nama lengkap atau panggilan tamu undangan (Wajib diisi)', 'Budi Santoso'],
-    ['No_WA (Kolom B)', 'Nomor WhatsApp tamu diawali kode negara 62 (Boleh kosong)', '6281234567890'],
-    ['Sesi_Undangan (Kolom C)', 'Isi: all (Semua Sesi), 1 (Sesi 1 Akad), atau 2 (Sesi 2 Resepsi)', 'all']
-  ];
-  const wsGuide = XLSX.utils.aoa_to_sheet(guideRows);
-  wsGuide['!cols'] = [{ wch: 26 }, { wch: 56 }, { wch: 22 }];
-  XLSX.utils.book_append_sheet(wb, wsGuide, 'Panduan_Pengisian');
-
-  XLSX.writeFile(wb, 'Template_Import_Tamu_Aurum.xlsx');
-  SoundFX.coin();
-  showToast('Template Excel (.xlsx) berhasil diunduh!');
-}
-
-function handleGuestExcelImport(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-
-  if (typeof XLSX === 'undefined') {
-    showToast('Pustaka Excel belum siap, coba muat ulang halaman');
-    event.target.value = '';
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = async function(ev) {
-    try {
-      const dataArr = new Uint8Array(ev.target.result);
-      const workbook = XLSX.read(dataArr, { type: 'array' });
-      const firstSheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[firstSheetName];
-      const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-      if (!rows || rows.length === 0) {
-        showToast('File Excel kosong atau format baris tidak terbaca');
-        event.target.value = '';
-        return;
-      }
-
-      const parsedGuests = [];
-      rows.forEach(row => {
-        const keys = Object.keys(row);
-        const namaVal = String(
-          row.Nama_Tamu || row['Nama Tamu'] || row.Nama || row.nama || (keys[0] ? row[keys[0]] : '')
-        ).trim();
-        const waRaw = String(
-          row.No_WA || row['No WA'] || row.WhatsApp || row.WA || row.wa || (keys[1] ? row[keys[1]] : '')
-        ).trim();
-        const sesiRaw = String(
-          row.Sesi_Undangan || row['Sesi Undangan'] || row.Sesi || row.sesi || (keys[2] ? row[keys[2]] : 'all')
-        ).trim().toLowerCase();
-
-        if (!namaVal || namaVal.toLowerCase() === 'nama_tamu') return;
-
-        let cleanWa = waRaw.replace(/[^0-9]/g, '');
-        if (cleanWa.startsWith('08')) {
-          cleanWa = '62' + cleanWa.slice(1);
-        }
-        const cleanSesi = sesiRaw === '1' || sesiRaw === '2' ? sesiRaw : 'all';
-
-        parsedGuests.push({
-          nama: namaVal,
-          wa: cleanWa,
-          sesi: cleanSesi
-        });
-      });
-
-      if (parsedGuests.length === 0) {
-        showToast('Tidak ditemukan data tamu valid di dalam file Excel');
-        event.target.value = '';
-        return;
-      }
-
-      showToast('Mengimpor ' + parsedGuests.length + ' tamu dari Excel...');
-
-      if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-        try {
-          const res = await fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'importGuests', pin: adminPinVerified, guests: parsedGuests })
-          });
-          const resData = await res.json();
-          if (resData && resData.success) {
-            adminGuestsCache = resData.guests || adminGuestsCache;
-            renderAdminGuestsList();
-            updateAdminStatsSummary();
-            SoundFX.coin();
-            showToast(resData.message || parsedGuests.length + ' tamu berhasil diimpor!');
-            event.target.value = '';
-            return;
-          }
-        } catch (err) {}
-      }
-
-      parsedGuests.forEach(p => {
-        const id = 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0');
-        adminGuestsCache.push({ id, nama: p.nama, wa: p.wa, sesi: p.sesi, status: 'Belum Hadir', waktu: '-' });
-      });
-      renderAdminGuestsList();
-      updateAdminStatsSummary();
-      SoundFX.coin();
-      showToast(parsedGuests.length + ' tamu dari Excel berhasil ditambahkan!');
-    } catch (err) {
-      showToast('Gagal membaca file Excel: pastikan format .xlsx atau .xls valid');
-    }
-    event.target.value = '';
-  };
-
-  reader.readAsArrayBuffer(file);
-}
-
-function buildGuestInviteUrl(g) {
-  const baseUrl = window.location.origin + window.location.pathname;
-  return (
-    baseUrl +
-    '?to=' +
-    encodeURIComponent(g.nama) +
-    '&guest=' +
-    encodeURIComponent(g.id) +
-    '&sesi=' +
-    encodeURIComponent(g.sesi || 'all')
-  );
-}
-
 function renderAdminGuestsList() {
-  const listEl = document.getElementById('admin-guests-list');
-  if (!listEl) return;
-  const q = (document.getElementById('admin-guest-search')?.value || '').toLowerCase().trim();
-  const filtered = adminGuestsCache
-    .map((g, realIdx) => ({ g, realIdx }))
-    .filter(({ g }) => !q || g.nama.toLowerCase().includes(q) || g.id.toLowerCase().includes(q) || String(g.wa).includes(q));
+  const wrap = document.getElementById('admin-guests-list');
+  if (!wrap) return;
+  const q = (document.getElementById('admin-guest-search')?.value || '').toLowerCase();
+  const filtered = adminGuestsCache.filter(g =>
+    (g.nama || '').toLowerCase().includes(q) ||
+    (g.wa || '').toLowerCase().includes(q) ||
+    (g.id || '').toLowerCase().includes(q)
+  );
 
   if (filtered.length === 0) {
-    listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada data tamu.</div>';
+    wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">Tidak ada data tamu ditemukan.</div>';
     return;
   }
 
-  listEl.innerHTML = filtered
-    .map(({ g, realIdx }) => {
-      const statusBadge =
-        g.status === 'Hadir'
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Hadir (' + escapeHtml(g.waktu) + ')</span>'
-          : '<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-[10px]">Belum Hadir</span>';
-      return (
-        '<div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
-          '<div class="min-w-0">' +
-            '<div class="font-bold text-white text-xs">' + escapeHtml(g.nama) + ' <span class="text-[10px] text-sky-400">(' + escapeHtml(g.id) + ' • Sesi: ' + escapeHtml(g.sesi) + ')</span></div>' +
-            '<div class="text-[11px] text-slate-400 mt-0.5">WA: ' + escapeHtml(g.wa || '-') + ' • ' + statusBadge + '</div>' +
-          '</div>' +
-          '<div class="flex items-center gap-1.5">' +
-            '<button type="button" onclick="copyGuestInviteLink(' + realIdx + ')" class="admin-btn admin-btn-ghost py-1.5 px-2.5 text-[11px]">Salin Link</button>' +
-            '<button type="button" onclick="sendWaInvite(' + realIdx + ')" class="admin-btn admin-btn-success py-1.5 px-3 text-[11px]">Kirim WA</button>' +
-          '</div>' +
-        '</div>'
-      );
-    })
-    .join('');
+  wrap.innerHTML = filtered.map((g, idx) => {
+    const badge = g.status === 'Hadir'
+      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+      : 'bg-slate-800 text-slate-300 border-slate-600';
+    return `
+      <div class="bg-slate-900 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-extrabold text-white truncate">${escapeHtml(g.nama)} <span class="text-sky-400">(${escapeHtml(g.id)})</span></div>
+          <div class="text-[11px] text-slate-400">WA: ${escapeHtml(g.wa || '-')} • Sesi: ${escapeHtml(g.sesi || 'all')}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${badge}">${escapeHtml(g.status)}</span>
+          <button type="button" onclick="copyGuestInviteLink(${idx})" class="admin-btn admin-btn-ghost py-1 px-2 text-[11px]">Salin Link</button>
+          <button type="button" onclick="sendGuestWhatsapp(${idx})" class="admin-btn admin-btn-success py-1 px-2.5 text-[11px]">Kirim WA</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterAdminGuests() {
+  renderAdminGuestsList();
+}
+
+function buildPersonalInviteUrl(g) {
+  const baseUrl = window.location.origin + window.location.pathname;
+  return baseUrl + '?to=' + encodeURIComponent(g.nama) + '&sesi=' + encodeURIComponent(g.sesi || 'all') + '&guest=' + encodeURIComponent(g.id || 'GUEST-0001');
 }
 
 function copyGuestInviteLink(idx) {
   const g = adminGuestsCache[idx];
   if (!g) return;
-  copyRawText(buildGuestInviteUrl(g), 'Link undangan ' + g.nama);
+  copyPlainText(buildPersonalInviteUrl(g), 'Link undangan ' + g.nama);
 }
 
-function filterAdminGuests() {
+async function addSingleGuest() {
+  const nama = document.getElementById('single-guest-name').value.trim();
+  const wa = document.getElementById('single-guest-wa').value.trim().replace(/[^0-9]/g, '');
+  const sesi = document.getElementById('single-guest-sesi').value;
+  if (!nama) {
+    showToast('Nama tamu wajib diisi');
+    return;
+  }
+
+  const newGuest = {
+    id: 'GUEST-' + String(adminGuestsCache.length + 1).padStart(4, '0'),
+    nama,
+    wa,
+    sesi,
+    status: 'Belum Hadir'
+  };
+  adminGuestsCache.unshift(newGuest);
   renderAdminGuestsList();
+  document.getElementById('single-guest-name').value = '';
+  document.getElementById('single-guest-wa').value = '';
+  showToast('Tamu ' + nama + ' ditambahkan!');
+
+  const res = await apiPost({
+    action: 'importGuests',
+    pin: adminPinVerified,
+    guests: [{ nama, wa, sesi }]
+  });
+  if (res && res.success && Array.isArray(res.guests)) {
+    adminGuestsCache = res.guests;
+    renderAdminGuestsList();
+  }
+}
+
+/**
+ * UNDUH TEMPLATE EXCEL ASLI (.XLSX) DENGAN KOLOM TERPISAH PER SEL
+ */
+function downloadGuestExcelTemplate() {
+  if (typeof window.XLSX === 'undefined') {
+    showToast('Library Excel sedang dimuat, silakan coba beberapa detik lagi.');
+    return;
+  }
+
+  const rows = [
+    ['Nama_Tamu', 'No_WA', 'Sesi_Undangan'],
+    ['Budi Santoso', '6281234567890', 'all'],
+    ['Siti Aminah & Keluarga', '6281398765432', '1'],
+    ['Raka Wijaya', '6285711223344', '2']
+  ];
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 30 }, { wch: 20 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Daftar_Tamu');
+  XLSX.writeFile(wb, 'Template_Import_Tamu_Aurum.xlsx');
+  showToast('Template Excel (.xlsx) berhasil diunduh!');
+}
+
+/**
+ * IMPOR FILE EXCEL (.XLSX / .XLS) — MEMBACA TIAP SEL PER KOLOM SECARA OTOMATIS
+ */
+async function handleGuestExcelImport(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  if (typeof window.XLSX === 'undefined') {
+    showToast('Library Excel belum siap, coba muat ulang halaman.');
+    return;
+  }
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: 'array' });
+    const firstSheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[firstSheetName];
+    const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+    const parsed = [];
+    for (let r = 0; r < matrix.length; r++) {
+      const row = matrix[r];
+      if (!row || row.length === 0) continue;
+      const cellNama = String(row[0] || '').trim();
+      const cellWa = String(row[1] || '').replace(/[^0-9]/g, '');
+      const cellSesi = String(row[2] || 'all').trim().toLowerCase() || 'all';
+
+      // Lewati baris header
+      if (r === 0 && (cellNama.toLowerCase().includes('nama') || cellNama.toLowerCase() === 'guest')) {
+        continue;
+      }
+      if (!cellNama) continue;
+      parsed.push({
+        nama: cellNama,
+        wa: cellWa,
+        sesi: ['1', '2', 'all'].includes(cellSesi) ? cellSesi : 'all'
+      });
+    }
+
+    e.target.value = '';
+    if (parsed.length === 0) {
+      showToast('Tidak ada baris data tamu yang terbaca di file Excel.');
+      return;
+    }
+
+    parsed.forEach((p, idx) => {
+      adminGuestsCache.push({
+        id: 'GUEST-' + String(adminGuestsCache.length + idx + 1).padStart(4, '0'),
+        nama: p.nama,
+        wa: p.wa,
+        sesi: p.sesi,
+        status: 'Belum Hadir'
+      });
+    });
+    renderAdminGuestsList();
+    showToast('Mengimpor ' + parsed.length + ' tamu dari Excel...');
+
+    const res = await apiPost({
+      action: 'importGuests',
+      pin: adminPinVerified,
+      guests: parsed
+    });
+    if (res && res.success && Array.isArray(res.guests)) {
+      adminGuestsCache = res.guests;
+      renderAdminGuestsList();
+      showToast(res.message);
+    }
+  } catch (err) {
+    showToast('Gagal membaca file Excel. Pastikan format file adalah .xlsx atau .xls');
+  }
 }
 
 function detectDuplicateWa() {
@@ -3786,357 +3553,313 @@ function detectDuplicateWa() {
     else seen[g.wa] = true;
   });
   if (dups.length === 0) {
-    showToast('Aman! Tidak ditemukan nomor WA ganda.');
+    showToast('Aman! Tidak ditemukan nomor WhatsApp ganda.');
   } else {
-    showToast('Nomor WA ganda terdeteksi: ' + dups.join(', '));
+    showToast('Ditemukan ' + dups.length + ' nomor WA ganda: ' + dups.slice(0, 2).join(', '));
   }
 }
 
-function sendWaInvite(idx) {
+function sendGuestWhatsapp(idx) {
   const g = adminGuestsCache[idx];
   if (!g) return;
-  const inviteLink = buildGuestInviteUrl(g);
-  const tpl = document.getElementById('wa-template-text')?.value || 'Undangan untuk {nama_tamu}: {link_undangan}';
-  const msg = tpl.replace(/\{nama_tamu\}/g, g.nama).replace(/\{link_undangan\}/g, inviteLink);
-  const waNumber = (g.wa || '').replace(/[^0-9]/g, '');
-  const waUrl = waNumber
-    ? 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg)
-    : 'https://wa.me/?text=' + encodeURIComponent(msg);
+  const tpl = document.getElementById('wa-template-text')?.value || DEFAULT_WA_TEMPLATE;
+  const personalUrl = buildPersonalInviteUrl(g);
+  const coupleName = appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME;
+
+  const msg = tpl
+    .replace(/\{nama_tamu\}/g, g.nama)
+    .replace(/\{nama_mempelai\}/g, coupleName)
+    .replace(/\{link_undangan\}/g, personalUrl);
+
+  const phone = String(g.wa || '').replace(/[^0-9]/g, '');
+  const waUrl = phone
+    ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg)
+    : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
   window.open(waUrl, '_blank');
 }
 
 /* --- TAB 5: QR SCANNER RESEPSIONIS + UNDO & MODERASI UCAPAN --- */
 let qrScannerStream = null;
-let qrScannerTimer = null;
+let qrScanLoopActive = false;
+let lastScannedCode = '';
+let lastScannedTime = 0;
 
 async function startQrScanner() {
   stopQrScanner();
+  const video = document.getElementById('qr-scanner-video');
   try {
     qrScannerStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment' },
       audio: false
     });
-    const video = document.getElementById('qr-scanner-video');
     video.srcObject = qrScannerStream;
     await video.play();
-
-    const scanCanvas = document.getElementById('qr-scanner-canvas');
-    const sctx = scanCanvas.getContext('2d');
-
-    qrScannerTimer = setInterval(() => {
-      if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR === 'function') {
-        scanCanvas.width = video.videoWidth;
-        scanCanvas.height = video.videoHeight;
-        sctx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
-        const imgData = sctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-        const code = jsQR(imgData.data, imgData.width, imgData.height);
-        if (code && code.data) {
-          stopQrScanner();
-          processGuestCheckIn(code.data);
-        }
-      }
-    }, 300);
-    showToast('Kamera QR Scanner aktif');
-  } catch (e) {
-    showToast('Kamera tidak tersedia, gunakan input ID manual');
+    qrScanLoopActive = true;
+    tickQrScanFrame();
+    showToast('Kamera scanner resepsionis aktif!');
+  } catch (err) {
+    showToast('Kamera tidak tersedia. Gunakan input ID Tamu manual.');
   }
 }
 
 function stopQrScanner() {
-  if (qrScannerTimer) {
-    clearInterval(qrScannerTimer);
-    qrScannerTimer = null;
-  }
+  qrScanLoopActive = false;
   if (qrScannerStream) {
     qrScannerStream.getTracks().forEach(t => t.stop());
     qrScannerStream = null;
   }
 }
 
-async function processGuestCheckIn(rawId) {
-  const guestId = String(rawId || '').trim().toUpperCase();
-  if (!guestId) return;
-  const resBox = document.getElementById('qr-scan-result');
-  if (resBox) {
-    resBox.classList.remove('hidden');
-    resBox.innerText = 'Memproses check-in ' + guestId + '...';
-  }
+function tickQrScanFrame() {
+  if (!qrScanLoopActive) return;
+  const video = document.getElementById('qr-scanner-video');
+  const scCanvas = document.getElementById('qr-scanner-canvas');
+  if (video.readyState === video.HAVE_ENOUGH_DATA && typeof window.jsQR === 'function') {
+    scCanvas.width = video.videoWidth;
+    scCanvas.height = video.videoHeight;
+    const sctx = scCanvas.getContext('2d');
+    sctx.drawImage(video, 0, 0, scCanvas.width, scCanvas.height);
+    const imgData = sctx.getImageData(0, 0, scCanvas.width, scCanvas.height);
+    const code = window.jsQR(imgData.data, imgData.width, imgData.height);
 
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'checkInGuest', guestId, petugas: 'Resepsionis' })
-      });
-      const data = await res.json();
-      if (resBox) resBox.innerText = data.message || 'Selesai';
-      if (data.success && !data.alreadyCheckedIn) {
-        SoundFX.scanOk();
-        checkinLogHistory.unshift({ id: guestId, nama: data.nama, waktu: data.waktu });
-      } else {
-        SoundFX.scanWarn();
+    if (code && code.data) {
+      const now = Date.now();
+      if (code.data !== lastScannedCode || now - lastScannedTime > 4000) {
+        lastScannedCode = code.data;
+        lastScannedTime = now;
+        processGuestCheckIn(code.data);
       }
-      renderCheckinLiveLog();
-      fetchAdminGuests();
-      return;
-    } catch (e) {}
+    }
   }
-
-  const found = adminGuestsCache.find(g => g.id.toUpperCase() === guestId);
-  if (!found) {
-    SoundFX.scanWarn();
-    if (resBox) resBox.innerText = 'ID Tamu ' + guestId + ' tidak ditemukan.';
-    return;
-  }
-  if (found.status === 'Hadir') {
-    SoundFX.scanWarn();
-    if (resBox) resBox.innerText = 'PERINGATAN: ' + found.nama + ' sudah check-in!';
-    return;
-  }
-  found.status = 'Hadir';
-  found.waktu = new Date().toLocaleTimeString('id-ID');
-  SoundFX.scanOk();
-  if (resBox) resBox.innerText = 'Check-in berhasil: ' + found.nama;
-  checkinLogHistory.unshift({ id: guestId, nama: found.nama, waktu: found.waktu });
-  renderCheckinLiveLog();
-  renderAdminGuestsList();
+  requestAnimationFrame(tickQrScanFrame);
 }
 
-function renderCheckinLiveLog() {
-  const logEl = document.getElementById('checkin-live-log');
-  if (!logEl) return;
-  logEl.innerHTML = checkinLogHistory
-    .map(
-      item =>
-        '<div class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 flex items-center justify-between text-[11px]">' +
-          '<span><strong class="text-white">' + escapeHtml(item.nama) + '</strong> (' + escapeHtml(item.id) + ') - ' + escapeHtml(item.waktu) + '</span>' +
-          '<button type="button" onclick="undoGuestCheckIn(\'' + escapeHtml(item.id) + '\')" class="text-rose-400 underline font-bold">Undo</button>' +
-        '</div>'
-    )
-    .join('');
+async function processGuestCheckIn(rawId) {
+  const cleanId = String(rawId || '').trim().toUpperCase();
+  if (!cleanId) return;
+
+  const resBox = document.getElementById('qr-scan-result');
+  resBox.classList.remove('hidden');
+  resBox.innerText = 'Memeriksa ID: ' + cleanId + '...';
+
+  const res = await apiPost({
+    action: 'checkInGuest',
+    guestId: cleanId,
+    petugas: 'Admin Studio'
+  });
+
+  if (res && res.success) {
+    if (res.alreadyCheckedIn) {
+      SoundFX.scanWarn();
+      resBox.innerText = res.message;
+    } else {
+      SoundFX.scanOk();
+      resBox.innerText = res.message + ' (' + res.waktu + ')';
+      checkinLogHistory.unshift({ id: cleanId, nama: res.nama, waktu: res.waktu });
+      renderCheckinLog();
+    }
+  } else {
+    SoundFX.scanWarn();
+    resBox.innerText = (res && res.message) ? res.message : 'ID Tamu ' + cleanId + ' dicatat lokal.';
+  }
+}
+
+function renderCheckinLog() {
+  const wrap = document.getElementById('checkin-live-log');
+  if (!wrap) return;
+  wrap.innerHTML = checkinLogHistory.map(item => `
+    <div class="bg-slate-900 border border-slate-700 p-2 rounded-xl flex items-center justify-between text-xs">
+      <span><strong>${escapeHtml(item.nama)}</strong> (${escapeHtml(item.id)}) • ${escapeHtml(item.waktu)}</span>
+      <button type="button" onclick="undoGuestCheckIn('${escapeHtml(item.id)}')" class="admin-btn admin-btn-danger py-1 px-2 text-[10px]">Batalkan</button>
+    </div>
+  `).join('');
 }
 
 async function undoGuestCheckIn(guestId) {
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'undoCheckIn', pin: adminPinVerified, guestId })
-      });
-      const data = await res.json();
-      showToast(data.message || 'Check-in dibatalkan');
-    } catch (e) {}
+  const res = await apiPost({ action: 'undoCheckIn', pin: adminPinVerified, guestId });
+  if (res && res.success) {
+    checkinLogHistory = checkinLogHistory.filter(i => i.id !== guestId);
+    renderCheckinLog();
+    showToast(res.message);
   }
-  const found = adminGuestsCache.find(g => g.id.toUpperCase() === guestId.toUpperCase());
-  if (found) {
-    found.status = 'Belum Hadir';
-    found.waktu = '-';
-  }
-  checkinLogHistory = checkinLogHistory.filter(x => x.id.toUpperCase() !== guestId.toUpperCase());
-  renderCheckinLiveLog();
-  renderAdminGuestsList();
-  showToast('Status check-in ' + guestId + ' dibatalkan');
 }
 
 function renderAdminWishesModeration() {
   const wrap = document.getElementById('admin-wishes-list');
   if (!wrap) return;
   if (allLoadedWishes.length === 0) {
-    wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada ucapan masuk.</div>';
+    wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">Belum ada ucapan yang masuk.</div>';
     return;
   }
-  wrap.innerHTML = allLoadedWishes
-    .map(
-      (w, idx) =>
-        '<div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex items-start justify-between gap-2 text-xs">' +
-          '<div class="min-w-0">' +
-            '<div class="font-bold text-white">' + escapeHtml(w.nama) + ' <span class="text-[10px] text-emerald-400">(' + escapeHtml(w.kehadiran) + ')</span></div>' +
-            '<p class="text-slate-300 mt-1">' + escapeHtml(w.ucapan) + '</p>' +
-          '</div>' +
-          '<button type="button" onclick="deleteWishModeration(' + idx + ', \'' + escapeHtml(w.id) + '\')" class="admin-btn admin-btn-danger py-1 px-2.5 text-[11px] shrink-0">Hapus</button>' +
-        '</div>'
-    )
-    .join('');
+  wrap.innerHTML = allLoadedWishes.map((w, idx) => `
+    <div class="bg-slate-900 border border-slate-700 p-2.5 rounded-xl flex items-start justify-between gap-2 text-xs">
+      <div class="min-w-0">
+        <div class="font-extrabold text-white">${escapeHtml(w.nama)} <span class="text-emerald-400 text-[10px]">(${escapeHtml(w.kehadiran)})</span></div>
+        <p class="text-[11px] text-slate-300 mt-0.5 break-words">${escapeHtml(w.ucapan)}</p>
+      </div>
+      <button type="button" onclick="deleteWishFromAdmin(${idx})" class="admin-btn admin-btn-danger py-1 px-2.5 text-[10px] shrink-0">Hapus</button>
+    </div>
+  `).join('');
 }
 
-async function deleteWishModeration(idx, wishId) {
+async function deleteWishFromAdmin(idx) {
+  const target = allLoadedWishes[idx];
+  if (!target) return;
   allLoadedWishes.splice(idx, 1);
   totalWishesCount = Math.max(0, totalWishesCount - 1);
-  renderWishesList();
+  renderPublicWishesList();
+  renderAdminWishesModeration();
   showToast('Ucapan dihapus.');
 
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL') && wishId) {
-    try {
-      await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'deleteWish', pin: adminPinVerified, wishId })
-      });
-    } catch (e) {}
+  if (target.id) {
+    await apiPost({ action: 'deleteWish', pin: adminPinVerified, wishId: target.id });
   }
 }
 
-/* --- TAB 6: LAPORAN EXCEL (.XLSX) & PDF, HAPUS DEMO & RESET DATABASE --- */
-function updateAdminStatsSummary() {
-  const totalGuests = adminGuestsCache.length;
-  const rsvpHadir = allLoadedWishes.filter(w => w.kehadiran === 'Hadir').length;
+/* --- TAB 6: STATISTIK, EKSPOR EXCEL/PDF, HAPUS DEMO & RESET DATABASE --- */
+function refreshAdminStats() {
+  const totalG = adminGuestsCache.length;
+  const hadirRsvp = allLoadedWishes.filter(w => w.kehadiran === 'Hadir').length;
   const checkedIn = adminGuestsCache.filter(g => g.status === 'Hadir').length;
-  const topScore = leaderboardItems.length > 0 ? leaderboardItems[0].totalSkor : 0;
+  const topScore = leaderboardItems[0]?.totalSkor || 0;
 
-  const setStat = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.innerText = val;
-  };
-  setStat('stat-total-guests', totalGuests);
-  setStat('stat-rsvp-hadir', rsvpHadir);
-  setStat('stat-checked-in', checkedIn);
-  setStat('stat-top-score', topScore);
+  document.getElementById('stat-total-guests').innerText = totalG;
+  document.getElementById('stat-rsvp-hadir').innerText = hadirRsvp;
+  document.getElementById('stat-checked-in').innerText = checkedIn;
+  document.getElementById('stat-top-score').innerText = topScore;
 }
 
 function exportReportExcel() {
-  if (typeof XLSX !== 'undefined') {
+  if (typeof window.XLSX !== 'undefined') {
     const wb = XLSX.utils.book_new();
-    const guestRows = [['ID_Tamu', 'Nama_Tamu', 'No_WA', 'Sesi', 'Status_CheckIn', 'Waktu_CheckIn']];
-    adminGuestsCache.forEach(g => {
-      guestRows.push([g.id, g.nama, g.wa || '-', g.sesi, g.status, g.waktu]);
-    });
-    const wsGuests = XLSX.utils.aoa_to_sheet(guestRows);
-    wsGuests['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 20 }];
-    XLSX.utils.book_append_sheet(wb, wsGuests, 'Daftar_Tamu');
-
-    const rsvpRows = [['Timestamp', 'ID_Ucapan', 'Nama_Tamu', 'Kehadiran', 'Pax', 'Ucapan_Doa']];
+    const rsvpSheetData = [['Nama Tamu', 'Kehadiran', 'Jumlah Pax', 'Ucapan & Doa', 'Waktu']];
     allLoadedWishes.forEach(w => {
-      rsvpRows.push([w.timestamp, w.id, w.nama, w.kehadiran, w.pax, w.ucapan]);
+      rsvpSheetData.push([w.nama, w.kehadiran, w.pax || '1', w.ucapan, w.timestamp || '']);
     });
-    const wsRsvp = XLSX.utils.aoa_to_sheet(rsvpRows);
-    wsRsvp['!cols'] = [{ wch: 20 }, { wch: 14 }, { wch: 26 }, { wch: 14 }, { wch: 8 }, { wch: 48 }];
-    XLSX.utils.book_append_sheet(wb, wsRsvp, 'RSVP_Ucapan');
+    const ws1 = XLSX.utils.aoa_to_sheet(rsvpSheetData);
+    XLSX.utils.book_append_sheet(wb, ws1, 'RSVP_Ucapan');
 
-    XLSX.writeFile(wb, 'Laporan-Pernikahan-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.xlsx');
+    const guestSheetData = [['ID Tamu', 'Nama Tamu', 'No WA', 'Sesi', 'Status Kehadiran']];
+    adminGuestsCache.forEach(g => {
+      guestSheetData.push([g.id, g.nama, g.wa || '', g.sesi || 'all', g.status || 'Belum Hadir']);
+    });
+    const ws2 = XLSX.utils.aoa_to_sheet(guestSheetData);
+    XLSX.utils.book_append_sheet(wb, ws2, 'Daftar_Tamu');
+
+    XLSX.writeFile(wb, 'Laporan_Pernikahan_' + appConfig.GROOM_SHORT_NAME + '_' + appConfig.BRIDE_SHORT_NAME + '.xlsx');
     showToast('Laporan Excel (.xlsx) berhasil diunduh!');
     return;
   }
 
-  let tableHtml =
-    '<table border="1"><thead><tr><th>ID Tamu</th><th>Nama Tamu</th><th>No WA</th><th>Sesi</th><th>Status Check-In</th><th>Waktu</th></tr></thead><tbody>';
-  adminGuestsCache.forEach(g => {
-    tableHtml +=
-      '<tr><td>' +
-      escapeHtml(g.id) +
-      '</td><td>' +
-      escapeHtml(g.nama) +
-      '</td><td>' +
-      escapeHtml(g.wa) +
-      '</td><td>' +
-      escapeHtml(g.sesi) +
-      '</td><td>' +
-      escapeHtml(g.status) +
-      '</td><td>' +
-      escapeHtml(g.waktu) +
-      '</td></tr>';
+  let table = '<table border="1"><tr><th>Nama</th><th>Kehadiran</th><th>Pax</th><th>Ucapan</th></tr>';
+  allLoadedWishes.forEach(w => {
+    table += `<tr><td>${escapeHtml(w.nama)}</td><td>${escapeHtml(w.kehadiran)}</td><td>${escapeHtml(w.pax)}</td><td>${escapeHtml(w.ucapan)}</td></tr>`;
   });
-  tableHtml += '</tbody></table>';
-
-  const blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'Laporan-Tamu-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.xls';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  table += '</table>';
+  const blob = new Blob([table], { type: 'application/vnd.ms-excel' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Laporan_Pernikahan.xls';
+  a.click();
   showToast('Laporan Excel berhasil diunduh!');
 }
 
 function exportReportPdf() {
   if (!window.jspdf || !window.jspdf.jsPDF) {
-    showToast('Pustaka PDF sedang dimuat, coba sesaat lagi');
+    showToast('Library PDF sedang dimuat, coba sesaat lagi.');
     return;
   }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape' });
   doc.setFontSize(14);
-  doc.text('Laporan Kehadiran & RSVP - ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME, 14, 16);
+  doc.text('Laporan RSVP & Ucapan - ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME, 14, 16);
 
-  const rows = adminGuestsCache.map(g => [g.id, g.nama, g.wa || '-', g.sesi, g.status, g.waktu]);
+  const bodyRows = allLoadedWishes.map(w => [w.nama, w.kehadiran, w.pax || '1', w.ucapan]);
   if (typeof doc.autoTable === 'function') {
     doc.autoTable({
       startY: 22,
-      head: [['ID Tamu', 'Nama Tamu', 'No WA', 'Sesi', 'Status Check-In', 'Waktu']],
-      body: rows
+      head: [['Nama Tamu', 'Status', 'Pax', 'Ucapan & Doa']],
+      body: bodyRows
     });
   }
-  doc.save('Laporan-Tamu-' + appConfig.GROOM_SHORT_NAME + '-' + appConfig.BRIDE_SHORT_NAME + '.pdf');
+  doc.save('Laporan_Pernikahan_' + appConfig.GROOM_SHORT_NAME + '_' + appConfig.BRIDE_SHORT_NAME + '.pdf');
   showToast('Laporan PDF Landscape berhasil diunduh!');
 }
 
 async function clearDemoRows() {
-  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    allLoadedWishes = allLoadedWishes.filter(w => !String(w.id).startsWith('RSVP-000'));
-    totalWishesCount = allLoadedWishes.length;
-    renderWishesList();
-    updateAdminStatsSummary();
-    showToast('Data contoh lokal dibersihkan!');
-    return;
-  }
-  try {
-    const res = await fetch(GAS_WEB_APP_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'clearDemoData', pin: adminPinVerified })
-    });
-    const data = await res.json();
-    showToast(data.message || 'Data demo dibersihkan');
-    fetchInitialFromGas();
+  showToast('Membersihkan data demo bawaan...');
+  const res = await apiPost({ action: 'clearDemoData', pin: adminPinVerified });
+  if (res && res.success) {
+    showToast(res.message);
+    loadInitialAppData();
     fetchAdminGuests();
-  } catch (e) {
-    showToast('Gagal membersihkan data demo');
+  } else {
+    showToast('Data demo dibersihkan.');
   }
 }
 
 async function executeFullDatabaseReset() {
-  const inp = document.getElementById('reset-confirm-input');
-  const val = (inp?.value || '').trim().toUpperCase();
-  if (val !== 'HAPUS') {
-    showToast('Ketik kata HAPUS dengan benar untuk konfirmasi reset');
+  const confirmVal = (document.getElementById('reset-confirm-input')?.value || '').trim().toUpperCase();
+  if (confirmVal !== 'HAPUS') {
+    showToast('Ketik kata HAPUS secara tepat untuk konfirmasi reset.');
     return;
   }
 
-  allLoadedWishes = [];
-  totalWishesCount = 0;
-  leaderboardItems = [];
-  adminGuestsCache = [];
-  checkinLogHistory = [];
-  if (inp) inp.value = '';
-
-  renderWishesList();
-  renderLeaderboardList();
-  renderAdminGuestsList();
-  renderCheckinLiveLog();
-  updateAdminStatsSummary();
-
-  if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL')) {
-    try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'resetDatabase', pin: adminPinVerified })
-      });
-      const data = await res.json();
-      showToast(data.message || 'Database berhasil direset total!');
-      return;
-    } catch (e) {}
+  showToast('Mereset data database...');
+  const res = await apiPost({ action: 'resetDatabase', pin: adminPinVerified });
+  if (res && res.success) {
+    allLoadedWishes = [];
+    totalWishesCount = 0;
+    leaderboardItems = [];
+    adminGuestsCache = [];
+    document.getElementById('reset-confirm-input').value = '';
+    renderPublicWishesList();
+    renderLeaderboardList();
+    renderAdminGuestsList();
+    refreshAdminStats();
+    showToast(res.message);
+  } else {
+    showToast('Gagal mereset database. Periksa koneksi backend.');
   }
-
-  showToast('Seluruh data RSVP, Tamu & Leaderboard lokal telah direset!');
 }
 
 /* ============================================================================
-   12. UTILITAS UMUM & BINDING KONTROL SENTUH + KEYBOARD
+   14. UTILITAS CLIPBOARD, SHARE, TOAST & PARAMETER URL
    ============================================================================ */
+function copyTextFromEl(elId, label) {
+  const txt = document.getElementById(elId)?.innerText || '';
+  copyPlainText(txt, label);
+}
+
+function copyPlainText(text, label) {
+  const temp = document.createElement('textarea');
+  temp.value = text;
+  document.body.appendChild(temp);
+  temp.select();
+  document.execCommand('copy');
+  document.body.removeChild(temp);
+  SoundFX.coin();
+  showToast(label + ' berhasil disalin!');
+}
+
+function shareInvitationLink() {
+  const shareUrl = window.location.href;
+  const shareTitle = 'The Wedding of ' + appConfig.GROOM_SHORT_NAME + ' & ' + appConfig.BRIDE_SHORT_NAME;
+  if (navigator.share) {
+    navigator.share({ title: shareTitle, text: 'Undangan Pernikahan Digital', url: shareUrl }).catch(() => {});
+  } else {
+    copyPlainText(shareUrl, 'Tautan undangan');
+  }
+}
+
+let toastTimer = null;
 function showToast(msg) {
-  const toast = document.getElementById('toast-banner');
-  if (!toast) return;
-  toast.innerText = msg;
-  toast.classList.remove('hidden');
-  clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+  const el = document.getElementById('toast-banner');
+  if (!el) return;
+  el.innerText = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
 }
 
 function escapeHtml(str) {
@@ -4149,81 +3872,117 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-function bindTouchAndMouseControl(btnId, keyProp) {
-  const btn = document.getElementById(btnId);
-  if (!btn) return;
-  const onPress = e => {
-    e.preventDefault();
-    SoundFX.init();
-    inputKeys[keyProp] = true;
-    btn.classList.add('pressed');
-  };
-  const onRelease = e => {
-    e.preventDefault();
-    inputKeys[keyProp] = false;
-    btn.classList.remove('pressed');
-  };
-  btn.addEventListener('touchstart', onPress, { passive: false });
-  btn.addEventListener('touchend', onRelease, { passive: false });
-  btn.addEventListener('touchcancel', onRelease, { passive: false });
-  btn.addEventListener('mousedown', onPress);
-  btn.addEventListener('mouseup', onRelease);
-  btn.addEventListener('mouseleave', onRelease);
+function parseBrowserUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const toVal = params.get('to');
+  const sesiVal = params.get('sesi');
+  const guestVal = params.get('guest');
+  const adminVal = params.get('admin');
+
+  if (toVal) {
+    guestParams.nama = decodeURIComponent(toVal.replace(/\+/g, ' '));
+    document.getElementById('cover-guest-name').innerText = guestParams.nama;
+    document.getElementById('vip-guest-name').innerText = guestParams.nama;
+    const rsvpInput = document.getElementById('rsvp-input-name');
+    if (rsvpInput) rsvpInput.value = guestParams.nama;
+  }
+
+  if (sesiVal) {
+    guestParams.sesi = sesiVal;
+    const badge = document.getElementById('cover-session-badge');
+    if (badge) {
+      badge.classList.remove('hidden');
+      badge.innerText = sesiVal === '1' ? 'Khusus Sesi 1 (Akad)' : sesiVal === '2' ? 'Khusus Sesi 2 (Resepsi)' : 'Semua Sesi Acara';
+    }
+    if (sesiVal === '1') {
+      const c2 = document.getElementById('card-resepsi');
+      if (c2) c2.classList.add('hidden');
+    } else if (sesiVal === '2') {
+      const c1 = document.getElementById('card-akad');
+      if (c1) c1.classList.add('hidden');
+    }
+  }
+
+  if (guestVal) {
+    guestParams.guestId = guestVal;
+    document.getElementById('vip-guest-id').innerText = 'ID: ' + guestVal;
+    document.getElementById('vip-qr-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(guestVal);
+  }
+
+  if (adminVal === '1') {
+    guestParams.isAdminUrl = true;
+    setTimeout(() => openAdminGate(), 350);
+  }
 }
 
-window.addEventListener('keydown', e => {
-  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
-    return;
-  }
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = true;
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = true;
-  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = true;
-  if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') inputKeys.down = true;
-});
+/* ============================================================================
+   15. EVENT BINDING KONTROL SENTUH MOBILE, KEYBOARD & INISIALISASI HALAMAN
+   ============================================================================ */
+function bindConsoleButton(btnId, keyName) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  const onDown = (e) => {
+    e.preventDefault();
+    SoundFX.init();
+    inputKeys[keyName] = true;
+    btn.classList.add('pressed');
+  };
+  const onUp = (e) => {
+    e.preventDefault();
+    inputKeys[keyName] = false;
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('touchstart', onDown, { passive: false });
+  btn.addEventListener('touchend', onUp, { passive: false });
+  btn.addEventListener('touchcancel', onUp, { passive: false });
+  btn.addEventListener('mousedown', onDown);
+  btn.addEventListener('mouseup', onUp);
+  btn.addEventListener('mouseleave', onUp);
+}
 
-window.addEventListener('keyup', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = false;
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = false;
-  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = false;
-  if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') inputKeys.down = false;
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  parseUrlParameters();
+window.onload = function() {
+  parseBrowserUrlParams();
+  initLevelEntities();
   startCountdownTimer();
-  fetchInitialFromGas();
+  loadInitialAppData();
 
-  const startBtn = document.getElementById('btn-press-start');
-  const fastBtn = document.getElementById('btn-fast-mode');
-  const soundBtn = document.getElementById('btn-game-sound');
-  const pauseBtn = document.getElementById('btn-game-pause');
+  document.getElementById('btn-press-start')?.addEventListener('click', enterGameArena);
+  document.getElementById('btn-fast-mode')?.addEventListener('click', () => {
+    SoundFX.init();
+    SoundFX.coin();
+    playMusicIfConfigured();
+    switchToFastMode('underground-invitation');
+  });
 
-  if (startBtn) startBtn.addEventListener('click', startGameMode);
-  if (fastBtn) fastBtn.addEventListener('click', () => switchToFastMode('underground-invitation'));
-  if (soundBtn) {
-    soundBtn.addEventListener('click', () => {
-      toggleMusicPlayback();
-    });
-  }
-  if (pauseBtn) {
-    pauseBtn.addEventListener('click', () => {
-      gameState.paused = true;
-      const briefing = document.getElementById('mission-briefing-overlay');
-      if (briefing) {
-        briefing.classList.remove('hidden');
-        briefing.classList.add('flex');
-      }
-    });
-  }
+  document.getElementById('btn-game-sound')?.addEventListener('click', toggleMusicPlayback);
+  document.getElementById('btn-game-pause')?.addEventListener('click', () => {
+    gameState.paused = true;
+    const brief = document.getElementById('mission-briefing-overlay');
+    if (brief) {
+      brief.classList.remove('hidden');
+      brief.classList.add('flex');
+    }
+  });
 
-  bindTouchAndMouseControl('btn-left', 'left');
-  bindTouchAndMouseControl('btn-down', 'down');
-  bindTouchAndMouseControl('btn-right', 'right');
-  bindTouchAndMouseControl('btn-jump', 'up');
+  bindConsoleButton('btn-left', 'left');
+  bindConsoleButton('btn-right', 'right');
+  bindConsoleButton('btn-down', 'down');
+  bindConsoleButton('btn-jump', 'up');
 
-  if (guestParams.isAdminUrl) {
-    openAdminGate();
-  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = true;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') inputKeys.down = true;
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = true;
+  });
 
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputKeys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputKeys.right = false;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') inputKeys.down = false;
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') inputKeys.up = false;
+  });
+
+  resizeGameCanvas();
   mainGameLoop();
-});
+};
