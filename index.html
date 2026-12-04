@@ -19,7 +19,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
-  <!-- Custom Stylesheet (Tahap 1) -->
+  <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="text-white selection:bg-amber-400 selection:text-stone-900">
@@ -409,7 +409,7 @@
       </button>
     </div>
 
-    <!-- Container Tengah Full-Width di HP (border-x-0 di HP, border-x-4 di layar >= 640px) -->
+    <!-- Container Tengah Full-Width di HP -->
     <div class="w-full max-w-xl mx-auto shadow-2xl border-x-0 sm:border-x-4 border-[#181412] overflow-hidden">
 
       <!-- BAGIAN ATAS: SUPER MARIO OVERWORLD HERO & PROFIL MEMPELAI -->
@@ -933,10 +933,6 @@
 
         <!-- ====================================================================
              13. KARTU KREATOR AURUM (TERTANAM PERMANEN - TIDAK BISA DIUBAH DI ADMIN)
-             UBAH 3 LINK AURUM LANGSUNG PADA TAG <a href="..."> DI BAWAH INI:
-             1) https://lynk.id/aurum__
-             2) https://katalog-produk-aurum.vercel.app/
-             3) 6282237998997
              ==================================================================== -->
         <footer class="aurum-brand-card text-center space-y-3.5">
           <div class="inline-flex items-center gap-2 bg-[#fbd000]/15 border border-[#fbd000]/60 px-3 py-1 rounded-full">
@@ -953,7 +949,7 @@
             </p>
           </div>
 
-          <!-- 3 TAUTAN UTAMA AURUM -->
+          <!-- 3 TAUTAN UTAMA RESMI AURUM -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
             <!-- LINK 1: LYNK.ID AURUM -->
             <a id="aurum-link-lynkid" href="https://lynk.id/aurum__" target="_blank" rel="noopener noreferrer" class="glossy-pill bg-[#049cd8] hover:bg-sky-500 text-white py-2.5 px-3 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
@@ -967,8 +963,8 @@
               <span>Katalog Produk</span>
             </a>
 
-            <!-- LINK 3: WHATSAPP REQUEST TEMA / APLIKASI -->
-            <a id="aurum-link-wa" href="https://wa.me/6282237998997?text=Halo%20Aurum%2C%20saya%20tertarik%20request%20pembuatan%20undangan%20digital%20%tema%20game%20super%20mario%202F%20aplikasi%20custom!" target="_blank" rel="noopener noreferrer" class="glossy-pill bg-[#43b047] hover:bg-emerald-500 text-white py-2.5 px-3 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+            <!-- LINK 3: WHATSAPP REQUEST TEMA / APLIKASI (SERTAKAN NAMA TEMA UNDANGAN) -->
+            <a id="aurum-link-wa" href="https://wa.me/6282237998997?text=Halo%20Aurum%2C%0A%0ASaya%20tertarik%20untuk%20memesan%20%2F%20berkonsultasi%20mengenai%20pembuatan%20undangan%20digital%20maupun%20aplikasi%20custom.%0A%0A*Referensi%20Tema%20yang%20Dilihat%3A*%0ASuper%20Wedding%20Bros%20%E2%80%94%20Tema%20Game%20Super%20Mario%20(16-Bit%20Interactive)%0A%0A*Detail%20Rencana%20Pemesanan%3A*%0A%E2%80%A2%20Nama%3A%20%0A%E2%80%A2%20Jenis%20Layanan%3A%20(Undangan%20Digital%20%2F%20Aplikasi%20Custom)%0A%E2%80%A2%20Pilihan%20Tema%3A%20%0A%E2%80%A2%20Rencana%20Tanggal%20Acara%3A%20%0A%0AMohon%20informasi%20paket%20dan%20proses%20pembuatannya.%20Terima%20kasih!" target="_blank" rel="noopener noreferrer" class="glossy-pill bg-[#43b047] hover:bg-emerald-500 text-white py-2.5 px-3 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               <span>Request Tema</span>
             </a>
@@ -1051,31 +1047,41 @@
   </div>
 
   <!-- ========================================================================
-       6. MODAL PHOTO BOOTH TWIBBON 9:16 (MULTI-TEMPLATE + DEPAN/BELAKANG + OVERLAY)
+       6. MODAL PHOTO BOOTH TWIBBON 9:16 (IDENTITAS AURUM + KAMERA PRESISI 9:16)
        ======================================================================== -->
   <div id="twibbon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/85 backdrop-blur-sm">
     <div class="pixel-frame bg-[#0f172a] text-white w-full max-w-md max-h-[94vh] flex flex-col overflow-hidden border-[#fbd000]">
-      <div class="bg-[#1e3a8a] px-4 py-3 border-b-2 border-[#fbd000] flex items-center justify-between">
-        <span class="font-pixel text-[10px] text-[#fbd000]">PHOTO BOOTH TWIBBON 9:16</span>
-        <button type="button" onclick="closeTwibbonModal()" class="bg-slate-900 text-white w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center">
+      <div class="bg-[#1e3a8a] px-3.5 py-2.5 border-b-2 border-[#fbd000] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Logo Emblem Aurum -->
+          <span class="w-7 h-7 rounded-lg bg-[#fbd000] text-stone-950 border border-stone-950 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="font-pixel text-[9px] sm:text-[10px] text-[#fbd000] truncate">TWIBBON 9:16</div>
+            <div class="text-[10px] text-amber-200 font-bold truncate">Aurum Photo Booth</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeTwibbonModal()" class="bg-slate-900 text-white w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <div class="p-4 overflow-y-auto retro-scroll flex flex-col items-center space-y-3">
+      <div class="p-3.5 sm:p-4 overflow-y-auto retro-scroll flex flex-col items-center space-y-3">
         <!-- Pilihan Template Twibbon dari Admin -->
         <div id="twibbon-template-selector" class="w-full flex items-center gap-2 overflow-x-auto pb-1 retro-scroll"></div>
 
-        <div class="relative w-52 aspect-[9/16] bg-stone-950 rounded-2xl border-4 border-[#fbd000] overflow-hidden shadow-xl">
-          <video id="twibbon-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-          <canvas id="twibbon-canvas" width="540" height="960" class="w-full h-full object-cover"></canvas>
+        <!-- Bingkai Kamera & Kanvas Presisi Rasio 9:16 -->
+        <div class="relative w-52 sm:w-56 aspect-[9/16] bg-stone-950 rounded-2xl border-4 border-[#fbd000] overflow-hidden shadow-xl shrink-0">
+          <video id="twibbon-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="twibbon-canvas" width="540" height="960" class="w-full h-full object-contain block"></canvas>
           <img id="twibbon-live-overlay" src="" alt="" class="absolute inset-0 w-full h-full object-fill pointer-events-none hidden">
         </div>
 
         <div id="twibbon-adjust-panel" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 grid grid-cols-2 gap-2 text-[10px]">
           <div>
             <label class="block text-amber-300 font-bold">Zoom: <span id="twib-zoom-val">100%</span></label>
-            <input type="range" id="twib-zoom" min="50" max="220" value="100" oninput="updateTwibbonTransform()" class="w-full accent-[#fbd000]">
+            <input type="range" id="twib-zoom" min="40" max="220" value="100" oninput="updateTwibbonTransform()" class="w-full accent-[#fbd000]">
           </div>
           <div>
             <label class="block text-amber-300 font-bold">Rotasi: <span id="twib-rot-val">0 deg</span></label>
@@ -1153,7 +1159,7 @@
       </div>
     </div>
 
-    <!-- Layar Verifikasi PIN -->
+    <!-- Layar Verifikasi PIN (TANPA MENAMPILKAN SANDI DEFAULT) -->
     <div id="admin-pin-screen" class="flex-1 flex flex-col items-center justify-center p-6 max-w-sm mx-auto w-full text-center">
       <div class="admin-section-card w-full space-y-4">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/50 flex items-center justify-center text-sky-400">
@@ -1161,7 +1167,7 @@
         </div>
         <div>
           <h3 class="text-base font-extrabold text-white">Verifikasi PIN Pengelola</h3>
-          <p class="text-xs text-slate-400 mt-1">Masukkan PIN Admin (default: <strong class="text-amber-300">191226</strong>) untuk membuka kendali penuh undangan.</p>
+          <p class="text-xs text-slate-400 mt-1">Masukkan PIN Admin untuk membuka kendali penuh undangan.</p>
         </div>
         <input type="password" id="admin-pin-input" placeholder="Masukkan PIN..." class="admin-input text-center font-pixel text-sm py-3">
         <button type="button" onclick="verifyAdminLogin()" class="admin-btn admin-btn-primary w-full py-3">
@@ -1209,8 +1215,8 @@
                 <input type="text" id="cfg-WORLD_CODE" class="admin-input">
               </div>
               <div>
-                <label class="admin-label">PIN Masuk Admin Studio</label>
-                <input type="text" id="cfg-ADMIN_PIN" placeholder="Default: 191226" class="admin-input">
+                <label class="admin-label">Ubah PIN Masuk Admin Studio</label>
+                <input type="password" id="cfg-ADMIN_PIN" placeholder="Masukkan PIN baru..." class="admin-input">
               </div>
             </div>
           </div>
@@ -1396,7 +1402,7 @@
               <span>Photo Inspector: Atur Foto Mempelai &amp; Galeri (Berlaku di Game &amp; Undangan)</span>
             </div>
             <p class="text-xs text-slate-400">
-              Ganti foto lewat <strong>Upload Langsung dari Perangkat</strong> atau tempel link Google Drive, lalu geser slider <strong>Ukuran (Zoom)</strong> dan <strong>Posisi X/Y</strong> agar titik fokus wajah pas baik di halaman undangan maupun di dalam pop-up permainan.
+              Ganti foto lewat <strong>Upload Langsung dari Perangkat</strong> atau tempel link Google Drive, lalu geser slider <strong>Ukuran (Zoom)</strong> dan <strong>Posisi X/Y</strong> agar posisi wajah pas di halaman undangan maupun di dalam pop-up game.
             </p>
             <!-- Container dinamis dirender oleh script.js untuk 8 slot foto (Pria, Wanita, Galeri 1-6) -->
             <div id="photo-inspector-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
@@ -1548,13 +1554,29 @@
             </div>
           </div>
 
-          <!-- Template WA Blast -->
+          <!-- Template WA Blast (Rapi, Formal & Menarik) -->
           <div class="admin-section-card space-y-2.5">
             <div class="admin-section-title">
-              <span>Template Pesan WhatsApp Queue Sender</span>
+              <span>Template Pesan Undangan WhatsApp (Formal &amp; Rapi)</span>
             </div>
-            <p class="text-[11px] text-slate-400">Variabel otomatis: <code>{nama_tamu}</code> dan <code>{link_undangan}</code></p>
-            <textarea id="wa-template-text" rows="3" class="admin-input">Assalamualaikum Wr. Wb. Yth. {nama_tamu}, tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan Ferry &amp; Rahmah. Buka undangan digital interaktif kami di: {link_undangan}</textarea>
+            <p class="text-[11px] text-slate-400">Variabel otomatis: <code>{nama_tamu}</code>, <code>{nama_mempelai}</code>, dan <code>{link_undangan}</code></p>
+            <textarea id="wa-template-text" rows="10" class="admin-input leading-relaxed">Assalamu'alaikum Warahmatullahi Wabarakatuh.
+
+Kepada Yth. Bapak/Ibu/Saudara/i:
+*{nama_tamu}*
+
+Dengan memohon rahmat dan ridho Allah SWT, tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:
+
+*{nama_mempelai}*
+
+Informasi lengkap mengenai waktu, lokasi acara, serta akses undangan digital interaktif dapat dibuka melalui tautan berikut:
+{link_undangan}
+
+Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+Hormat kami,
+*{nama_mempelai} beserta Keluarga*</textarea>
           </div>
 
           <!-- Daftar Tamu dengan Tombol Kirim WA & Salin Link -->
@@ -1679,7 +1701,7 @@
     Notifikasi
   </div>
 
-  <!-- External JavaScript Engine (Tahap 3) -->
+  <!-- External JavaScript Engine -->
   <script src="script.js"></script>
 </body>
 </html>
